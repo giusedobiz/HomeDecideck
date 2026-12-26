@@ -290,6 +290,51 @@ LM Studio, NVIDIA, Windows and the other names belong to their owners. This is a
 
 ---
 
+# Example flows that come with the program
+
+- **Reply to customer emails** (`example_email_llm`): Every email gets a rating, and a language model drafts the reply only for the ones that need it.
+- **Find the risky clauses of a contract** (`example_contracts`): A long contract is read in pieces. The unbalanced clauses are flagged, and you get a list of what to renegotiate.
+- **Qualify sales requests** (`example_leads`): Each request gets a score: the hottest go straight to your CRM, the others to a list to call back.
+- **Assign IT support tickets** (`example_it_ticket`): What it is about and how many people it blocks, decided at the same time; then the team and the deadline.
+- **Handle the returns of a shop** (`example_returns`): Why the customer returns it, how to close the case, and which reply to send.
+- **Read messages in any language** (`example_multilingual`): Foreign messages are translated first, then sorted like all the others.
+- **Moderate comments** (`example_moderation`): Offensive comments are removed with the reason; the ones worth a reply are pointed out.
+- **Read applications for a job** (`example_applications`): Each resume is checked against the role; for the experienced ones the right interview is proposed. The last word is yours.
+- **A product sheet from a photo** (`vision_product_card`): The product on a white background, its category, and a row ready for an online shop.
+- **Sort a pile of photos** (`vision_sort_photos`): Receipts, documents, products and everything else, each in its own file.
+- **Count what is in a photo** (`vision_count`): People, cars, bicycles and dogs. If there is at least one person, the photo is also noted in a second file.
+- **Count people in a video, second by second** (`vision_video_people`): One frame per second goes through Detect, two at a time.
+- **Tell what is in front of a camera** (`depth_video`): How far everything is, where there is an obstacle, and at the end the story of the whole video.
+- **Is there room to pass?** (`depth_obstacles`): Depth measures the room in meters; a decision model looks at the photo and the map and says where to go.
+- **Find the car, name its color** (`vision_car_color`): The most evident car is cut out and classified. With no car, the rest does not run.
+- **Judge an ad before publishing it** (`tribe_ad_judgment`): A model predicts how the brain responds second by second; a decision model says if it hooks, if it holds, where to cut.
+- **Phone your own assistant** (`call_assistant`): You talk, you pause, and a language model on your PC answers aloud. It remembers what you said before.
+- **A switchboard that never invents** (`call_switchboard`): At every turn it decides: reminder, question or note? The replies are sentences you wrote.
+- **Voice commands while you talk** (`speech_commands`): Every sentence is decided as soon as it ends, without waiting for you to finish.
+- **Dictate freely, find it sorted** (`speech_sorted`): Reminders, notes and questions end up each in its own file; the questions already have an answer.
+- **Sum up what you said** (`speech_summary`): Speak for a minute: you get the text and three points.
+- **Dictate straight into your own system** (`speech_json_http`): Text, sentences and duration leave as JSON to the address you choose.
+- **Tomorrow's temperature, in two sentences** (`ts_weather_24h`): It downloads the last 7 days, forecasts the next 24 hours, and a language model tells them.
+- **Follow a price** (`ts_crypto_trend`): Hourly prices of a week, forecast of a day: rises in one file, falls in another. Not financial advice.
+- **When to reorder** (`ts_sales_promotions`): The forecast of the sales takes past promotions into account; with the stock, it says if the order is urgent.
+- **Does the machine need a technician?** (`ts_consumption_intervention`): The forecast of the consumption and the operator's notes, read together by a decision model.
+- **Compare two shops** (`ts_compare_series`): Two forecasts at the same time, their difference, and a note if the first overtakes the second.
+- **Work out a quote** (`python_quote`): Two Python functions compute VAT, total and discount: the numbers are calculated, not guessed by a model.
+- **A jingle for a product** (`music_jingle`): Two catchy lines written by a language model, sung for 20 seconds.
+- **A song from a theme** (`music_from_theme`): “Summer at the seaside with friends”: a verse, a chorus, and the song.
+- **Three versions to choose from** (`music_variants`): The same lyrics sung three times, each time differently.
+- **The same melody in two styles** (`music_two_styles`): Acoustic pop first; its score goes to a second block, that plays it again as rock.
+- **A 3D object from a sentence** (`text3d_any_language`): Write in any language: it is translated, and you get a .glb file.
+- **Three variants of an object** (`text3d_variants`): A loop builds the same object three times with small differences: keep the best.
+- **From a web request to a closed case** (`example_complete_case`): The longest one: it extracts the order number, asks the shop's system, decides, computes the priority, sorts and saves.
+- **What kind of page is it?** (`vision_web_page`): It opens the address in Chrome, takes a picture and says: shop, news, blog, login or error.
+- **Wait until a page is ready** (`example_loop_page`): It opens the page again and again, at most 10 times, until a language model says it is ready.
+- **Check a PHP file before trusting it** (`php_audit_static_url`): It downloads the file, looks for signs of malicious code, and a decision model judges the doubtful ones.
+- **Open a ticket on another service** (`example_ticket`): Messages of at least medium urgency become tickets in the system you already use.
+- **Warn me if the average is too high** (`python_http_statistics`): It reads numbers from a service, computes mean, minimum and maximum, and notes the ones above the threshold.
+
+---
+
 # HomeDecideck: API guide
 
 Guide for programs and LLM agents that want to use the models of this PC over the Internet.

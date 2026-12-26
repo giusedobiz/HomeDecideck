@@ -117,6 +117,13 @@
  ]
 }
 </script>
+<script>
+(() => {
+  let chosen = new URLSearchParams(location.search).get("lang");
+  try { chosen ||= localStorage.getItem("lang"); } catch { /* private window */ }
+  if ((chosen || navigator.language.slice(0, 2)) === "it") location.replace((location.protocol === "file:" ? "it/index.html" : "it/") + location.hash);
+})();
+</script>
 <style>
   /* The page is the program's own canvas: Prussian blue paper, white sheets for the blocks at work, dashed outlines for the
      ones at rest, amber only for the wires that are carrying something. */
@@ -151,11 +158,14 @@
   .top { display: flex; align-items: center; gap: 12px; padding: 18px 0; }
   .top svg { width: 30px; height: 30px; flex: none; }
   .top b { font: 600 1.15rem var(--gauge); }
-  .top a { color: var(--board-text); margin-left: auto; }
+  .top a { color: var(--board-text); }
+  .jump { display: flex; gap: 4px 22px; margin-left: auto; font-size: .95rem; }
+  .jump a { text-decoration: none; padding: 6px 0; }
+  .jump a:hover, .top #code:hover { text-decoration: underline; }
   .langs { display: flex; border: 1px solid var(--board-line); border-radius: 4px; }
-  .top a[hidden] + .langs { margin-left: auto; }
-  .langs button { font: 600 .85rem var(--ui); color: var(--board-text); background: none; border: 0; padding: 7px 12px; min-height: 34px; cursor: pointer; }
-  .langs button[aria-pressed="true"] { background: var(--lit); color: var(--lit-ink); border-radius: 3px; }
+  .langs a { font-weight: 600; font-size: .85rem; text-decoration: none; padding: 7px 12px; }
+  .langs a[aria-current] { background: var(--lit); color: var(--lit-ink); border-radius: 3px; }
+  .top #code { border-left: 1px solid var(--board-line); padding-left: 22px; font-size: .95rem; text-decoration: none; }
   .lead { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 16px 56px; align-items: end; padding: 26px 0 36px; }
   .lead h1 { font-size: clamp(2rem, 4.1vw, 3.5rem); line-height: 1.04; max-width: 25ch; color: #fff; text-wrap: balance; }
   .lead p { max-width: 52ch; font-size: 1.06rem; color: var(--board-text); }
@@ -231,6 +241,60 @@
   .starts dt { font: 600 1.02rem/1.45 var(--gauge); padding-right: 24px; }
   .starts code { background: var(--sheet); border: 1px solid var(--rule); border-radius: 4px; padding: 1px 6px; overflow-wrap: anywhere; }
 
+  .shotsec { padding-bottom: 64px; }
+  .more { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px 34px; margin-top: 16px; }
+  .more figure { margin: 0; }
+  .more img { width: 100%; height: auto; aspect-ratio: 8 / 5; object-fit: cover; object-position: left top; display: block; border: 1px solid var(--rule); border-radius: 6px; }
+  .more figcaption { margin-top: 10px; font-size: .95rem; color: var(--soft); }
+  .more figcaption b { color: var(--ink); font-family: var(--gauge); font-weight: 600; font-size: 1.02rem; }
+
+  .band { padding: 58px 0 64px; }
+  .gallery { display: grid; grid-template-columns: var(--first) minmax(0, 1fr); gap: 18px 34px; }
+  .groups { align-self: start; position: sticky; top: 24px; }
+  .groups h2 { font-size: 1.65rem; color: #fff; text-wrap: balance; }
+  .groups > p { color: var(--board-soft); margin-top: 10px; }
+  .groups fieldset { margin: 22px 0 18px; display: grid; }
+  .groups legend { font-size: .88rem; color: var(--board-soft); padding-bottom: 4px; }
+  .groups label { display: flex; align-items: center; gap: 11px; min-height: 40px; cursor: pointer; }
+  .groups label span { margin-left: auto; font: 600 .9rem var(--gauge); color: var(--board-soft); }
+  .groups input { appearance: none; flex: none; width: 14px; height: 14px; margin: 0; border-radius: 50%; border: 2px solid var(--board-soft); cursor: pointer; }
+  .groups input:checked { background: var(--amber); border-color: var(--amber); }
+  .groups label:has(:checked) { font-weight: 600; color: #fff; }
+  .groups label:hover { color: #fff; }
+  .groups .key { display: flex; align-items: center; gap: 10px; font-size: .88rem; margin-top: 4px; }
+  .exs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 34px; align-content: start; }
+  .ex.wide { grid-column: 1 / -1; }
+  .ex h3 { font-size: 1.2rem; color: #fff; }
+  .ex p { max-width: 62ch; margin-top: 4px; }
+  .ex .draw { overflow-x: auto; margin: 8px 0 6px -16px; }
+  .ex svg { display: block; max-width: none; }
+  .ex .run { display: flex; flex-wrap: wrap; gap: 2px 18px; font-size: .88rem; color: var(--board-soft); margin-top: 0; }
+  .ex svg path, .key path { fill: none; stroke: var(--amber); stroke-width: 2; }
+  .ex svg .if, .key .if { stroke-dasharray: 5 4; }
+  .ex svg .rep { fill: none; stroke: var(--board-line); stroke-width: 1.5; stroke-dasharray: 4 4; }
+  .ex svg rect { fill: var(--lit); }
+  .ex svg text { font: 600 13px var(--gauge); fill: var(--k); text-anchor: middle; }
+  .ex svg text.rep { fill: var(--board-text); stroke: none; text-anchor: start; font-weight: 400; }
+
+  .list th, .list td { text-align: left; vertical-align: top; padding: 10px 18px 10px 0; border-top: 1px solid var(--rule); }
+  .list thead th { border-top: 0; font: 600 .98rem var(--gauge); color: var(--soft); }
+  .list tbody th { font: 600 1.02rem/1.45 var(--gauge); }
+  .list th:first-child { width: 17%; }
+  .blocks .list th:nth-child(2) { width: 38%; }
+  .list .n { font-variant-numeric: tabular-nums; }
+  .sub { font-size: 1.2rem; margin: 40px 0 6px; }
+
+  .go { list-style: none; counter-reset: g; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 30px 48px; }
+  .go li:first-child { grid-row: span 2; }
+  .go li:last-child { grid-column: 1 / -1; }
+  .go li { counter-increment: g; position: relative; padding-left: 40px; min-width: 0; }
+  .go li::before { content: counter(g); position: absolute; left: 0; top: -.12em; font: 600 1.9rem var(--gauge); color: var(--blue); }
+  .go h3 { font-size: 1.15rem; margin-bottom: 4px; }
+  .cmd { position: relative; margin-top: 10px; }
+  .cmd pre { margin: 0; background: var(--board); color: var(--board-text); border-radius: 6px; padding: 14px 16px; font: .86rem/1.6 var(--code); overflow-x: auto; }
+  .cmd button { position: absolute; right: 0; bottom: calc(100% + 6px); font: 600 .85rem var(--ui); color: var(--blue); background: none; border: 1px solid var(--rule); border-radius: 4px; padding: 4px 11px; cursor: pointer; }
+  .cmd button:hover { border-color: var(--blue); }
+
   .faq dt { font: 600 1.08rem/1.4 var(--gauge); }
   .faq dd { margin: 4px 0 20px; max-width: 78ch; }
 
@@ -273,9 +337,15 @@
     .cols { gap: 0 16px; }
     .steps ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .need { grid-template-columns: 1fr; }
+    .exs { grid-template-columns: minmax(0, 1fr); }
+    .more { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .go { grid-template-columns: minmax(0, 1fr); }
+    .go li:first-child { grid-row: auto; }
+    .jump { display: none; }
+    .top #code { margin-left: auto; border: 0; }
   }
   @media (max-width: 820px) {
-    .lead, .scheme, .story, .part, .shots { grid-template-columns: minmax(0, 1fr); }
+    .lead, .scheme, .story, .part, .shots, .gallery { grid-template-columns: minmax(0, 1fr); }
     .lead { padding: 10px 0 26px; }
     .part { padding-top: 46px; }
     .switch label { padding-right: 16px; }
@@ -287,7 +357,21 @@
     .node:not(.on) span { display: none; }
     .node.on { grid-column: 1 / -1; }
     .steps ol { grid-template-columns: minmax(0, 1fr); }
-    .shots img + img { max-width: 240px; }
+    .shots > img { max-width: 240px; }
+    .more { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 82%; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; margin-right: calc(-1 * var(--edge)); padding: 0 var(--edge) 6px 0; }
+    .more figure { scroll-snap-align: start; }
+    .go li { padding-left: 32px; }
+    .cmd button { position: static; display: block; margin: 0 0 6px auto; }
+    .cmd button[hidden] { display: none; }
+    .list thead { position: absolute; clip-path: inset(50%); height: 1px; overflow: hidden; }
+    .list tr { display: grid; border-top: 1px solid var(--rule); padding: 11px 0; }
+    .list tbody th:first-child { width: auto; border: 0; padding: 0 0 2px; font-size: 1.08rem; }
+    .list td { border: 0; padding: 2px 0; display: grid; grid-template-columns: 7.5em minmax(0, 1fr); gap: 10px; }
+    .blocks .list td:nth-child(2) { display: block; }
+    .blocks .list td:nth-child(2)::before, .list td:empty { display: none; }
+    .list td::before { content: attr(data-c); color: var(--soft); }
+    .groups { position: static; }
+    .band { padding: 44px 0 50px; }
     .starts { grid-template-columns: minmax(0, 1fr); }
     .starts dt { padding-bottom: 0; }
     .starts dd { border-top: 0; padding-top: 2px; }
@@ -311,161 +395,251 @@
     <div class="top">
       <svg viewBox="0 0 256 256" aria-hidden="true"><rect x="4" y="4" width="248" height="248" rx="50" fill="#1e4e8c" stroke="#86a9d6" stroke-width="6"/><path d="M56 144a72 72 0 0 1 144 0" fill="none" stroke="#f2f4f0" stroke-width="14" stroke-linecap="round"/><path d="m128 144 33.400-39.800" stroke="#f2f4f0" stroke-width="12" stroke-linecap="round"/><circle cx="161.400" cy="104.200" r="13" fill="#f2d27a"/><circle cx="128" cy="144" r="13" fill="#f2f4f0"/></svg>
       <b>HomeDecideck</b>
-      <a id="code" href="https://github.com/giusedobiz/HomeDecideck" data-i="code">Code on GitHub</a>
-      <div class="langs" role="group" aria-label="Language / Lingua"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="it" aria-pressed="false">IT</button></div>
+      <nav class="jump" aria-label="On this page" ><a href="#examples">Examples</a><a href="#blocks">Blocks</a><a href="#need">What you need</a><a href="#start">Start</a></nav>
+      <a id="code" href="https://github.com/giusedobiz/HomeDecideck">GitHub</a>
+      <div class="langs"><a href="./" hreflang="en" lang="en" data-lang="en" aria-current="page">EN</a><a href="it/" hreflang="it" lang="it" data-lang="it">IT</a></div>
     </div>
     <div class="lead">
-      <h1 data-i="h1">The AI models on your PC, at work wherever you are</h1>
-      <p data-i="lead">Join the blocks once and you have an automation. It runs on your own graphics card, and you can start it from home, from your phone or from another program. Choose something to do and follow the wire.</p>
+      <h1>The AI models on your PC, at work wherever you are</h1>
+      <p>Join the blocks once and you have an automation. It runs on your own graphics card, and you can start it from home, from your phone or from another program. Choose something to do and follow the wire.</p>
     </div>
 
     <main class="scheme" id="scheme">
       <svg class="wires" id="wires" aria-hidden="true"></svg><svg class="wires dots" id="dots" aria-hidden="true"></svg>
-      <fieldset class="switch" id="switch"><legend data-i="choose">What do you want to do?</legend></fieldset>
+      <fieldset class="switch" id="switch"><legend>What do you want to do?</legend></fieldset>
       <div class="way">
-        <fieldset><legend class="fine" style="color:var(--board-soft);padding-bottom:6px" data-i="where">Where are you?</legend>
-          <div class="where"><label><input type="radio" name="where" value="away" checked><span data-i="away">Away</span></label><label><input type="radio" name="where" value="home"><span data-i="home">At home</span></label></div>
+        <fieldset><legend class="fine" style="color:var(--board-soft);padding-bottom:6px">Where are you?</legend>
+          <div class="where"><label><input type="radio" name="where" value="away" checked><span>Away</span></label><label><input type="radio" name="where" value="home"><span>At home</span></label></div>
         </fieldset>
         <div class="pipe" id="pipe"><p id="cipher" aria-hidden="true"></p></div>
         <p id="waynote"></p>
       </div>
       <section class="pc" aria-labelledby="pc">
-        <div class="pc-head"><h2 id="pc" data-i="pc">Your PC</h2><p data-i="gate">opens only with your password, uses only the models you allow</p></div>
+        <div class="pc-head"><h2 id="pc">Your PC</h2><p>opens only with your password, uses only the models you allow</p></div>
         <div class="cols" id="cols"></div>
       </section>
     </main>
 
     <section class="story" aria-live="polite">
-      <div class="sent"><h2 data-i="sent">What you send</h2><p id="sample"></p></div>
-      <div class="steps"><h2 data-i="happens">What happens</h2><ol id="steps"></ol><p class="needs" id="needs"></p></div>
+      <div class="sent"><h2>What you send</h2><p id="sample"></p></div>
+      <div class="steps"><h2>What happens</h2><ol id="steps"></ol><p class="needs" id="needs"></p></div>
     </section>
   </div>
 </header>
 
 <div class="wrap">
-  <section class="part">
-    <div><h2 data-i="cmp">Local and reachable, together</h2><p data-i="cmpnote">Usually you choose one of the two.</p></div>
-    <div class="scroll compare" tabindex="0" role="region" aria-labelledby="cmpcap"><table><caption id="cmpcap" hidden data-i="cmp">Local and reachable, together</caption>
-      <thead><tr><td></td><th scope="col" data-i="c1">An online AI service</th><th scope="col" data-i="c2">A program only on the PC</th><th scope="col" class="ours">HomeDecideck</th></tr></thead>
-      <tbody>
-        <tr><th scope="row" data-i="r1">Your texts, photos, voice</th><td data-i="r1a">go to the provider</td><td data-i="r1b">stay on the PC</td><td class="ours" data-i="r1c">stay on your PC, unless a block you add sends them out</td></tr>
-        <tr><th scope="row" data-i="r2">From your phone, away from home</th><td data-i="yes">yes</td><td data-i="no">no</td><td class="ours" data-i="r2c">yes, end-to-end encrypted</td></tr>
-        <tr><th scope="row" data-i="r3">Cost of every use</th><td data-i="r3a">usually a price or a limit</td><td data-i="r3b">electricity</td><td class="ours" data-i="r3b">electricity</td></tr>
-        <tr><th scope="row" data-i="r4">Models</th><td data-i="r4a">the provider's</td><td data-i="r4b">the ones you download</td><td class="ours" data-i="r4c">the ones you download, and cloud ones if you add a key</td></tr>
-        <tr><th scope="row" data-i="r5">When the Internet is down</th><td data-i="r5a">stops</td><td data-i="r5b">works</td><td class="ours" data-i="r5c">works at home</td></tr>
-        <tr><th scope="row" data-i="r6">What it asks of you</th><td data-i="r6a">an account</td><td data-i="r6b">a PC with a graphics card</td><td class="ours" data-i="r6c">a PC with a graphics card, left on</td></tr>
-      </tbody></table></div>
+  <section class="part shotsec">
+    <div><h2>The same thing, in the program</h2><p>The real page, with example data: a flow that finds a car in a photo, cuts it out and names its color. Next to it, another flow on a phone.</p></div>
+    <div class="shots"><picture><source media="(prefers-reduced-motion: reduce)" srcset="images/04-vision.png"><img src="images/demo.gif" width="1000" height="631" loading="lazy" alt="A flow at work: it finds the car in a photo, cuts it out, names its color and saves a row" ></picture><img src="images/12-phone-flow-dark.png" width="780" height="1688" loading="lazy" alt="A forecast flow on a phone, dark theme" ></div>
+    <div class="more">
+      <figure><a href="images/00-hero.png"><img src="images/00-hero.png" width="2540" height="1850" loading="lazy" alt="A large flow with twelve blocks" ></a><figcaption><b>One flow, everything.</b> A photo, a voice note and past prices become an ad, a jingle, a 3D model and a row.</figcaption></figure>
+      <figure><a href="images/02-module-editor.png"><img src="images/02-module-editor.png" width="2000" height="1250" loading="lazy" alt="The editor of a module with its questions" ></a><figcaption><b>Your questions.</b> Write them once, with gaps to fill in, and see every answer with its probability.</figcaption></figure>
+      <figure><a href="images/03-csv-results.png"><img src="images/03-csv-results.png" width="2000" height="1250" loading="lazy" alt="A table with the results of a CSV file" ></a><figcaption><b>A whole list at once.</b> Upload a CSV file, get the same file back with the answers.</figcaption></figure>
+      <figure><a href="images/09-generate.png"><img src="images/09-generate.png" width="2000" height="1250" loading="lazy" alt="A module drafted by a language model" ></a><figcaption><b>Describe it in words.</b> A language model on your PC drafts it, you try it, and save it only if it is good.</figcaption></figure>
+      <figure><a href="images/07-voice-music-3d.png"><img src="images/07-voice-music-3d.png" width="2266" height="1298" loading="lazy" alt="Speech, a language model, Music and Text to 3D in one flow" ></a><figcaption><b>From your voice to a song.</b> And to a 3D object, in the same flow.</figcaption></figure>
+      <figure><a href="images/08-history.png"><img src="images/08-history.png" width="2000" height="1250" loading="lazy" alt="The history of the runs with every step" ></a><figcaption><b>What happened, step by step.</b> Times, models and tokens of every run. The texts are not kept.</figcaption></figure>
+    </div>
   </section>
+</div>
 
-  <section class="part">
-    <div><h2 data-i="auto">What can start an automation</h2><p data-i="autonote">You can draw it block by block, or describe it in words: a language model on your PC drafts it, and you try it before saving.</p></div>
-    <dl class="starts">
-      <dt data-i="s1">You</dt><dd data-i="s1d">Press Run on the page, talk, or send a photo from the phone.</dd>
-      <dt data-i="s2">A file with many rows</dt><dd data-i="s2d">The flow runs once for every row of a CSV file, several rows at a time, and gives you a file with the results.</dd>
-      <dt data-i="s3">Something that goes on</dt><dd data-i="s3d">Every sentence you say, every frame of a video or webcam, or a loop that repeats until the answer is right.</dd>
-      <dt data-i="s4">Another program</dt><dd data-i="s4d">Python, JavaScript or an AI agent, from anywhere, with the same encryption.</dd>
-      <dt data-i="s5">The clock</dt><dd><span data-i="s5d">There is no timer inside the program. For a run every morning, let Windows Task Scheduler start this line:</span><br><code>py decision_client.py --server https://your-address --flow morning_report</code></dd>
-    </dl>
-  </section>
+<section class="canvas band" id="examples" aria-labelledby="exh">
+  <div class="wrap gallery">
+    <div class="groups"><h2 id="exh">Forty flows, ready to open</h2>
+      <p>These are the flows that come with the program, drawn with their main wires. Open one, change what you like, run it on your own data.</p>
+      <fieldset><legend>Show</legend>
+        <label><input type="radio" name="group" value="testo" checked>Messages and documents<span>8</span></label>
+        <label><input type="radio" name="group" value="foto">Photos and video<span>8</span></label>
+        <label><input type="radio" name="group" value="voce">Voice<span>6</span></label>
+        <label><input type="radio" name="group" value="numeri">Numbers and forecasts<span>6</span></label>
+        <label><input type="radio" name="group" value="crea">Music and 3D<span>6</span></label>
+        <label><input type="radio" name="group" value="web">Web and code<span>6</span></label>
+        <label><input type="radio" name="group" value="all">Everything<span>40</span></label>
+      </fieldset>
+      <p class="key"><svg width="46" height="12" aria-hidden="true"><path d="M2 6H44"/></svg> <span>a value goes through</span></p>
+      <p class="key"><svg width="46" height="12" aria-hidden="true"><path class="if" d="M2 6H44"/></svg> <span>runs only in some cases</span></p>
+    </div>
+    <div class="exs">
+      <article class="ex wide" data-group="testo"><h3>Reply to customer emails</h3><p>Every email gets a rating, and a language model drafts the reply only for the ones that need it.</p><div class="draw"><svg viewBox="0 0 700 70" width="700" height="70" role="img" aria-label="Reply to customer emails: Decide, If, Write, Merge, Save"><path d="M104 39C120 39 116 39 132 39"/><path d="M220 39C236 39 232 39 248 39"/><path class=if d="M336 39C352 39 348 39 364 39"/><path d="M452 39C468 39 464 39 480 39"/><path d="M568 39C584 39 580 39 596 39"/><g class="k-in"><rect x="16" y="24" width="88" height="30" rx="4"/><text x="60" y="43.5">Input</text></g><g class="k-decide"><rect x="132" y="24" width="88" height="30" rx="4"/><text x="176" y="43.5">Decide</text></g><g class="k-decide"><rect x="248" y="24" width="88" height="30" rx="4"/><text x="292" y="43.5">If</text></g><g class="k-make"><rect x="364" y="24" width="88" height="30" rx="4"/><text x="408" y="43.5">Write</text></g><g class="k-make"><rect x="480" y="24" width="88" height="30" rx="4"/><text x="524" y="43.5">Merge</text></g><g class="k-act"><rect x="596" y="24" width="88" height="30" rx="4"/><text x="640" y="43.5">Save</text></g></svg></div><p class="run"><code>example_email_llm</code><span>Graphics memory: about 5.1 GB, plus your language model</span></p></article>
+      <article class="ex wide" data-group="testo"><h3>Find the risky clauses of a contract</h3><p>A long contract is read in pieces. The unbalanced clauses are flagged, and you get a list of what to renegotiate.</p><div class="draw"><svg viewBox="0 0 932 70" width="932" height="70" role="img" aria-label="Find the risky clauses of a contract: Transform, Decide, Calculate, If, Write, Merge, Save"><path d="M104 39C120 39 116 39 132 39"/><path d="M220 39C236 39 232 39 248 39"/><path d="M336 39C352 39 348 39 364 39"/><path d="M452 39C468 39 464 39 480 39"/><path class=if d="M568 39C584 39 580 39 596 39"/><path d="M684 39C700 39 696 39 712 39"/><path d="M800 39C816 39 812 39 828 39"/><g class="k-in"><rect x="16" y="24" width="88" height="30" rx="4"/><text x="60" y="43.5">Input</text></g><g class="k-make"><rect x="132" y="24" width="88" height="30" rx="4"/><text x="176" y="43.5">Transform</text></g><g class="k-decide"><rect x="248" y="24" width="88" height="30" rx="4"/><text x="292" y="43.5">Decide</text></g><g class="k-decide"><rect x="364" y="24" width="88" height="30" rx="4"/><text x="408" y="43.5">Calculate</text></g><g class="k-decide"><rect x="480" y="24" width="88" height="30" rx="4"/><text x="524" y="43.5">If</text></g><g class="k-make"><rect x="596" y="24" width="88" height="30" rx="4"/><text x="640" y="43.5">Write</text></g><g class="k-make"><rect x="712" y="24" width="88" height="30" rx="4"/><text x="756" y="43.5">Merge</text></g><g class="k-act"><rect x="828" y="24" width="88" height="30" rx="4"/><text x="872" y="43.5">Save</text></g></svg></div><p class="run"><code>example_contracts</code><span>Graphics memory: about 5.1 GB, plus your language model</span></p></article>
+      <article class="ex" data-group="testo"><h3>Qualify sales requests</h3><p>Each request gets a score: the hottest go straight to your CRM, the others to a list to call back.</p><div class="draw"><svg viewBox="0 0 468 112" width="468" height="112" role="img" aria-label="Qualify sales requests: Decide, Calculate, Switch, HTTP, Save"><path d="M104 60C120 60 116 60 132 60"/><path d="M220 60C236 60 232 39 248 39"/><path d="M220 60C236 60 232 81 248 81"/><path class=if d="M336 81C352 81 348 39 364 39"/><path d="M336 39C352 39 348 39 364 39"/><path class=if d="M336 81C352 81 348 81 364 81"/><path d="M336 39C352 39 348 81 364 81"/><g class="k-in"><rect x="16" y="45" width="88" height="30" rx="4"/><text x="60" y="64.5">Input</text></g><g class="k-decide"><rect x="132" y="45" width="88" height="30" rx="4"/><text x="176" y="64.5">Decide</text></g><g class="k-decide"><rect x="248" y="24" width="88" height="30" rx="4"/><text x="292" y="43.5">Calculate</text></g><g class="k-decide"><rect x="248" y="66" width="88" height="30" rx="4"/><text x="292" y="85.5">Switch</text></g><g class="k-act"><rect x="364" y="24" width="88" height="30" rx="4"/><text x="408" y="43.5">HTTP</text></g><g class="k-act"><rect x="364" y="66" width="88" height="30" rx="4"/><text x="408" y="85.5">Save</text></g></svg></div><p class="run"><code>example_leads</code><span>Graphics memory: about 5.1 GB</span></p></article>
+      <article class="ex" data-group="testo"><h3>Assign IT support tickets</h3><p>What it is about and how many people it blocks, decided at the same time; then the team and the deadline.</p><div class="draw"><svg viewBox="0 0 352 112" width="352" height="112" role="img" aria-label="Assign IT support tickets: Decide, Decide, Decide"><path d="M104 60C120 60 116 39 132 39"/><path d="M104 60C120 60 116 81 132 81"/><path d="M220 39C236 39 232 60 248 60"/><path d="M220 81C236 81 232 60 248 60"/><g class="k-in"><rect x="16" y="45" width="88" height="30" rx="4"/><text x="60" y="64.5">Input</text></g><g class="k-decide"><rect x="132" y="24" width="88" height="30" rx="4"/><text x="176" y="43.5">Decide</text></g><g class="k-decide"><rect x="132" y="66" width="88" height="30" rx="4"/><text x="176" y="85.5">Decide</text></g><g class="k-decide"><rect x="248" y="45" width="88" height="30" rx="4"/><text x="292" y="64.5">Decide</text></g></svg></div><p class="run"><code>example_it_ticket</code><span>Graphics memory: about 5.1 GB</span></p></article>
+      <article class="ex" data-group="testo"><h3>Handle the returns of a shop</h3><p>Why the customer returns it, how to close the case, and which reply to send.</p><div class="draw"><svg viewBox="0 0 468 70" width="468" height="70" role="img" aria-label="Handle the returns of a shop: Decide, Decide, Decide"><path d="M104 39C120 39 116 39 132 39"/><path d="M220 39C236 39 232 39 248 39"/><path d="M336 39C352 39 348 39 364 39"/><g class="k-in"><rect x="16" y="24" width="88" height="30" rx="4"/><text x="60" y="43.5">Input</text></g><g class="k-decide"><rect x="132" y="24" width="88" height="30" rx="4"/><text x="176" y="43.5">Decide</text></g><g class="k-decide"><rect x="248" y="24" width="88" height="30" rx="4"/><text x="292" y="43.5">Decide</text></g><g class="k-decide"><rect x="364" y="24" width="88" height="30" rx="4"/><text x="408" y="43.5">Decide</text></g></svg></div><p class="run"><code>example_returns</code><span>Graphics memory: about 5.1 GB</span></p></article>
+      <article class="ex wide" data-group="testo"><h3>Read messages in any language</h3><p>Foreign messages are translated first, then sorted like all the others.</p><div class="draw"><svg viewBox="0 0 816 70" width="816" height="70" role="img" aria-label="Read messages in any language: Decide, If, Write, Merge, Decide, Save"><path d="M104 39C120 39 116 39 132 39"/><path d="M220 39C236 39 232 39 248 39"/><path class=if d="M336 39C352 39 348 39 364 39"/><path d="M452 39C468 39 464 39 480 39"/><path d="M568 39C584 39 580 39 596 39"/><path d="M684 39C700 39 696 39 712 39"/><g class="k-in"><rect x="16" y="24" width="88" height="30" rx="4"/><text x="60" y="43.5">Input</text></g><g class="k-decide"><rect x="132" y="24" width="88" height="30" rx="4"/><text x="176" y="43.5">Decide</text></g><g class="k-decide"><rect x="248" y="24" width="88" height="30" rx="4"/><text x="292" y="43.5">If</text></g><g class="k-make"><rect x="364" y="24" width="88" height="30" rx="4"/><text x="408" y="43.5">Write</text></g><g class="k-make"><rect x="480" y="24" width="88" height="30" rx="4"/><text x="524" y="43.5">Merge</text></g><g class="k-decide"><rect x="596" y="24" width="88" height="30" rx="4"/><text x="640" y="43.5">Decide</text></g><g class="k-act"><rect x="712" y="24" width="88" height="30" rx="4"/><text x="756" y="43.5">Save</text></g></svg></div><p class="run"><code>example_multilingual</code><span>Graphics memory: about 5.1 GB, plus your language model</span></p></article>
+      <article class="ex" data-group="testo"><h3>Moderate comments</h3><p>Offensive comments are removed with the reason; the ones worth a reply are pointed out.</p><div class="draw"><svg viewBox="0 0 468 112" width="468" height="112" role="img" aria-label="Moderate comments: Decide, If, Decide, Decide"><path d="M104 60C120 60 116 60 132 60"/><path d="M220 60C236 60 232 60 248 60"/><path class=if d="M336 60C352 60 348 39 364 39"/><path class=if d="M336 60C352 60 348 81 364 81"/><g class="k-in"><rect x="16" y="45" width="88" height="30" rx="4"/><text x="60" y="64.5">Input</text></g><g class="k-decide"><rect x="132" y="45" width="88" height="30" rx="4"/><text x="176" y="64.5">Decide</text></g><g class="k-decide"><rect x="248" y="45" width="88" height="30" rx="4"/><text x="292" y="64.5">If</text></g><g class="k-decide"><rect x="364" y="24" width="88" height="30" rx="4"/><text x="408" y="43.5">Decide</text></g><g class="k-decide"><rect x="364" y="66" width="88" height="30" rx="4"/><text x="408" y="85.5">Decide</text></g></svg></div><p class="run"><code>example_moderation</code><span>Graphics memory: about 5.1 GB</span></p></article>
+      <article class="ex" data-group="testo"><h3>Read applications for a job</h3><p>Each resume is checked against the role; for the experienced ones the right interview is proposed. The last word is yours.</p><div class="draw"><svg viewBox="0 0 468 70" width="468" height="70" role="img" aria-label="Read applications for a job: Decide, If, Decide"><path d="M104 39C120 39 116 39 132 39"/><path d="M220 39C236 39 232 39 248 39"/><path class=if d="M336 39C352 39 348 39 364 39"/><g class="k-in"><rect x="16" y="24" width="88" height="30" rx="4"/><text x="60" y="43.5">Input</text></g><g class="k-decide"><rect x="132" y="24" width="88" height="30" rx="4"/><text x="176" y="43.5">Decide</text></g><g class="k-decide"><rect x="248" y="24" width="88" height="30" rx="4"/><text x="292" y="43.5">If</text></g><g class="k-decide"><rect x="364" y="24" width="88" height="30" rx="4"/><text x="408" y="43.5">Decide</text></g></svg></div><p class="run"><code>example_applications</code><span>Graphics memory: about 5.1 GB</span></p></article>
+      <article class="ex" data-group="foto"><h3>A product sheet from a photo</h3><p>The product on a white background, its category, and a row ready for an online shop.</p><div class="draw"><svg viewBox="0 0 468 70" width="468" height="70" role="img" aria-label="A product sheet from a photo: Mask, Classify, Merge, Save"><path d="M104 39C120 39 116 39 132 39"/><path d="M220 39C236 39 232 39 248 39"/><path d="M336 39C352 39 348 39 364 39"/><g class="k-sense"><rect x="16" y="24" width="88" height="30" rx="4"/><text x="60" y="43.5">Mask</text></g><g class="k-decide"><rect x="132" y="24" width="88" height="30" rx="4"/><text x="176" y="43.5">Classify</text></g><g class="k-make"><rect x="248" y="24" width="88" height="30" rx="4"/><text x="292" y="43.5">Merge</text></g><g class="k-act"><rect x="364" y="24" width="88" height="30" rx="4"/><text x="408" y="43.5">Save</text></g></svg></div><p class="run"><code>vision_product_card</code><span>Graphics memory: about 2.5 GB</span></p></article>
+      <article class="ex" data-group="foto"><h3>Sort a pile of photos</h3><p>Receipts, documents, products and everything else, each in its own file.</p><div class="draw"><svg viewBox="0 0 352 196" width="352" height="196" role="img" aria-label="Sort a pile of photos: Classify, Switch, Save, Save, Save, Save"><path d="M104 102C120 102 116 102 132 102"/><path class=if d="M220 102C236 102 232 39 248 39"/><path class=if d="M220 102C236 102 232 81 248 81"/><path class=if d="M220 102C236 102 232 123 248 123"/><path class=if d="M220 102C236 102 232 165 248 165"/><g class="k-decide"><rect x="16" y="87" width="88" height="30" rx="4"/><text x="60" y="106.5">Classify</text></g><g class="k-decide"><rect x="132" y="87" width="88" height="30" rx="4"/><text x="176" y="106.5">Switch</text></g><g class="k-act"><rect x="248" y="24" width="88" height="30" rx="4"/><text x="292" y="43.5">Save</text></g><g class="k-act"><rect x="248" y="66" width="88" height="30" rx="4"/><text x="292" y="85.5">Save</text></g><g class="k-act"><rect x="248" y="108" width="88" height="30" rx="4"/><text x="292" y="127.5">Save</text></g><g class="k-act"><rect x="248" y="150" width="88" height="30" rx="4"/><text x="292" y="169.5">Save</text></g></svg></div><p class="run"><code>vision_sort_photos</code><span>Graphics memory: about 0.8 GB</span></p></article>
+      <article class="ex" data-group="foto"><h3>Count what is in a photo</h3><p>People, cars, bicycles and dogs. If there is at least one person, the photo is also noted in a second file.</p><div class="draw"><svg viewBox="0 0 352 112" width="352" height="112" role="img" aria-label="Count what is in a photo: Detect, Detect, If, Save, Save"><path d="M104 39C120 39 116 81 132 81"/><path d="M104 81C120 81 116 39 132 39"/><path class=if d="M220 39C236 39 232 60 248 60"/><g class="k-sense"><rect x="16" y="24" width="88" height="30" rx="4"/><text x="60" y="43.5">Detect</text></g><g class="k-sense"><rect x="16" y="66" width="88" height="30" rx="4"/><text x="60" y="85.5">Detect</text></g><g class="k-decide"><rect x="132" y="24" width="88" height="30" rx="4"/><text x="176" y="43.5">If</text></g><g class="k-act"><rect x="132" y="66" width="88" height="30" rx="4"/><text x="176" y="85.5">Save</text></g><g class="k-act"><rect x="248" y="45" width="88" height="30" rx="4"/><text x="292" y="64.5">Save</text></g></svg></div><p class="run"><code>vision_count</code><span>Graphics memory: about 0.6 GB</span></p></article>
+      <article class="ex" data-group="foto"><h3>Count people in a video, second by second</h3><p>One frame per second goes through Detect, two at a time.</p><div class="draw"><svg viewBox="0 0 352 222" width="352" height="222" role="img" aria-label="Count people in a video, second by second: Video, Save, Detect, Save"><path d="M104 39C120 39 116 39 132 39"/><path d="M220 39C236 39 232 39 248 39"/><g class="k-in"><rect x="16" y="24" width="88" height="30" rx="4"/><text x="60" y="43.5">Input</text></g><g class="k-sense"><rect x="132" y="24" width="88" height="30" rx="4"/><text x="176" y="43.5">Video</text></g><g class="k-act"><rect x="248" y="24" width="88" height="30" rx="4"/><text x="292" y="43.5">Save</text></g><path class="rep" d="M176 54V88"/><rect class="rep" x="16" y="88" width="232" height="118" rx="6"/><text class="rep" x="30" y="107">for every frame</text><path d="M118 135C134 135 130 156 146 156"/><path d="M118 177C134 177 130 156 146 156"/><g class="k-in"><rect x="30" y="120" width="88" height="30" rx="4"/><text x="74" y="139.5">Input</text></g><g class="k-sense"><rect x="30" y="162" width="88" height="30" rx="4"/><text x="74" y="181.5">Detect</text></g><g class="k-act"><rect x="146" y="141" width="88" height="30" rx="4"/><text x="190" y="160.5">Save</text></g></svg></div><p class="run"><code>vision_video_people</code><span>Graphics memory: about 0.6 GB</span></p></article>
+      <article class="ex wide" data-group="foto"><h3>Tell what is in front of a camera</h3><p>How far everything is, where there is an obstacle, and at the end the story of the whole video.</p><div class="draw"><svg viewBox="0 0 612 222" width="612" height="222" role="img" aria-label="Tell what is in front of a camera: Video, Write, Save, Depth, Merge, Decide, Merge, If, Save"><path d="M104 39C120 39 116 39 132 39"/><path d="M220 39C236 39 232 39 248 39"/><path d="M336 39C352 39 348 39 364 39"/><g class="k-in"><rect x="16" y="24" width="88" height="30" rx="4"/><text x="60" y="43.5">Input</text></g><g class="k-sense"><rect x="132" y="24" width="88" height="30" rx="4"/><text x="176" y="43.5">Video</text></g><g class="k-make"><rect x="248" y="24" width="88" height="30" rx="4"/><text x="292" y="43.5">Write</text></g><g class="k-act"><rect x="364" y="24" width="88" height="30" rx="4"/><text x="408" y="43.5">Save</text></g><path class="rep" d="M176 54V88"/><rect class="rep" x="16" y="88" width="580" height="118" rx="6"/><text class="rep" x="30" y="107">for every frame</text><path d="M118 177C134 177 130 156 146 156"/><path d="M234 156C250 156 246 156 262 156"/><path d="M118 135C132 135 124 111 142 111H354C372 111 364 135 378 135"/><path d="M350 156C366 156 362 135 378 135"/><path d="M350 156C366 156 362 177 378 177"/><path class=if d="M466 177C482 177 478 156 494 156"/><path d="M118 135C132 135 124 111 142 111H470C488 111 480 156 494 156"/><g class="k-in"><rect x="30" y="120" width="88" height="30" rx="4"/><text x="74" y="139.5">Input</text></g><g class="k-sense"><rect x="30" y="162" width="88" height="30" rx="4"/><text x="74" y="181.5">Depth</text></g><g class="k-make"><rect x="146" y="141" width="88" height="30" rx="4"/><text x="190" y="160.5">Merge</text></g><g class="k-decide"><rect x="262" y="141" width="88" height="30" rx="4"/><text x="306" y="160.5">Decide</text></g><g class="k-make"><rect x="378" y="120" width="88" height="30" rx="4"/><text x="422" y="139.5">Merge</text></g><g class="k-decide"><rect x="378" y="162" width="88" height="30" rx="4"/><text x="422" y="181.5">If</text></g><g class="k-act"><rect x="494" y="141" width="88" height="30" rx="4"/><text x="538" y="160.5">Save</text></g></svg></div><p class="run"><code>depth_video</code><span>Graphics memory: about 7.1 GB, plus your language model</span></p></article>
+      <article class="ex wide" data-group="foto"><h3>Is there room to pass?</h3><p>Depth measures the room in meters; a decision model looks at the photo and the map and says where to go.</p><div class="draw"><svg viewBox="0 0 584 70" width="584" height="70" role="img" aria-label="Is there room to pass?: Depth, Merge, Decide, If, Save"><path d="M104 39C120 39 116 39 132 39"/><path d="M220 39C236 39 232 39 248 39"/><path d="M336 39C352 39 348 39 364 39"/><path class=if d="M452 39C468 39 464 39 480 39"/><g class="k-sense"><rect x="16" y="24" width="88" height="30" rx="4"/><text x="60" y="43.5">Depth</text></g><g class="k-make"><rect x="132" y="24" width="88" height="30" rx="4"/><text x="176" y="43.5">Merge</text></g><g class="k-decide"><rect x="248" y="24" width="88" height="30" rx="4"/><text x="292" y="43.5">Decide</text></g><g class="k-decide"><rect x="364" y="24" width="88" height="30" rx="4"/><text x="408" y="43.5">If</text></g><g class="k-act"><rect x="480" y="24" width="88" height="30" rx="4"/><text x="524" y="43.5">Save</text></g></svg></div><p class="run"><code>depth_obstacles</code><span>Graphics memory: about 7.1 GB</span></p></article>
+      <article class="ex" data-group="foto"><h3>Find the car, name its color</h3><p>The most evident car is cut out and classified. With no car, the rest does not run.</p><div class="draw"><svg viewBox="0 0 468 70" width="468" height="70" role="img" aria-label="Find the car, name its color: Detect, If, Classify, Save"><path d="M104 39C120 39 116 39 132 39"/><path class=if d="M220 39C236 39 232 39 248 39"/><path d="M336 39C352 39 348 39 364 39"/><g class="k-sense"><rect x="16" y="24" width="88" height="30" rx="4"/><text x="60" y="43.5">Detect</text></g><g class="k-decide"><rect x="132" y="24" width="88" height="30" rx="4"/><text x="176" y="43.5">If</text></g><g class="k-decide"><rect x="248" y="24" width="88" height="30" rx="4"/><text x="292" y="43.5">Classify</text></g><g class="k-act"><rect x="364" y="24" width="88" height="30" rx="4"/><text x="408" y="43.5">Save</text></g></svg></div><p class="run"><code>vision_car_color</code><span>Graphics memory: about 1.4 GB</span></p></article>
+      <article class="ex" data-group="foto"><h3>Judge an ad before publishing it</h3><p>A model predicts how the brain responds second by second; a decision model says if it hooks, if it holds, where to cut.</p><div class="draw"><svg viewBox="0 0 468 70" width="468" height="70" role="img" aria-label="Judge an ad before publishing it: Brain activity, Decide, Save"><path d="M104 39C120 39 116 39 132 39"/><path d="M220 39C236 39 232 39 248 39"/><path d="M336 39C352 39 348 39 364 39"/><g class="k-in"><rect x="16" y="24" width="88" height="30" rx="4"/><text x="60" y="43.5">Input</text></g><g class="k-sense"><rect x="132" y="24" width="88" height="30" rx="4"/><text x="176" y="43.5">Brain activity</text></g><g class="k-decide"><rect x="248" y="24" width="88" height="30" rx="4"/><text x="292" y="43.5">Decide</text></g><g class="k-act"><rect x="364" y="24" width="88" height="30" rx="4"/><text x="408" y="43.5">Save</text></g></svg></div><p class="run"><code>tribe_ad_judgment</code><span>Graphics memory: about 19.4 GB</span></p></article>
+      <article class="ex" data-group="voce"><h3>Phone your own assistant</h3><p>You talk, you pause, and a language model on your PC answers aloud. It remembers what you said before.</p><div class="draw"><svg viewBox="0 0 264 180" width="264" height="180" role="img" aria-label="Phone your own assistant: Call, Save, Write"><path d="M104 39C120 39 116 39 132 39"/><g class="k-sense"><rect x="16" y="24" width="88" height="30" rx="4"/><text x="60" y="43.5">Call</text></g><g class="k-act"><rect x="132" y="24" width="88" height="30" rx="4"/><text x="176" y="43.5">Save</text></g><path class="rep" d="M60 54V88"/><rect class="rep" x="16" y="88" width="232" height="76" rx="6"/><text class="rep" x="30" y="107">at every turn</text><path d="M118 135C134 135 130 135 146 135"/><g class="k-in"><rect x="30" y="120" width="88" height="30" rx="4"/><text x="74" y="139.5">Input</text></g><g class="k-make"><rect x="146" y="120" width="88" height="30" rx="4"/><text x="190" y="139.5">Write</text></g></svg></div><p class="run"><code>call_assistant</code><span>Graphics memory: about 8.7 GB, plus your language model</span></p></article>
+      <article class="ex" data-group="voce"><h3>A switchboard that never invents</h3><p>At every turn it decides: reminder, question or note? The replies are sentences you wrote.</p><div class="draw"><svg viewBox="0 0 496 180" width="496" height="180" role="img" aria-label="A switchboard that never invents: Call, Save, Decide, Transform, Save"><path d="M104 39C120 39 116 39 132 39"/><g class="k-sense"><rect x="16" y="24" width="88" height="30" rx="4"/><text x="60" y="43.5">Call</text></g><g class="k-act"><rect x="132" y="24" width="88" height="30" rx="4"/><text x="176" y="43.5">Save</text></g><path class="rep" d="M60 54V88"/><rect class="rep" x="16" y="88" width="464" height="76" rx="6"/><text class="rep" x="30" y="107">at every turn</text><path d="M118 135C134 135 130 135 146 135"/><path d="M234 135C250 135 246 135 262 135"/><path d="M350 135C366 135 362 135 378 135"/><g class="k-in"><rect x="30" y="120" width="88" height="30" rx="4"/><text x="74" y="139.5">Input</text></g><g class="k-decide"><rect x="146" y="120" width="88" height="30" rx="4"/><text x="190" y="139.5">Decide</text></g><g class="k-make"><rect x="262" y="120" width="88" height="30" rx="4"/><text x="306" y="139.5">Transform</text></g><g class="k-act"><rect x="378" y="120" width="88" height="30" rx="4"/><text x="422" y="139.5">Save</text></g></svg></div><p class="run"><code>call_switchboard</code><span>Graphics memory: about 13.8 GB</span></p></article>
+      <article class="ex" data-group="voce"><h3>Voice commands while you talk</h3><p>Every sentence is decided as soon as it ends, without waiting for you to finish.</p><div class="draw"><svg viewBox="0 0 380 180" width="380" height="180" role="img" aria-label="Voice commands while you talk: Speech, Save, Decide, Save"><path d="M104 39C120 39 116 39 132 39"/><g class="k-sense"><rect x="16" y="24" width="88" height="30" rx="4"/><text x="60" y="43.5">Speech</text></g><g class="k-act"><rect x="132" y="24" width="88" height="30" rx="4"/><text x="176" y="43.5">Save</text></g><path class="rep" d="M60 54V88"/><rect class="rep" x="16" y="88" width="348" height="76" rx="6"/><text class="rep" x="30" y="107">for every sentence</text><path d="M118 135C134 135 130 135 146 135"/><path d="M234 135C250 135 246 135 262 135"/><g class="k-in"><rect x="30" y="120" width="88" height="30" rx="4"/><text x="74" y="139.5">Input</text></g><g class="k-decide"><rect x="146" y="120" width="88" height="30" rx="4"/><text x="190" y="139.5">Decide</text></g><g class="k-act"><rect x="262" y="120" width="88" height="30" rx="4"/><text x="306" y="139.5">Save</text></g></svg></div><p class="run"><code>speech_commands</code><span>Graphics memory: about 13.8 GB</span></p></article>
+      <article class="ex wide" data-group="voce"><h3>Dictate freely, find it sorted</h3><p>Reminders, notes and questions end up each in its own file; the questions already have an answer.</p><div class="draw"><svg viewBox="0 0 612 306" width="612" height="306" role="img" aria-label="Dictate freely, find it sorted: Speech, Save, Decide, Switch, Save, Save, Save, Write, Save"><path d="M104 39C120 39 116 39 132 39"/><g class="k-sense"><rect x="16" y="24" width="88" height="30" rx="4"/><text x="60" y="43.5">Speech</text></g><g class="k-act"><rect x="132" y="24" width="88" height="30" rx="4"/><text x="176" y="43.5">Save</text></g><path class="rep" d="M60 54V88"/><rect class="rep" x="16" y="88" width="580" height="202" rx="6"/><text class="rep" x="30" y="107">for every sentence</text><path d="M118 198C134 198 130 198 146 198"/><path d="M234 198C250 198 246 198 262 198"/><path class=if d="M350 198C366 198 362 135 378 135"/><path class=if d="M350 198C366 198 362 177 378 177"/><path class=if d="M350 198C366 198 362 219 378 219"/><path class=if d="M350 198C366 198 362 261 378 261"/><path d="M466 261C482 261 478 198 494 198"/><g class="k-in"><rect x="30" y="183" width="88" height="30" rx="4"/><text x="74" y="202.5">Input</text></g><g class="k-decide"><rect x="146" y="183" width="88" height="30" rx="4"/><text x="190" y="202.5">Decide</text></g><g class="k-decide"><rect x="262" y="183" width="88" height="30" rx="4"/><text x="306" y="202.5">Switch</text></g><g class="k-act"><rect x="378" y="120" width="88" height="30" rx="4"/><text x="422" y="139.5">Save</text></g><g class="k-act"><rect x="378" y="162" width="88" height="30" rx="4"/><text x="422" y="181.5">Save</text></g><g class="k-act"><rect x="378" y="204" width="88" height="30" rx="4"/><text x="422" y="223.5">Save</text></g><g class="k-make"><rect x="378" y="246" width="88" height="30" rx="4"/><text x="422" y="265.5">Write</text></g><g class="k-act"><rect x="494" y="183" width="88" height="30" rx="4"/><text x="538" y="202.5">Save</text></g></svg></div><p class="run"><code>speech_sorted</code><span>Graphics memory: about 13.8 GB, plus your language model</span></p></article>
+      <article class="ex" data-group="voce"><h3>Sum up what you said</h3><p>Speak for a minute: you get the text and three points.</p><div class="draw"><svg viewBox="0 0 352 70" width="352" height="70" role="img" aria-label="Sum up what you said: Speech, Write, Save"><path d="M104 39C120 39 116 39 132 39"/><path d="M220 39C236 39 232 39 248 39"/><g class="k-sense"><rect x="16" y="24" width="88" height="30" rx="4"/><text x="60" y="43.5">Speech</text></g><g class="k-make"><rect x="132" y="24" width="88" height="30" rx="4"/><text x="176" y="43.5">Write</text></g><g class="k-act"><rect x="248" y="24" width="88" height="30" rx="4"/><text x="292" y="43.5">Save</text></g></svg></div><p class="run"><code>speech_summary</code><span>Graphics memory: about 8.7 GB, plus your language model</span></p></article>
+      <article class="ex" data-group="voce"><h3>Dictate straight into your own system</h3><p>Text, sentences and duration leave as JSON to the address you choose.</p><div class="draw"><svg viewBox="0 0 468 70" width="468" height="70" role="img" aria-label="Dictate straight into your own system: Speech, Merge, HTTP, Save"><path d="M104 39C120 39 116 39 132 39"/><path d="M220 39C236 39 232 39 248 39"/><path d="M336 39C352 39 348 39 364 39"/><g class="k-sense"><rect x="16" y="24" width="88" height="30" rx="4"/><text x="60" y="43.5">Speech</text></g><g class="k-make"><rect x="132" y="24" width="88" height="30" rx="4"/><text x="176" y="43.5">Merge</text></g><g class="k-act"><rect x="248" y="24" width="88" height="30" rx="4"/><text x="292" y="43.5">HTTP</text></g><g class="k-act"><rect x="364" y="24" width="88" height="30" rx="4"/><text x="408" y="43.5">Save</text></g></svg></div><p class="run"><code>speech_json_http</code><span>Graphics memory: about 8.7 GB</span></p></article>
+      <article class="ex wide" data-group="numeri"><h3>Tomorrow's temperature, in two sentences</h3><p>It downloads the last 7 days, forecasts the next 24 hours, and a language model tells them.</p><div class="draw"><svg viewBox="0 0 700 70" width="700" height="70" role="img" aria-label="Tomorrow&#x27;s temperature, in two sentences: HTTP, If, Forecast, Write, Save"><path d="M104 39C120 39 116 39 132 39"/><path d="M220 39C236 39 232 39 248 39"/><path class=if d="M336 39C352 39 348 39 364 39"/><path d="M452 39C468 39 464 39 480 39"/><path d="M568 39C584 39 580 39 596 39"/><g class="k-in"><rect x="16" y="24" width="88" height="30" rx="4"/><text x="60" y="43.5">Input</text></g><g class="k-act"><rect x="132" y="24" width="88" height="30" rx="4"/><text x="176" y="43.5">HTTP</text></g><g class="k-decide"><rect x="248" y="24" width="88" height="30" rx="4"/><text x="292" y="43.5">If</text></g><g class="k-sense"><rect x="364" y="24" width="88" height="30" rx="4"/><text x="408" y="43.5">Forecast</text></g><g class="k-make"><rect x="480" y="24" width="88" height="30" rx="4"/><text x="524" y="43.5">Write</text></g><g class="k-act"><rect x="596" y="24" width="88" height="30" rx="4"/><text x="640" y="43.5">Save</text></g></svg></div><p class="run"><code>ts_weather_24h</code><span>Graphics memory: about 0.9 GB, plus your language model</span></p></article>
+      <article class="ex wide" data-group="numeri"><h3>Follow a price</h3><p>Hourly prices of a week, forecast of a day: rises in one file, falls in another. Not financial advice.</p><div class="draw"><svg viewBox="0 0 700 112" width="700" height="112" role="img" aria-label="Follow a price: HTTP, If, Forecast, Switch, Save, Save"><path d="M104 60C120 60 116 60 132 60"/><path d="M220 60C236 60 232 60 248 60"/><path class=if d="M336 60C352 60 348 60 364 60"/><path d="M452 60C468 60 464 60 480 60"/><path class=if d="M568 60C584 60 580 39 596 39"/><path class=if d="M568 60C584 60 580 81 596 81"/><g class="k-in"><rect x="16" y="45" width="88" height="30" rx="4"/><text x="60" y="64.5">Input</text></g><g class="k-act"><rect x="132" y="45" width="88" height="30" rx="4"/><text x="176" y="64.5">HTTP</text></g><g class="k-decide"><rect x="248" y="45" width="88" height="30" rx="4"/><text x="292" y="64.5">If</text></g><g class="k-sense"><rect x="364" y="45" width="88" height="30" rx="4"/><text x="408" y="64.5">Forecast</text></g><g class="k-decide"><rect x="480" y="45" width="88" height="30" rx="4"/><text x="524" y="64.5">Switch</text></g><g class="k-act"><rect x="596" y="24" width="88" height="30" rx="4"/><text x="640" y="43.5">Save</text></g><g class="k-act"><rect x="596" y="66" width="88" height="30" rx="4"/><text x="640" y="85.5">Save</text></g></svg></div><p class="run"><code>ts_crypto_trend</code><span>Graphics memory: about 0.9 GB</span></p></article>
+      <article class="ex wide" data-group="numeri"><h3>When to reorder</h3><p>The forecast of the sales takes past promotions into account; with the stock, it says if the order is urgent.</p><div class="draw"><svg viewBox="0 0 700 112" width="700" height="112" role="img" aria-label="When to reorder: Forecast, Merge, Decide, Switch, Save, Save"><path d="M104 60C120 60 116 60 132 60"/><path d="M220 60C236 60 232 60 248 60"/><path d="M336 60C352 60 348 60 364 60"/><path d="M452 60C468 60 464 39 480 39"/><path class=if d="M568 39C584 39 580 60 596 60"/><path d="M452 60C468 60 464 81 480 81"/><g class="k-in"><rect x="16" y="45" width="88" height="30" rx="4"/><text x="60" y="64.5">Input</text></g><g class="k-sense"><rect x="132" y="45" width="88" height="30" rx="4"/><text x="176" y="64.5">Forecast</text></g><g class="k-make"><rect x="248" y="45" width="88" height="30" rx="4"/><text x="292" y="64.5">Merge</text></g><g class="k-decide"><rect x="364" y="45" width="88" height="30" rx="4"/><text x="408" y="64.5">Decide</text></g><g class="k-decide"><rect x="480" y="24" width="88" height="30" rx="4"/><text x="524" y="43.5">Switch</text></g><g class="k-act"><rect x="596" y="45" width="88" height="30" rx="4"/><text x="640" y="64.5">Save</text></g><g class="k-act"><rect x="480" y="66" width="88" height="30" rx="4"/><text x="524" y="85.5">Save</text></g></svg></div><p class="run"><code>ts_sales_promotions</code><span>Graphics memory: about 6.0 GB</span></p></article>
+      <article class="ex wide" data-group="numeri"><h3>Does the machine need a technician?</h3><p>The forecast of the consumption and the operator's notes, read together by a decision model.</p><div class="draw"><svg viewBox="0 0 700 70" width="700" height="70" role="img" aria-label="Does the machine need a technician?: Forecast, Merge, Decide, If, Save"><path d="M104 39C120 39 116 39 132 39"/><path d="M220 39C236 39 232 39 248 39"/><path d="M336 39C352 39 348 39 364 39"/><path d="M452 39C468 39 464 39 480 39"/><path class=if d="M568 39C584 39 580 39 596 39"/><g class="k-in"><rect x="16" y="24" width="88" height="30" rx="4"/><text x="60" y="43.5">Input</text></g><g class="k-sense"><rect x="132" y="24" width="88" height="30" rx="4"/><text x="176" y="43.5">Forecast</text></g><g class="k-make"><rect x="248" y="24" width="88" height="30" rx="4"/><text x="292" y="43.5">Merge</text></g><g class="k-decide"><rect x="364" y="24" width="88" height="30" rx="4"/><text x="408" y="43.5">Decide</text></g><g class="k-decide"><rect x="480" y="24" width="88" height="30" rx="4"/><text x="524" y="43.5">If</text></g><g class="k-act"><rect x="596" y="24" width="88" height="30" rx="4"/><text x="640" y="43.5">Save</text></g></svg></div><p class="run"><code>ts_consumption_intervention</code><span>Graphics memory: about 6.0 GB</span></p></article>
+      <article class="ex wide" data-group="numeri"><h3>Compare two shops</h3><p>Two forecasts at the same time, their difference, and a note if the first overtakes the second.</p><div class="draw"><svg viewBox="0 0 584 112" width="584" height="112" role="img" aria-label="Compare two shops: Forecast, Forecast, Calculate, If, Save"><path d="M104 60C120 60 116 39 132 39"/><path d="M104 60C120 60 116 81 132 81"/><path d="M220 39C236 39 232 60 248 60"/><path d="M220 81C236 81 232 60 248 60"/><path d="M336 60C352 60 348 60 364 60"/><path class=if d="M452 60C468 60 464 60 480 60"/><g class="k-in"><rect x="16" y="45" width="88" height="30" rx="4"/><text x="60" y="64.5">Input</text></g><g class="k-sense"><rect x="132" y="24" width="88" height="30" rx="4"/><text x="176" y="43.5">Forecast</text></g><g class="k-sense"><rect x="132" y="66" width="88" height="30" rx="4"/><text x="176" y="85.5">Forecast</text></g><g class="k-decide"><rect x="248" y="45" width="88" height="30" rx="4"/><text x="292" y="64.5">Calculate</text></g><g class="k-decide"><rect x="364" y="45" width="88" height="30" rx="4"/><text x="408" y="64.5">If</text></g><g class="k-act"><rect x="480" y="45" width="88" height="30" rx="4"/><text x="524" y="64.5">Save</text></g></svg></div><p class="run"><code>ts_compare_series</code><span>Graphics memory: about 0.9 GB</span></p></article>
+      <article class="ex wide" data-group="numeri"><h3>Work out a quote</h3><p>Two Python functions compute VAT, total and discount: the numbers are calculated, not guessed by a model.</p><div class="draw"><svg viewBox="0 0 584 70" width="584" height="70" role="img" aria-label="Work out a quote: Python, Python, Merge, Save"><path d="M104 39C120 39 116 39 132 39"/><path d="M220 39C236 39 232 39 248 39"/><path d="M336 39C352 39 348 39 364 39"/><path d="M452 39C468 39 464 39 480 39"/><g class="k-in"><rect x="16" y="24" width="88" height="30" rx="4"/><text x="60" y="43.5">Input</text></g><g class="k-act"><rect x="132" y="24" width="88" height="30" rx="4"/><text x="176" y="43.5">Python</text></g><g class="k-act"><rect x="248" y="24" width="88" height="30" rx="4"/><text x="292" y="43.5">Python</text></g><g class="k-make"><rect x="364" y="24" width="88" height="30" rx="4"/><text x="408" y="43.5">Merge</text></g><g class="k-act"><rect x="480" y="24" width="88" height="30" rx="4"/><text x="524" y="43.5">Save</text></g></svg></div><p class="run"><code>python_quote</code><span>No model on the graphics card</span></p></article>
+      <article class="ex" data-group="crea"><h3>A jingle for a product</h3><p>Two catchy lines written by a language model, sung for 20 seconds.</p><div class="draw"><svg viewBox="0 0 468 70" width="468" height="70" role="img" aria-label="A jingle for a product: Write, Music, Save"><path d="M104 39C120 39 116 39 132 39"/><path d="M220 39C236 39 232 39 248 39"/><path d="M336 39C352 39 348 39 364 39"/><g class="k-in"><rect x="16" y="24" width="88" height="30" rx="4"/><text x="60" y="43.5">Input</text></g><g class="k-make"><rect x="132" y="24" width="88" height="30" rx="4"/><text x="176" y="43.5">Write</text></g><g class="k-make"><rect x="248" y="24" width="88" height="30" rx="4"/><text x="292" y="43.5">Music</text></g><g class="k-act"><rect x="364" y="24" width="88" height="30" rx="4"/><text x="408" y="43.5">Save</text></g></svg></div><p class="run"><code>music_jingle</code><span>Graphics memory: about 11.7 GB, plus your language model</span></p></article>
+      <article class="ex" data-group="crea"><h3>A song from a theme</h3><p>“Summer at the seaside with friends”: a verse, a chorus, and the song.</p><div class="draw"><svg viewBox="0 0 468 70" width="468" height="70" role="img" aria-label="A song from a theme: Write, Music, Save"><path d="M104 39C120 39 116 39 132 39"/><path d="M220 39C236 39 232 39 248 39"/><path d="M336 39C352 39 348 39 364 39"/><g class="k-in"><rect x="16" y="24" width="88" height="30" rx="4"/><text x="60" y="43.5">Input</text></g><g class="k-make"><rect x="132" y="24" width="88" height="30" rx="4"/><text x="176" y="43.5">Write</text></g><g class="k-make"><rect x="248" y="24" width="88" height="30" rx="4"/><text x="292" y="43.5">Music</text></g><g class="k-act"><rect x="364" y="24" width="88" height="30" rx="4"/><text x="408" y="43.5">Save</text></g></svg></div><p class="run"><code>music_from_theme</code><span>Graphics memory: about 11.7 GB, plus your language model</span></p></article>
+      <article class="ex" data-group="crea"><h3>Three versions to choose from</h3><p>The same lyrics sung three times, each time differently.</p><div class="draw"><svg viewBox="0 0 380 180" width="380" height="180" role="img" aria-label="Three versions to choose from: Loop, Save, Music, Save"><path d="M104 39C120 39 116 39 132 39"/><path d="M220 39C236 39 232 39 248 39"/><g class="k-in"><rect x="16" y="24" width="88" height="30" rx="4"/><text x="60" y="43.5">Input</text></g><g class="k-act"><rect x="132" y="24" width="88" height="30" rx="4"/><text x="176" y="43.5">Loop</text></g><g class="k-act"><rect x="248" y="24" width="88" height="30" rx="4"/><text x="292" y="43.5">Save</text></g><path class="rep" d="M176 54V88"/><rect class="rep" x="16" y="88" width="348" height="76" rx="6"/><text class="rep" x="30" y="107">at every round</text><path d="M118 135C134 135 130 135 146 135"/><path d="M234 135C250 135 246 135 262 135"/><g class="k-in"><rect x="30" y="120" width="88" height="30" rx="4"/><text x="74" y="139.5">Input</text></g><g class="k-make"><rect x="146" y="120" width="88" height="30" rx="4"/><text x="190" y="139.5">Music</text></g><g class="k-act"><rect x="262" y="120" width="88" height="30" rx="4"/><text x="306" y="139.5">Save</text></g></svg></div><p class="run"><code>music_variants</code><span>Graphics memory: about 11.7 GB</span></p></article>
+      <article class="ex" data-group="crea"><h3>The same melody in two styles</h3><p>Acoustic pop first; its score goes to a second block, that plays it again as rock.</p><div class="draw"><svg viewBox="0 0 468 70" width="468" height="70" role="img" aria-label="The same melody in two styles: Music, Music, Save"><path d="M104 39C120 39 116 39 132 39"/><path d="M220 39C236 39 232 39 248 39"/><path d="M336 39C352 39 348 39 364 39"/><g class="k-in"><rect x="16" y="24" width="88" height="30" rx="4"/><text x="60" y="43.5">Input</text></g><g class="k-make"><rect x="132" y="24" width="88" height="30" rx="4"/><text x="176" y="43.5">Music</text></g><g class="k-make"><rect x="248" y="24" width="88" height="30" rx="4"/><text x="292" y="43.5">Music</text></g><g class="k-act"><rect x="364" y="24" width="88" height="30" rx="4"/><text x="408" y="43.5">Save</text></g></svg></div><p class="run"><code>music_two_styles</code><span>Graphics memory: about 11.7 GB</span></p></article>
+      <article class="ex" data-group="crea"><h3>A 3D object from a sentence</h3><p>Write in any language: it is translated, and you get a .glb file.</p><div class="draw"><svg viewBox="0 0 468 70" width="468" height="70" role="img" aria-label="A 3D object from a sentence: Write, Text to 3D, Save"><path d="M104 39C120 39 116 39 132 39"/><path d="M220 39C236 39 232 39 248 39"/><path d="M336 39C352 39 348 39 364 39"/><g class="k-in"><rect x="16" y="24" width="88" height="30" rx="4"/><text x="60" y="43.5">Input</text></g><g class="k-make"><rect x="132" y="24" width="88" height="30" rx="4"/><text x="176" y="43.5">Write</text></g><g class="k-make"><rect x="248" y="24" width="88" height="30" rx="4"/><text x="292" y="43.5">Text to 3D</text></g><g class="k-act"><rect x="364" y="24" width="88" height="30" rx="4"/><text x="408" y="43.5">Save</text></g></svg></div><p class="run"><code>text3d_any_language</code><span>Graphics memory: about 15.1 GB, plus your language model</span></p></article>
+      <article class="ex" data-group="crea"><h3>Three variants of an object</h3><p>A loop builds the same object three times with small differences: keep the best.</p><div class="draw"><svg viewBox="0 0 380 180" width="380" height="180" role="img" aria-label="Three variants of an object: Loop, Save, Text to 3D, Save"><path d="M104 39C120 39 116 39 132 39"/><path d="M220 39C236 39 232 39 248 39"/><g class="k-in"><rect x="16" y="24" width="88" height="30" rx="4"/><text x="60" y="43.5">Input</text></g><g class="k-act"><rect x="132" y="24" width="88" height="30" rx="4"/><text x="176" y="43.5">Loop</text></g><g class="k-act"><rect x="248" y="24" width="88" height="30" rx="4"/><text x="292" y="43.5">Save</text></g><path class="rep" d="M176 54V88"/><rect class="rep" x="16" y="88" width="348" height="76" rx="6"/><text class="rep" x="30" y="107">at every round</text><path d="M118 135C134 135 130 135 146 135"/><path d="M234 135C250 135 246 135 262 135"/><g class="k-in"><rect x="30" y="120" width="88" height="30" rx="4"/><text x="74" y="139.5">Input</text></g><g class="k-make"><rect x="146" y="120" width="88" height="30" rx="4"/><text x="190" y="139.5">Text to 3D</text></g><g class="k-act"><rect x="262" y="120" width="88" height="30" rx="4"/><text x="306" y="139.5">Save</text></g></svg></div><p class="run"><code>text3d_variants</code><span>Graphics memory: about 15.1 GB</span></p></article>
+      <article class="ex wide" data-group="web"><h3>From a web request to a closed case</h3><p>The longest one: it extracts the order number, asks the shop's system, decides, computes the priority, sorts and saves.</p><div class="draw"><svg viewBox="0 0 816 154" width="816" height="154" role="img" aria-label="From a web request to a closed case: Transform, HTTP, If, Read JSON, Decide, Calculate, Switch, Decide, Merge, If, Save"><path d="M104 81C120 81 116 60 132 60"/><path d="M220 60C236 60 232 39 248 39"/><path d="M336 39C352 39 348 39 364 39"/><path class=if d="M452 39C468 39 464 81 480 81"/><path d="M104 81C120 81 116 102 132 102"/><path d="M220 102C236 102 232 81 248 81"/><path d="M220 102C236 102 232 123 248 123"/><path class=if d="M336 123C352 123 348 81 364 81"/><path d="M568 81C584 81 580 81 596 81"/><path d="M336 81C350 81 342 15 360 15H572C590 15 582 81 596 81"/><path d="M452 81C466 81 458 15 476 15H572C590 15 582 81 596 81"/><path d="M336 81C352 81 348 123 364 123"/><path class=if d="M452 123C466 123 458 15 476 15H688C706 15 698 81 712 81"/><path d="M684 81C700 81 696 81 712 81"/><g class="k-in"><rect x="16" y="66" width="88" height="30" rx="4"/><text x="60" y="85.5">Input</text></g><g class="k-make"><rect x="132" y="45" width="88" height="30" rx="4"/><text x="176" y="64.5">Transform</text></g><g class="k-act"><rect x="248" y="24" width="88" height="30" rx="4"/><text x="292" y="43.5">HTTP</text></g><g class="k-decide"><rect x="364" y="24" width="88" height="30" rx="4"/><text x="408" y="43.5">If</text></g><g class="k-act"><rect x="480" y="66" width="88" height="30" rx="4"/><text x="524" y="85.5">Read JSON</text></g><g class="k-decide"><rect x="132" y="87" width="88" height="30" rx="4"/><text x="176" y="106.5">Decide</text></g><g class="k-decide"><rect x="248" y="66" width="88" height="30" rx="4"/><text x="292" y="85.5">Calculate</text></g><g class="k-decide"><rect x="248" y="108" width="88" height="30" rx="4"/><text x="292" y="127.5">Switch</text></g><g class="k-decide"><rect x="364" y="66" width="88" height="30" rx="4"/><text x="408" y="85.5">Decide</text></g><g class="k-make"><rect x="596" y="66" width="88" height="30" rx="4"/><text x="640" y="85.5">Merge</text></g><g class="k-decide"><rect x="364" y="108" width="88" height="30" rx="4"/><text x="408" y="127.5">If</text></g><g class="k-act"><rect x="712" y="66" width="88" height="30" rx="4"/><text x="756" y="85.5">Save</text></g></svg></div><p class="run"><code>example_complete_case</code><span>Graphics memory: about 5.1 GB</span></p></article>
+      <article class="ex" data-group="web"><h3>What kind of page is it?</h3><p>It opens the address in Chrome, takes a picture and says: shop, news, blog, login or error.</p><div class="draw"><svg viewBox="0 0 468 70" width="468" height="70" role="img" aria-label="What kind of page is it?: Browser, Classify, Save"><path d="M104 39C120 39 116 39 132 39"/><path d="M220 39C236 39 232 39 248 39"/><path d="M336 39C352 39 348 39 364 39"/><g class="k-in"><rect x="16" y="24" width="88" height="30" rx="4"/><text x="60" y="43.5">Input</text></g><g class="k-act"><rect x="132" y="24" width="88" height="30" rx="4"/><text x="176" y="43.5">Browser</text></g><g class="k-decide"><rect x="248" y="24" width="88" height="30" rx="4"/><text x="292" y="43.5">Classify</text></g><g class="k-act"><rect x="364" y="24" width="88" height="30" rx="4"/><text x="408" y="43.5">Save</text></g></svg></div><p class="run"><code>vision_web_page</code><span>Graphics memory: about 0.8 GB</span></p></article>
+      <article class="ex" data-group="web"><h3>Wait until a page is ready</h3><p>It opens the page again and again, at most 10 times, until a language model says it is ready.</p><div class="draw"><svg viewBox="0 0 380 180" width="380" height="180" role="img" aria-label="Wait until a page is ready: Loop, Save, Browser, Write"><path d="M104 39C120 39 116 39 132 39"/><path d="M220 39C236 39 232 39 248 39"/><g class="k-in"><rect x="16" y="24" width="88" height="30" rx="4"/><text x="60" y="43.5">Input</text></g><g class="k-act"><rect x="132" y="24" width="88" height="30" rx="4"/><text x="176" y="43.5">Loop</text></g><g class="k-act"><rect x="248" y="24" width="88" height="30" rx="4"/><text x="292" y="43.5">Save</text></g><path class="rep" d="M176 54V88"/><rect class="rep" x="16" y="88" width="348" height="76" rx="6"/><text class="rep" x="30" y="107">at every round</text><path d="M118 135C134 135 130 135 146 135"/><path d="M234 135C250 135 246 135 262 135"/><g class="k-in"><rect x="30" y="120" width="88" height="30" rx="4"/><text x="74" y="139.5">Input</text></g><g class="k-act"><rect x="146" y="120" width="88" height="30" rx="4"/><text x="190" y="139.5">Browser</text></g><g class="k-make"><rect x="262" y="120" width="88" height="30" rx="4"/><text x="306" y="139.5">Write</text></g></svg></div><p class="run"><code>example_loop_page</code><span>Only your language model</span></p></article>
+      <article class="ex wide" data-group="web"><h3>Check a PHP file before trusting it</h3><p>It downloads the file, looks for signs of malicious code, and a decision model judges the doubtful ones.</p><div class="draw"><svg viewBox="0 0 816 112" width="816" height="112" role="img" aria-label="Check a PHP file before trusting it: HTTP, If, PHP analysis, If, Decide, Save, Save"><path d="M104 60C120 60 116 60 132 60"/><path d="M220 60C236 60 232 60 248 60"/><path class=if d="M336 60C352 60 348 60 364 60"/><path d="M452 60C468 60 464 39 480 39"/><path class=if d="M568 39C584 39 580 60 596 60"/><path d="M452 60C468 60 464 81 480 81"/><path d="M684 60C700 60 696 60 712 60"/><g class="k-in"><rect x="16" y="45" width="88" height="30" rx="4"/><text x="60" y="64.5">Input</text></g><g class="k-act"><rect x="132" y="45" width="88" height="30" rx="4"/><text x="176" y="64.5">HTTP</text></g><g class="k-decide"><rect x="248" y="45" width="88" height="30" rx="4"/><text x="292" y="64.5">If</text></g><g class="k-decide"><rect x="364" y="45" width="88" height="30" rx="4"/><text x="408" y="64.5">PHP analysis</text></g><g class="k-decide"><rect x="480" y="24" width="88" height="30" rx="4"/><text x="524" y="43.5">If</text></g><g class="k-decide"><rect x="596" y="45" width="88" height="30" rx="4"/><text x="640" y="64.5">Decide</text></g><g class="k-act"><rect x="480" y="66" width="88" height="30" rx="4"/><text x="524" y="85.5">Save</text></g><g class="k-act"><rect x="712" y="45" width="88" height="30" rx="4"/><text x="756" y="64.5">Save</text></g></svg></div><p class="run"><code>php_audit_static_url</code><span>Graphics memory: about 5.1 GB</span></p></article>
+      <article class="ex" data-group="web"><h3>Open a ticket on another service</h3><p>Messages of at least medium urgency become tickets in the system you already use.</p><div class="draw"><svg viewBox="0 0 468 70" width="468" height="70" role="img" aria-label="Open a ticket on another service: Decide, If, HTTP"><path d="M104 39C120 39 116 39 132 39"/><path d="M220 39C236 39 232 39 248 39"/><path class=if d="M336 39C352 39 348 39 364 39"/><g class="k-in"><rect x="16" y="24" width="88" height="30" rx="4"/><text x="60" y="43.5">Input</text></g><g class="k-decide"><rect x="132" y="24" width="88" height="30" rx="4"/><text x="176" y="43.5">Decide</text></g><g class="k-decide"><rect x="248" y="24" width="88" height="30" rx="4"/><text x="292" y="43.5">If</text></g><g class="k-act"><rect x="364" y="24" width="88" height="30" rx="4"/><text x="408" y="43.5">HTTP</text></g></svg></div><p class="run"><code>example_ticket</code><span>Graphics memory: about 5.1 GB</span></p></article>
+      <article class="ex wide" data-group="web"><h3>Warn me if the average is too high</h3><p>It reads numbers from a service, computes mean, minimum and maximum, and notes the ones above the threshold.</p><div class="draw"><svg viewBox="0 0 584 112" width="584" height="112" role="img" aria-label="Warn me if the average is too high: HTTP, Python, Python, If, Save, Save"><path d="M104 81C120 81 116 60 132 60"/><path d="M220 60C236 60 232 39 248 39"/><path d="M104 39C118 39 110 15 128 15H224C242 15 234 39 248 39"/><path d="M336 39C352 39 348 60 364 60"/><path d="M220 60C236 60 232 81 248 81"/><path class=if d="M452 60C468 60 464 60 480 60"/><g class="k-in"><rect x="16" y="24" width="88" height="30" rx="4"/><text x="60" y="43.5">Input</text></g><g class="k-act"><rect x="16" y="66" width="88" height="30" rx="4"/><text x="60" y="85.5">HTTP</text></g><g class="k-act"><rect x="132" y="45" width="88" height="30" rx="4"/><text x="176" y="64.5">Python</text></g><g class="k-act"><rect x="248" y="24" width="88" height="30" rx="4"/><text x="292" y="43.5">Python</text></g><g class="k-decide"><rect x="364" y="45" width="88" height="30" rx="4"/><text x="408" y="64.5">If</text></g><g class="k-act"><rect x="248" y="66" width="88" height="30" rx="4"/><text x="292" y="85.5">Save</text></g><g class="k-act"><rect x="480" y="45" width="88" height="30" rx="4"/><text x="524" y="64.5">Save</text></g></svg></div><p class="run"><code>python_http_statistics</code><span>No model on the graphics card</span></p></article>
+    </div>
+  </div>
+</section>
 
-  <section class="part">
-    <div><h2 data-i="real">The same thing, in the program</h2><p data-i="realnote">The real page, with example data. Every wire shows the value that went through it.</p></div>
-    <div class="shots"><img src="images/00-hero.png" width="2540" height="1850" loading="lazy" alt="The canvas with a flow that uses a photo, a voice note and past prices" data-i-alt="alt1"><img src="images/12-phone-flow-dark.png" width="780" height="1688" loading="lazy" alt="A forecast flow on a phone, dark theme" data-i-alt="alt2"></div>
-  </section>
-
-  <section class="part">
-    <div><h2 data-i="need">What you need</h2><p data-i="neednote">Everything was built and tried on one PC with an NVIDIA RTX 5090. Most blocks ask for much less.</p></div>
-    <div class="need">
-      <div><h3 data-i="base">To start</h3>
-        <ul>
-          <li data-i="n1">Windows 11 and Python 3.14</li>
-          <li data-i="n2">LM Studio, with at least one decision model</li>
-          <li data-i="n3">a tunnel to reach it from outside: cloudflared needs no account, ngrok and zrok have a free one</li>
-          <li data-i="n4">for the other blocks, their models: optional, local only, downloaded from their authors under their terms</li>
-        </ul>
+<div class="wrap">
+  <section class="part" id="blocks">
+    <div><h2>Every block, one by one</h2><p>What comes out of one goes into the next. Times and memory were measured on the RTX 5090; an empty cell means that no number was recorded.</p></div>
+    <div><div class="scroll blocks" tabindex="0" role="region" aria-labelledby="blh2"><h3 id="blh2" hidden>Every block, one by one</h3>
+<table class="list"><thead><tr><th scope="col">Block</th><th scope="col">What it does</th><th scope="col">Model</th><th scope="col">GPU memory</th><th scope="col">Time</th></tr></thead><tbody>
+<tr><th scope="row">Decide</th><td>Yes/no, multiple choice or a score, each with a probability, on text, JSON, conversations and images. Many questions at once; texts longer than the model's context are split and the answers merged</td><td>any decision model in LM Studio</td><td class=n>by model</td><td class=n>50 to 170 ms, median</td></tr>
+<tr><th scope="row">Write (LLM)</th><td>Generates text. It also drafts modules and whole flows from a description in plain words</td><td>any language model in LM Studio</td><td class=n>by model</td><td class=n></td></tr>
+<tr><th scope="row">Mask</th><td>Removes the background</td><td>BiRefNet, BiRefNet lite, MODNet *</td><td class=n>1.7, 0.9 GB; MODNet on the CPU</td><td class=n>about 0.1 s per photo</td></tr>
+<tr><th scope="row">Detect</th><td>Finds the objects you name in words, without training</td><td>OmDet-Turbo, LLMDet tiny *</td><td class=n>0.6, 1.9 GB</td><td class=n>hundredths of a second</td></tr>
+<tr><th scope="row">Classify</th><td>Says which of your labels fits a photo</td><td>SigLIP 2 base, large *</td><td class=n>0.8, 1.8 GB</td><td class=n>hundredths of a second</td></tr>
+<tr><th scope="row">Depth</th><td>Estimates the distance in metres of every point of a photo, indoors or outdoors</td><td>Depth Anything V2 Metric Large *</td><td class=n>2.0 GB</td><td class=n>under 0.1 s per photo</td></tr>
+<tr><th scope="row">Video</th><td>Runs a flow on each frame of a file, a stream or a webcam</td><td>none; uses ffmpeg</td><td class=n></td><td class=n></td></tr>
+<tr><th scope="row">Speech</th><td>Transcribes the microphone while you talk, or an audio file</td><td>Voxtral Mini 4B Realtime *</td><td class=n>8.7 GB</td><td class=n>first words after 1.5 to 2 s</td></tr>
+<tr><th scope="row">Call</th><td>A spoken conversation: you talk, a flow answers, the browser reads the answer aloud</td><td>Voxtral Mini 4B Realtime *</td><td class=n>8.7 GB</td><td class=n></td></tr>
+<tr><th scope="row">Music</th><td>A song with vocals from a style and lyrics, or an instrumental; returns the score too</td><td>YuE2-3B *</td><td class=n>11.7 GB peak</td><td class=n>0.4 s per second of music</td></tr>
+<tr><th scope="row">Text to 3D</th><td>A colored <code>.glb</code> object from a sentence in English</td><td>TRELLIS-text xlarge *</td><td class=n>15.1 GB peak</td><td class=n>about 7 s per object</td></tr>
+<tr><th scope="row">Forecast</th><td>The next values of a time series, with their uncertainty</td><td>Timestral 209M *</td><td class=n>0.9 GB</td><td class=n>loads in 2.5 s, then about 37 ms</td></tr>
+<tr><th scope="row">Brain activity</th><td>Predicts how the cortex of an average person responds to a video, audio, text or picture</td><td>TRIBE v2 *</td><td class=n>14.3 GB peak</td><td class=n>10 s per second of video, plus a minute</td></tr>
+<tr><th scope="row">PHP analysis</th><td>Looks for signs of malicious code in a PHP file, then lets a decision model judge the doubtful ones</td><td>none</td><td class=n></td><td class=n></td></tr>
+<tr><th scope="row">Python</th><td>Runs your own functions: parameters become inputs, return values become outputs</td><td>none</td><td class=n></td><td class=n></td></tr>
+<tr><th scope="row">Browser</th><td>Opens a page in a real Chrome with a clean profile: clicks, types, reads, takes screenshots</td><td>none</td><td class=n></td><td class=n></td></tr>
+<tr><th scope="row">HTTP, loop, condition, switch, merge, formulas, text tools, saved results</th><td>The glue: call a service, repeat until something is true, choose a branch, compute, clean text, write a CSV or JSONL row</td><td>none</td><td class=n></td><td class=n></td></tr>
+</tbody></table>
+<p class="fine">* Optional, local only: not included, you download them from their authors under their terms.</p>
       </div>
-      <div><h3 id="memh" data-i="mem">How much graphics memory?</h3>
-        <p class="fine" data-i="memnote">Tick the blocks you want ready at the same time.</p>
-        <div class="gauge" id="gauge" role="group" aria-labelledby="memh"></div>
-        <p class="verdict" id="verdict" aria-live="polite"></p>
-        <p class="fine" data-i="memfine">Measured on the RTX 5090; for Music, Brain activity and Text to 3D it is the peak. The sums are estimates: no other card has been tried, and a slower one takes longer. The language model that writes is up to you, and is not counted here.</p>
+      <h3 class="sub">How fast it decides</h3>
+      <p class="fine">Real use between 23 and 26 December 2026, not a benchmark: the time of each evaluation as the program recorded it, many of them in parallel.</p>
+      <div class="scroll" tabindex="0" role="region" aria-label="How fast it decides" >
+<table class="list"><thead><tr><th scope="col">Decision model</th><th scope="col">Median</th><th scope="col">90th percentile</th><th scope="col">Median input</th><th scope="col">Peak rate</th></tr></thead><tbody>
+<tr><th scope="row">vllm-d3-flash 9B, Q8</th><td class=n>167 ms</td><td class=n>566 ms</td><td class=n>588 tokens</td><td class=n>32 per second</td></tr>
+<tr><th scope="row">NVIDIA Nemotron 3.5 Decision 8B, Q8</th><td class=n>114 ms</td><td class=n>324 ms</td><td class=n>985 tokens</td><td class=n>55 per second</td></tr>
+<tr><th scope="row">Liquid AI d1-2B, F16</th><td class=n>68 ms</td><td class=n>108 ms</td><td class=n>978 tokens</td><td class=n>18 per second</td></tr>
+<tr><th scope="row">Liquid AI d1-3B, Q4_K_M</th><td class=n>50 ms</td><td class=n>271 ms</td><td class=n>235 tokens</td><td class=n></td></tr>
+</tbody></table>
       </div>
     </div>
   </section>
 
   <section class="part">
-    <div><h2 data-i="lim">Good to know first</h2></div>
+    <div><h2>Local and reachable, together</h2><p>Usually you choose one of the two.</p></div>
+    <div class="scroll compare" tabindex="0" role="region" aria-labelledby="cmpcap"><table class="cmpt"><caption id="cmpcap" hidden>Local and reachable, together</caption>
+      <thead><tr><td></td><th scope="col">An online AI service</th><th scope="col">A program only on the PC</th><th scope="col" class="ours">HomeDecideck</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Your texts, photos, voice</th><td>go to the provider</td><td>stay on the PC</td><td class="ours">stay on your PC, unless a block you add sends them out</td></tr>
+        <tr><th scope="row">From your phone, away from home</th><td>yes</td><td>no</td><td class="ours">yes, end-to-end encrypted</td></tr>
+        <tr><th scope="row">Cost of every use</th><td>usually a price or a limit</td><td>electricity</td><td class="ours">electricity</td></tr>
+        <tr><th scope="row">Models</th><td>the provider's</td><td>the ones you download</td><td class="ours">the ones you download, and cloud ones if you add a key</td></tr>
+        <tr><th scope="row">When the Internet is down</th><td>stops</td><td>works</td><td class="ours">works at home</td></tr>
+        <tr><th scope="row">What it asks of you</th><td>an account</td><td>a PC with a graphics card</td><td class="ours">a PC with a graphics card, left on</td></tr>
+      </tbody></table></div>
+  </section>
+
+  <section class="part">
+    <div><h2>What can start an automation</h2><p>You can draw it block by block, or describe it in words: a language model on your PC drafts it, and you try it before saving.</p></div>
+    <dl class="starts">
+      <dt>You</dt><dd>Press Run on the page, talk, or send a photo from the phone.</dd>
+      <dt>A file with many rows</dt><dd>The flow runs once for every row of a CSV file, several rows at a time, and gives you a file with the results.</dd>
+      <dt>Something that goes on</dt><dd>Every sentence you say, every frame of a video or webcam, or a loop that repeats until the answer is right.</dd>
+      <dt>Another program</dt><dd>Python, JavaScript or an AI agent, from anywhere, with the same encryption.</dd>
+      <dt>The clock</dt><dd><span>There is no timer inside the program. For a run every morning, let Windows Task Scheduler start this line:</span><br><code>py decision_client.py --server https://your-address --flow morning_report</code></dd>
+    </dl>
+  </section>
+
+  <section class="part" id="need">
+    <div><h2>What you need</h2><p>Everything was built and tried on one PC with an NVIDIA RTX 5090. Most blocks ask for much less.</p></div>
+    <div class="need">
+      <div><h3>To start</h3>
+        <ul>
+          <li>Windows 11 and Python 3.14</li>
+          <li>LM Studio, with at least one decision model</li>
+          <li>a tunnel to reach it from outside: cloudflared needs no account, ngrok and zrok have a free one</li>
+          <li>for the other blocks, their models: optional, local only, downloaded from their authors under their terms</li>
+        </ul>
+      </div>
+      <div><h3 id="memh">How much graphics memory?</h3>
+        <p class="fine">Tick the blocks you want ready at the same time.</p>
+        <div class="gauge" id="gauge" role="group" aria-labelledby="memh"></div>
+        <p class="verdict" id="verdict" aria-live="polite"></p>
+        <p class="fine">Measured on the RTX 5090; for Music, Brain activity and Text to 3D it is the peak. The sums are estimates: no other card has been tried, and a slower one takes longer. The language model that writes is up to you, and is not counted here.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="part" id="start">
+    <div><h2>How to start</h2><p>You need LM Studio and a decision model, a download of a few gigabytes.</p></div>
+    <ol class="go">
+      <li><h3>Get it</h3><p>In a terminal, with Python 3.14 already installed:</p>
+        <div class="cmd"><button type="button" data-copy="cmd" hidden>Copy</button><pre id="cmd">git clone https://github.com/giusedobiz/HomeDecideck
+cd HomeDecideck
+py -m pip install -r requirements.txt
+py LMStudioNet.pyw</pre></div></li>
+      <li><h3>Load a model</h3><p>In the window, open the Models tab, choose a decision model you downloaded in LM Studio and load it. The empty settings are automatic.</p></li>
+      <li><h3>Open the page</h3><p>In the Internet access tab start a tunnel and scan the QR code with your phone, or turn on the page for your home network. Then open an example and press Run.</p></li>
+      <li><h3>Call it from your code, if you like</h3><p>One file, one library. The answer is a probability, not a text to interpret.</p>
+        <div class="cmd"><button type="button" data-copy="pyc" hidden>Copy</button><pre id="pyc">from decision_client import DecisionClient, predicate, choice
+
+dc = DecisionClient("https://your-address", "your password")
+answers = dc.ask("You charged me twice, I want my money back!", [
+    predicate("refund", "Does the customer ask for a refund?"),
+    choice("team", "Which team should handle it?", ["billing", "technical", "sales"]),
+])
+result = dc.run_flow("my_flow", message="...")</pre></div></li>
+    </ol>
+  </section>
+
+  <section class="part">
+    <div><h2>Good to know first</h2></div>
     <ul class="limits">
-      <li data-i="l1">It runs on Windows only, and the PC must be on to answer you.</li>
-      <li data-i="l2">There is one password and it opens everything: give it only to people you trust.</li>
-      <li data-i="l3">From outside, ready-made apps that ask for an OpenAI address do not connect by themselves: you need the Python client or a few lines of code.</li>
-      <li data-i="l4">Text to 3D, Music and Brain activity need a manual installation; Brain activity also needs analysis code that is not included.</li>
+      <li>It runs on Windows only, and the PC must be on to answer you.</li>
+      <li>There is one password and it opens everything: give it only to people you trust.</li>
+      <li>From outside, ready-made apps that ask for an OpenAI address do not connect by themselves: you need the Python client or a few lines of code.</li>
+      <li>Text to 3D, Music and Brain activity need a manual installation; Brain activity also needs analysis code that is not included.</li>
     </ul>
   </section>
 
   <section class="part">
-    <div><h2 data-i="faq">Questions people ask</h2></div>
+    <div><h2>Questions people ask</h2></div>
     <dl class="faq">
-      <dt data-i="q1">What is a decision model?</dt><dd data-i="q1a">A model that does not write text. It reads a message, a JSON or a picture and answers with a probability: yes or no, one choice among several, or a score. It is fast, and a flow can act on the answer.</dd>
-      <dt data-i="q2">Can I use my local models from my phone?</dt><dd data-i="q2a">Yes. At home the page opens on your network; away from home it goes through a tunnel, encrypted in your browser and decrypted only on your PC.</dd>
-      <dt data-i="q3">Do I need an RTX 5090?</dt><dd data-i="q3a">No, but it is the only card it was tried on. By memory, a flow with one small decision model should fit in 8 GB. If you try another card, tell us how it goes.</dd>
-      <dt data-i="q4">Is it an alternative to n8n?</dt><dd data-i="q4a">For some things. n8n has ready-made connections to a great many online services; here you have HTTP requests, a browser, CSV files and Python. What you get in exchange is vision, speech, music, 3D, forecasts and fast decisions, on your own graphics card.</dd>
-      <dt data-i="q5">Does it send my data anywhere?</dt><dd data-i="q5a">Not on its own: there is no telemetry. Data leaves only through what you add: an HTTP, Browser or Video block, a cloud key, or text given to Brain activity, which is read aloud by Google's speech service.</dd>
-      <dt data-i="q6">How much does it cost?</dt><dd data-i="q6a">Nothing. The program is free under the MIT licence; you pay for the electricity. Each model has the terms of its authors.</dd>
+      <dt>What is a decision model?</dt><dd>A model that does not write text. It reads a message, a JSON or a picture and answers with a probability: yes or no, one choice among several, or a score. It is fast, and a flow can act on the answer.</dd>
+      <dt>Can I use my local models from my phone?</dt><dd>Yes. At home the page opens on your network; away from home it goes through a tunnel, encrypted in your browser and decrypted only on your PC.</dd>
+      <dt>Do I need an RTX 5090?</dt><dd>No, but it is the only card it was tried on. By memory, a flow with one small decision model should fit in 8 GB. If you try another card, tell us how it goes.</dd>
+      <dt>Is it an alternative to n8n?</dt><dd>For some things. n8n has ready-made connections to a great many online services; here you have HTTP requests, a browser, CSV files and Python. What you get in exchange is vision, speech, music, 3D, forecasts and fast decisions, on your own graphics card.</dd>
+      <dt>Does it send my data anywhere?</dt><dd>Not on its own: there is no telemetry. Data leaves only through what you add: an HTTP, Browser or Video block, a cloud key, or text given to Brain activity, which is read aloud by Google's speech service.</dd>
+      <dt>How much does it cost?</dt><dd>Nothing. The program is free under the MIT licence; you pay for the electricity. Each model has the terms of its authors.</dd>
     </dl>
   </section>
 
-  <footer><p data-i="foot">Free software under the MIT licence. An independent project, not affiliated with LM Studio or NVIDIA. The models have their own licences and are not included.</p></footer>
+  <footer><p>Free software under the MIT licence. An independent project, not affiliated with LM Studio or NVIDIA. The models have their own licences and are not included.</p></footer>
 </div>
 
 <script>
 const $ = (id) => document.getElementById(id);
-const PAGE = "";  // "it" in the Italian page (it/index.html, made by pubblicazione/sito.py)
-const IT = {
-  code: "Codice su GitHub", h1: "I modelli AI del tuo PC, al lavoro ovunque tu sia",
-  lead: "Colleghi i blocchi una volta e hai un'automazione. Gira sulla tua scheda grafica e la avvii da casa, dal telefono o da un altro programma. Scegli una cosa da fare e segui il filo.",
-  choose: "Che cosa vuoi fare?", where: "Dove sei?", away: "Fuori", home: "A casa", pc: "Il tuo PC",
-  gate: "si apre solo con la tua password, usa solo i modelli che consenti", sent: "Che cosa mandi", happens: "Che cosa succede",
-  cmp: "In locale e raggiungibile, insieme", cmpnote: "Di solito devi scegliere uno dei due.",
-  c1: "Un servizio AI online", c2: "Un programma solo sul PC",
-  r1: "Testi, foto, voce", r1a: "vanno al fornitore", r1b: "restano sul PC", r1c: "restano sul tuo PC, a meno che un blocco messo da te li mandi fuori",
-  r2: "Dal telefono, fuori casa", yes: "sì", no: "no", r2c: "sì, cifrato da un capo all'altro",
-  r3: "Costo di ogni uso", r3a: "di solito un prezzo o un limite", r3b: "la corrente",
-  r4: "Modelli", r4a: "quelli del fornitore", r4b: "quelli che scarichi", r4c: "quelli che scarichi, e quelli nel cloud se aggiungi una chiave",
-  r5: "Se manca Internet", r5a: "si ferma", r5b: "funziona", r5c: "funziona in casa",
-  r6: "Che cosa ti chiede", r6a: "un account", r6b: "un PC con scheda grafica", r6c: "un PC con scheda grafica, acceso",
-  auto: "Che cosa può avviare un'automazione", autonote: "La disegni blocco per blocco, oppure la descrivi a parole: un modello linguistico del tuo PC la prepara e tu la provi prima di salvarla.",
-  s1: "Tu", s1d: "Premi Esegui sulla pagina, parli, o mandi una foto dal telefono.",
-  s2: "Un file con tante righe", s2d: "Il flusso si ripete per ogni riga di un CSV, più righe insieme, e ti dà un file con i risultati.",
-  s3: "Qualcosa che continua", s3d: "Ogni frase che dici, ogni fotogramma di un video o della webcam, o un ciclo che si ripete finché la risposta va bene.",
-  s4: "Un altro programma", s4d: "Python, JavaScript o un agente AI, da ovunque, con la stessa cifratura.",
-  s5: "L'orologio", s5d: "Nel programma non c'è un timer. Per un'esecuzione ogni mattina, fai avviare questa riga all'Utilità di pianificazione di Windows:",
-  real: "La stessa cosa, nel programma", realnote: "La pagina vera, qui in inglese e con dati d'esempio. Ogni filo mostra il valore che ci è passato.",
-  alt1: "La tela con un flusso che usa una foto, una nota vocale e i prezzi passati", alt2: "Un flusso di previsione sul telefono, tema scuro",
-  need: "Che cosa serve", neednote: "Tutto è stato fatto e provato su un solo PC con una NVIDIA RTX 5090. Quasi tutti i blocchi chiedono molto meno.",
-  base: "Per iniziare", n1: "Windows 11 e Python 3.14", n2: "LM Studio, con almeno un decision model",
-  n3: "un tunnel per raggiungerlo da fuori: cloudflared non chiede un account, ngrok e zrok ne hanno uno gratuito",
-  n4: "per gli altri blocchi, i loro modelli: facoltativi, solo in locale, da scaricare dagli autori alle loro condizioni",
-  mem: "Quanta memoria grafica?", memnote: "Spunta i blocchi che vuoi pronti nello stesso momento.",
-  memfine: "Misurata sulla RTX 5090; per Musica, Attività cerebrale e Testo→3D è il picco. Le somme sono stime: nessun'altra scheda è stata provata, e una più lenta ci mette di più. Il modello linguistico che scrive lo scegli tu e qui non è contato.",
-  lim: "Da sapere prima", l1: "Funziona solo su Windows, e il PC deve essere acceso per risponderti.",
-  l2: "C'è una sola password e apre tutto: dalla solo a persone di cui ti fidi.",
-  l3: "Da fuori, le app già pronte che chiedono un indirizzo OpenAI non si collegano da sole: serve il client Python o qualche riga di codice.",
-  l4: "Testo→3D, Musica e Attività cerebrale si installano a mano; Attività cerebrale richiede anche un codice di analisi che non è incluso.",
-  faq: "Domande che fanno tutti",
-  q1: "Che cos'è un decision model?", q1a: "Un modello che non scrive testo. Legge un messaggio, un JSON o una foto e risponde con una probabilità: sì o no, una scelta fra tante, o un punteggio. È veloce, e un flusso può agire sulla risposta.",
-  q2: "Posso usare i miei modelli locali dal telefono?", q2a: "Sì. In casa la pagina si apre nella tua rete; fuori passa da un tunnel, cifrata nel tuo browser e aperta solo sul tuo PC.",
-  q3: "Serve una RTX 5090?", q3a: "No, ma è l'unica scheda su cui è stato provato. Per la memoria, un flusso con un decision model piccolo dovrebbe stare in 8 GB. Se provi un'altra scheda, raccontaci com'è andata.",
-  q4: "È un'alternativa a n8n?", q4a: "Per alcune cose. n8n ha collegamenti pronti con moltissimi servizi online; qui hai richieste HTTP, un browser, file CSV e Python. In cambio hai visione, voce, musica, 3D, previsioni e decisioni veloci, sulla tua scheda grafica.",
-  q5: "Manda i miei dati da qualche parte?", q5a: "Non da solo: non c'è telemetria. I dati escono solo con quello che aggiungi tu: un blocco HTTP, Browser o Video, una chiave cloud, o un testo dato ad Attività cerebrale, che viene letto dal servizio vocale di Google.",
-  q6: "Quanto costa?", q6a: "Niente. Il programma è libero, con licenza MIT; paghi la corrente. Ogni modello ha le condizioni dei suoi autori.",
-  foot: "Software libero con licenza MIT. Progetto indipendente, non affiliato a LM Studio o NVIDIA. I modelli hanno licenze loro e non sono inclusi.",
-};
 // columns and blocks: [id, English name, Italian name, at rest in English, in Italian]
 const COLS = [
   ["in", "Comes in", "Entra", [["text", "Text", "Testo", "typed or from a program", "scritto o da un programma"], ["rows", "CSV rows", "Righe CSV", "one run per row", "un giro per riga"], ["photo", "Photo", "Foto", "from phone or PC", "dal telefono o dal PC"], ["voice", "Audio", "Audio", "microphone or file", "microfono o file"], ["video", "Video", "Video", "file, stream, webcam", "file, stream, webcam"], ["web", "Web data", "Dati dal web", "HTTP request", "richiesta HTTP"]]],
   ["sense", "Senses", "Percepisce", [["speech", "Speech", "Voce", "writes what you say", "scrive quello che dici"], ["mask", "Mask", "Maschera", "cuts out the subject", "scontorna il soggetto"], ["detect", "Detect", "Rileva", "finds what you name", "trova ciò che scrivi"], ["depth", "Depth", "Profondità", "distance in meters", "distanza in metri"], ["forecast", "Forecast", "Previsione", "the next values", "i prossimi valori"], ["brain", "Brain activity", "Attività cerebrale", "a predicted response", "una risposta prevista"]]],
-  ["decide", "Decides", "Decide", [["dec", "Decide", "Decisioni", "yes/no, choice, score", "sì/no, scelta, punteggio"], ["classify", "Classify", "Classifica", "which label fits", "quale etichetta va bene"], ["branch", "Switch", "Smista", "a branch for each case", "un ramo per ogni caso"], ["calc", "Calculate", "Calcola", "formulas", "formule"], ["php", "PHP analysis", "Analisi PHP", "signs of malicious code", "segni di codice malevolo"]]],
+  ["decide", "Decides", "Decide", [["dec", "Decide", "Decisioni", "yes/no, choice, score", "sì/no, scelta, punteggio"], ["classify", "Classify", "Classifica", "which label fits", "quale etichetta va bene"], ["branch", "If and Switch", "Se e Smista", "a branch for each case", "un ramo per ogni caso"], ["calc", "Calculate", "Calcola", "formulas", "formule"], ["php", "PHP analysis", "Analisi PHP", "signs of malicious code", "segni di codice malevolo"]]],
   ["make", "Creates", "Crea", [["write", "Write", "Scrivi", "with a language model", "con un modello linguistico"], ["music", "Music", "Musica", "songs with vocals", "canzoni cantate"], ["obj", "Text to 3D", "Testo→3D", "a colored object", "un oggetto a colori"]]],
   ["act", "Acts", "Agisce", [["reply", "Reply", "Risponde", "on the page or aloud", "sulla pagina o a voce"], ["save", "Save", "Salva", "a row in CSV or JSONL", "una riga CSV o JSONL"], ["http", "Call a service", "Chiama un servizio", "HTTP request", "richiesta HTTP"], ["browser", "Browser", "Browser", "opens, clicks, reads", "apre, clicca, legge"], ["py", "Python", "Python", "your own functions", "le tue funzioni"], ["loop", "Loop", "Loop", "repeats until done", "ripete finché basta"]]],
 ];
@@ -491,6 +665,18 @@ const DO = [
     send: ["coin = bitcoin", "moneta = bitcoin"],
     on: { web: ["7 days of prices", "7 giorni di prezzi"], forecast: ["+2.4% in 24 hours", "+2,4% in 24 ore"], branch: ["rising", "sale"], save: ["rises.csv", "rialzi.csv"] },
     steps: [["An HTTP request downloads the hourly prices of the last 7 days.", "Una richiesta HTTP scarica i prezzi orari degli ultimi 7 giorni."], ["Forecast works out the next 24 hours and how uncertain they are.", "Previsione calcola le prossime 24 ore e quanto sono incerte."], ["Switch chooses the branch: rising or falling.", "Smista sceglie il ramo: sale o scende."], ["Rises go in one file, falls in another. It is a forecast, not financial advice.", "I rialzi vanno in un file, i ribassi in un altro. È una previsione, non un consiglio finanziario."]] },
+  { en: "Go through a whole list", it: "Controllare un intero elenco", wires: "rows-dec dec-branch branch-save", mem: ["dec"],
+    send: ["customers.csv, 500 rows", "clienti.csv, 500 righe"],
+    on: { rows: ["500 rows", "500 righe"], dec: ["four questions a row", "quattro domande a riga"], branch: ["by department", "per reparto"], save: ["one file each", "un file ciascuno"] },
+    steps: [["You upload a CSV file and say which column goes where.", "Carichi un file CSV e dici quale colonna va dove."], ["Every row gets its answers, several rows at a time.", "Ogni riga riceve le sue risposte, più righe insieme."], ["Switch sends each row to its department.", "Smista manda ogni riga al suo reparto."], ["You download the file with the answers next to your columns.", "Scarichi il file con le risposte accanto alle tue colonne."]] },
+  { en: "Count what is in a photo", it: "Contare che cosa c'è in una foto", wires: "photo-detect detect-branch branch-save", mem: ["detect"], example: ["vision_count", "visione_conta"],
+    send: ["square.jpg", "piazza.jpg"],
+    on: { photo: ["one photo", "una foto"], detect: ["4 people, 2 cars", "4 persone, 2 auto"], branch: ["is anyone there?", "c'è qualcuno?"], save: ["one row", "una riga"] },
+    steps: [["You send a photo.", "Mandi una foto."], ["Detect looks for what you wrote in words: people, cars, bicycles, dogs. No training.", "Rileva cerca quello che hai scritto a parole: persone, auto, biciclette, cani. Senza addestramento."], ["If there is at least one person, the flow takes another branch.", "Se c'è almeno una persona, il flusso prende un altro ramo."], ["The numbers go in a file, one row per photo.", "I numeri vanno in un file, una riga per foto."]] },
+  { en: "Check a file before trusting it", it: "Controllare un file prima di fidarsi", wires: "web-php php-dec dec-save", mem: ["dec"], example: ["php_audit_static_url", "php_audit_statico_url"],
+    send: ["https://example.com/plugin.php", "https://example.com/plugin.php"],
+    on: { web: ["the file, downloaded", "il file, scaricato"], php: ["3 suspicious signs", "3 segni sospetti"], dec: ["dangerous 82%", "pericoloso 82%"], save: ["one row", "una riga"] },
+    steps: [["The flow downloads the PHP file from its address. It never runs it.", "Il flusso scarica il file PHP dal suo indirizzo. Non lo esegue mai."], ["PHP analysis looks for the signs of malicious code.", "Analisi PHP cerca i segni di codice malevolo."], ["A decision model judges only the doubtful files.", "Un decision model giudica solo i file dubbi."], ["Verdict and reasons go in a file. It is a help, not a guarantee.", "Verdetto e motivi vanno in un file. È un aiuto, non una garanzia."]] },
   { en: "Turn an idea into a song and a 3D object", it: "Trasformare un'idea in una canzone e un oggetto 3D", wires: "text-write write-music write-obj", mem: ["music", "obj"], llm: true,
     send: ["An ad for my red hatchback", "Un annuncio per la mia auto rossa"],
     on: { text: ["one line", "una riga"], write: ["ad and lyrics", "annuncio e testo"], music: ["a 38-second jingle", "un jingle di 38 secondi"], obj: ["a red car, .glb", "un'auto rossa, .glb"] },
@@ -503,11 +689,10 @@ const DO = [
 const MEMORY = [["detect", .6], ["classify", .8], ["forecast", .9], ["mask", 1.7], ["depth", 2], ["dec", 5.1], ["speech", 8.7], ["music", 11.7], ["brain", 14.3], ["obj", 15.1]];
 const CARDS = [8, 12, 16, 24, 32];
 const NAMES = Object.fromEntries(COLS.flatMap(([, , , list]) => list.map(([id, en, it]) => [id, { en, it }])));
-const EN = Object.fromEntries([...document.querySelectorAll("[data-i]")].map((x) => [x.dataset.i, x.textContent]));
-document.querySelectorAll("[data-i-alt]").forEach((x) => { EN[x.dataset.iAlt] = x.alt; });
 const make = (tag, props = {}, ...kids) => { const x = Object.assign(document.createElement(tag), props); x.append(...kids); return x; };
 
-let lang = "en", now = 0;
+const lang = document.documentElement.lang;  // the two languages are two pages, made by sito.py
+let now = 0;
 const say = (pair) => pair[lang === "it" ? 1 : 0];
 const gb = (n) => `${n.toLocaleString(lang === "it" ? "it-IT" : "en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1, useGrouping: false })} GB`;
 
@@ -612,25 +797,31 @@ function gauge() {
 }
 function presets() { for (const x of shown.querySelectorAll("input")) x.checked = DO[now].mem.includes(x.value); gauge(); }
 
-function speak(code) {
-  lang = code; document.documentElement.lang = code;
-  document.querySelectorAll("[data-i]").forEach((x) => { x.textContent = (code === "it" ? IT : EN)[x.dataset.i]; });
-  document.querySelectorAll("[data-i-alt]").forEach((x) => { x.alt = (code === "it" ? IT : EN)[x.dataset.iAlt]; });
-  document.querySelectorAll("[data-lang]").forEach((x) => x.setAttribute("aria-pressed", x.dataset.lang === code));
-  [...$("switch").querySelectorAll("label span")].forEach((x, i) => { x.textContent = DO[i][code]; });
-  [...$("cols").children].forEach((col, i) => { col.firstChild.textContent = COLS[i][code === "it" ? 2 : 1]; });
-  for (const id in NAMES) node(id).firstChild.textContent = NAMES[id][code];
-  const heads = [...document.querySelectorAll(".compare thead th")].map((x) => x.textContent);
-  document.querySelectorAll(".compare tbody tr").forEach((r) => r.querySelectorAll("td").forEach((x, i) => { x.dataset.c = heads[i]; }));
-  follow(false); gauge();
-}
-for (const x of document.querySelectorAll("[data-lang]")) x.addEventListener("click", () => { speak(x.dataset.lang); try { localStorage.setItem("lang", lang); } catch { /* private window */ } });
+[...$("switch").querySelectorAll("label span")].forEach((x, i) => { x.textContent = DO[i][lang]; });
+[...$("cols").children].forEach((col, i) => { col.firstChild.textContent = COLS[i][lang === "it" ? 2 : 1]; });
+for (const id in NAMES) node(id).firstChild.textContent = NAMES[id][lang];
 for (const x of document.querySelectorAll("[name=where]")) x.addEventListener("change", way);
 $("code").hidden = $("code").getAttribute("href").startsWith("__");  // until the repository has its address
-let saved = null;
-try { saved = localStorage.getItem("lang"); } catch { /* private window */ }
-const wanted = new URLSearchParams(location.search).get("lang") || PAGE || saved || navigator.language.slice(0, 2);
-presets(); speak(wanted === "it" ? "it" : "en"); follow(true);
+
+// ---------- the examples: the group chosen on the left
+for (const x of document.querySelectorAll("[name=group]")) {
+  const show = () => { for (const e of document.querySelectorAll(".ex")) e.hidden = x.value !== "all" && e.dataset.group !== x.value; };
+  x.addEventListener("change", show); if (x.checked) show();
+}
+// ---------- on a phone the tables become lists: every cell says which column it is
+for (const table of document.querySelectorAll(".cmpt, .list")) {
+  const heads = [...table.querySelectorAll("thead th")].map((x) => x.textContent), skip = table.tHead.rows[0].cells.length - heads.length;
+  for (const r of table.tBodies[0].rows) [...r.cells].forEach((x, i) => { if (i) x.dataset.c = heads[i - skip]; });
+}
+// ---------- commands to copy
+for (const b of document.querySelectorAll("[data-copy]")) {
+  b.hidden = !navigator.clipboard;
+  b.addEventListener("click", async () => { await navigator.clipboard.writeText($(b.dataset.copy).textContent); b.textContent = say(["Copied", "Copiato"]); setTimeout(() => { b.textContent = say(["Copy", "Copia"]); }, 1600); });
+}
+// ---------- the language: the choice is kept; an Italian browser on the English page goes to the Italian one, the first time
+const remember = (code) => { try { localStorage.setItem("lang", code); } catch { /* private window */ } };
+for (const x of document.querySelectorAll("[data-lang]")) x.addEventListener("click", () => remember(x.dataset.lang));
+presets(); follow(true);
 new ResizeObserver(() => wires(false)).observe($("scheme"));
 </script>
 </body>
