@@ -1,0 +1,7 @@
+  /* photos for the run of a flow (flussi-foto.js): in the Run section, only with a Depth block */
+  .run-foto { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 8px 0; }
+  .run-foto select { max-width: 260px; }
+  .foto-salva { display: flex; flex-direction: row; align-items: center; gap: 6px; font-size: .86rem; }
+  .foto-salva input { width: auto; margin: 0; }
+  .foto-anteprima { max-height: 72px; max-width: 140px; border: 1px solid var(--rule); border-radius: 6px; object-fit: cover; }
+  #f-foto-nome { overflow-wrap: anywhere; }

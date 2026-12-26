@@ -1,0 +1,8 @@
+# What the program always needs. Tested with exactly these versions on Python 3.14, Windows 11.
+cryptography>=50.0.2     # encryption of the page and of the Python client
+
+# Recommended: the program starts without them, but loses something
+qrcode>=8.2              # QR code of the address
+regex>=2026.9.29         # time limit for slow regular expressions in the text block
+pillow>=12.0.0           # photos: saved photos, vision blocks, Python functions with images
+numpy>=2.3.4             # photos and audio

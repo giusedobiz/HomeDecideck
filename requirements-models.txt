@@ -1,0 +1,24 @@
+# Libraries for the optional blocks that run a model inside the program. Install only what you use.
+# Tested with these versions on Python 3.14, Windows 11, NVIDIA RTX 5090. The models are separate downloads: see README.md.
+-r requirements.txt
+
+# All of them: PyTorch with CUDA 12.8 (without this index pip installs the CPU version)
+--extra-index-url https://download.pytorch.org/whl/cu128
+torch==2.11.0+cu128
+torchvision==0.26.0+cu128
+transformers==5.21.0     # voice, depth, cut out, detect, classify
+
+# Voice and Call (Voxtral)
+mistral-common[audio]==1.13.0
+
+# Cut out: BiRefNet needs the first three, MODNet the last
+timm==1.0.31
+kornia==0.9.0
+einops==0.8.2
+onnxruntime==1.30.0
+
+# Forecast (Timestral)
+timestral @ git+https://github.com/mistralai/timestral.git@a534bdbd244d64f3d9d743f46c7bf6fc330ed4ff
+
+# Text to 3D (TRELLIS), Music (YuE2) and Brain activity (TRIBE v2) do NOT use these libraries: each has its own
+# Python 3.12 environment in models/<category>/<MODEL>/.venv.

@@ -1,0 +1,19 @@
+  /* guide: examples as cards with their diagram, on the same blueprint as the canvas; on narrow screens the diagram scrolls sideways */
+  .examples { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .example { border: 1px solid var(--rule); border-radius: var(--r-2); background: var(--sheet); padding: 18px; display: flex; flex-direction: column; gap: 9px; }
+  .example h3 { font-size: 1.12rem; }
+  .flowmap { overflow-x: auto; overscroll-behavior-x: contain; border-radius: 6px; background: var(--carta-blu); background-attachment: local; }
+  .flowmap svg { display: block; height: auto; }
+  .flowmap .fm-box { fill: var(--sheet); stroke: var(--rule); }
+  .flowmap .fm-head { fill: var(--prussian-soft); }
+  .flowmap .fm-kind { font: 12.5px var(--font-ui); fill: var(--ink-soft); }
+  .flowmap .fm-name { font: 600 15px var(--font-gauge); fill: var(--ink); }
+  .flowmap .fm-field { font: 13px var(--font-ui); fill: var(--ink); }
+  .flowmap .fm-wire { fill: none; stroke: var(--board-line); stroke-width: 2; }
+  .flowmap .fm-wire.gate { stroke: var(--board-live); stroke-dasharray: 6 5; }
+  .flowmap .fm-port { fill: var(--prussian); stroke: #fff; stroke-width: 1.75; }
+  .flowmap .fm-gate { fill: var(--prussian); stroke: #fff; stroke-width: 1.75; }
+  .flowmap .fm-label { font: 600 12.5px var(--font-gauge); fill: #fff; paint-order: stroke; stroke: var(--board); stroke-width: 5px;
+    stroke-linejoin: round; }
+  #guide ol { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 8px; }
+  #guide .table-wrap { max-height: none; }

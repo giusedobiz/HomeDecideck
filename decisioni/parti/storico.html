@@ -1,0 +1,40 @@
+<div id="history" class="history" hidden>
+  <div class="history-head">
+    <div>
+      <h2>Run history</h2>
+      <p class="fine">Every flow, Evaluate, CSV and API call, with the steps in order, the times and the context tokens. Only
+        measurements: the texts are not saved. Kept for 30 days on the PC.</p>
+    </div>
+    <div class="history-actions">
+      <button type="button" id="history-refresh">Refresh</button>
+      <button type="button" id="history-csv">Download CSV</button>
+      <button type="button" id="history-json">Download JSON</button>
+      <button type="button" id="history-clear" class="danger">Clear</button>
+    </div>
+  </div>
+  <div class="history-filters">
+    <label>Area <select id="history-area"><option value="">All areas</option></select></label>
+    <label>Kind
+      <select id="history-kind">
+        <option value="">All kinds</option>
+        <option value="flow">Flows</option>
+        <option value="module">Modules</option>
+        <option value="api">API</option>
+      </select>
+    </label>
+    <label>Model <select id="history-model"><option value="">All models</option></select></label>
+    <label>Search <input id="history-text" type="search" placeholder="name, CSV, error..." spellcheck="false"></label>
+    <label class="history-check"><input id="history-errors" type="checkbox"> Errors only</label>
+  </div>
+  <p id="history-totals" class="history-totals" aria-live="polite"></p>
+  <div class="table-wrap history-wrap">
+    <table id="history-table">
+      <thead>
+        <tr><th>When</th><th>Area</th><th>What</th><th>Chain</th><th class="num">Time</th><th class="num">Tokens</th><th>Outcome</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <p id="history-empty" class="fine" hidden>No runs yet. Evaluate a module or run a flow: it appears here.</p>
+  <button type="button" id="history-more" class="quiet" hidden>Load more</button>
+</div>

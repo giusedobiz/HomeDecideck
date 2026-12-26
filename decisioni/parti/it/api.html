@@ -1,0 +1,164 @@
+  <nav aria-label="Sezioni della documentazione">
+    <a href="#d-intro">Come funziona</a>
+    <a href="#d-install">Installazione</a>
+    <a href="#d-direct">Domande dirette</a>
+    <a href="#d-inputs">Tipi di input</a>
+    <a href="#d-questions">Tipi di domanda</a>
+    <a href="#d-templates">Modelli salvati</a>
+    <a href="#d-flows">Flussi</a>
+    <a href="#d-cli">Da terminale</a>
+    <a href="#d-response">Risposte</a>
+    <a href="#d-protocol">Protocollo</a>
+  </nav>
+  <article>
+    <section id="d-intro">
+      <h2>API lato client per i decision model</h2>
+      <p>Un decision model non scrive testo: valuta un input e risponde a domande con probabilità. Tutte le
+        domande guardano lo stesso input; Cloudflare Clef le valuta insieme, gli altri modelli una alla volta.</p>
+      <p>La libreria <a id="client-link" href="decision_client.py" download>decision_client.py</a> cifra tutto sul tuo
+        computer: il server non espone endpoint in chiaro e il tunnel vede solo dati cifrati. Se il link non
+        funziona, copia il file dalla cartella del programma sul PC con LM Studio.</p>
+      <p>Per un agente LLM o un altro programma basta il link alla <a id="guide-link" href="llms-guide.md">guida API</a>
+        (<code>/llms-guide.md</code>): si legge senza password, la password va data a parte.</p>
+      <p>Se nel programma sul PC c'è la chiave di Inception, <code>dc.models()</code> elenca anche
+        <code>inception/mercury-decide</code>, un decision model nel cloud: si usa come gli altri con
+        <code>model="inception/mercury-decide"</code>, la richiesta parte dal PC verso Inception con la chiave salvata
+        lì. <code>dc.usage()</code> dice quanti token hai usato e quanti ne restano del credito.</p>
+    </section>
+    <section id="d-install">
+      <h2>Installazione</h2>
+      <div class="code"><pre data-tpl="install"></pre></div>
+    </section>
+    <section id="d-direct">
+      <h2>Domande dirette</h2>
+      <p>Prompt, domande e opzioni scritti nel codice. <code>ask()</code> usa l'API nativa e supporta tutte le strutture;
+        <code>is_true()</code>, <code>choose()</code> e <code>rate()</code> sono scorciatoie per una domanda sola.</p>
+      <div class="code"><pre data-tpl="basic"></pre></div>
+    </section>
+    <section id="d-inputs">
+      <h2>Tipi di input</h2>
+      <dl>
+        <dt>testo</dt><dd>una stringa</dd>
+        <dt>JSON</dt><dd>un oggetto o una lista, letti dal modello come JSON</dd>
+        <dt>conversazione</dt><dd>una lista di messaggi con role system, user o assistant</dd>
+        <dt>immagini</dt><dd>uno o più file, anche senza testo (state vuoto)</dd>
+      </dl>
+      <div class="code"><pre data-tpl="inputs"></pre></div>
+    </section>
+    <section id="d-questions">
+      <h2>Tipi di domanda</h2>
+      <dl>
+        <dt>predicate</dt><dd>sì/no con la probabilità che sia vero; facoltativi <code>if_true</code> e <code>if_false</code> per spiegare cosa significano</dd>
+        <dt>choice</dt><dd>da 2 a 255 opzioni, descrizione facoltativa; probabilità di ognuna e confidenza</dd>
+        <dt>score</dt><dd>da 2 a 10 livelli dal più basso; punteggio da 0 a n-1, anche frazionario</dd>
+      </dl>
+      <div class="code"><pre data-tpl="questions"></pre></div>
+    </section>
+    <section id="d-templates">
+      <h2>Modelli salvati</h2>
+      <p>Un modello salvato è un input fisso (testo, JSON o conversazione) con le sue domande. Lo crei nello schema o
+        dal codice, poi lo richiami per nome passando i valori delle variabili. Con <code>options</code> cambi le
+        opzioni di una domanda solo per quella chiamata.</p>
+      <p><b>Velocità.</b> Con un decision model di LM Studio sul PC, la prima volta che un modulo con almeno due domande
+        viene valutato il programma prova da solo a dividere le domande in chiamate parallele e tiene il modo più veloce
+        che dà le stesse risposte; <code>optimize_template()</code> fa la prova completa e ritorna la tabella delle prove.
+        Il piano si salva nel modulo, nella chiave <code>"ottimizzazione"</code> di <code>dc.templates()</code>.</p>
+      <p><b>Prompt più corto.</b> <code>shorten_template()</code> fa scrivere a un LLM versioni più corte di testo, istruzioni
+        e descrizioni del modulo e le verifica con il decision model sugli esempi (le variabili passate, <code>rows</code>,
+        i CSV salvati sul PC e, se servono, esempi dell'LLM). Ritorna il rapporto: <code>"modifiche"</code> (ognuna con
+        <code>"id"</code>, <code>"parti"</code> prima e dopo, <code>"token_tolti"</code>, <code>"diff"</code>,
+        <code>"esito"</code>), <code>"totali"</code> e <code>"note"</code>. Niente si salva finché non chiami
+        <code>apply_shortening()</code> (tutte le verificate, o solo alcune: allora il PC rifà la verifica finale) o passi
+        <code>auto=True</code>. Il testo dell'utente resta nel modulo, chiave <code>"prompt_originale"</code>:
+        <code>apply_shortening(nome, original=True)</code> lo rimette.</p>
+      <div class="code"><pre data-tpl="templates"></pre></div>
+    </section>
+    <section id="d-flows">
+      <h2>Flussi: moduli collegati</h2>
+      <p>Un flusso collega i moduli: l'uscita di uno diventa una variabile di un altro, e le condizioni decidono quale
+        ramo eseguire. Lo componi nella vista Flussi; il programma sul PC lo verifica (variabili senza valore, uscite
+        e ingressi incompatibili, condizioni impossibili, cicli) e lo esegue passo per passo. I blocchi indipendenti
+        partono insieme. Il blocco Richiesta HTTP chiama un servizio web dal PC: le sue uscite (status, ok, risposta e i
+        valori estratti dal JSON) vanno su altri blocchi come quelle dei moduli. Gli strumenti Unisci, Smista,
+        Trasforma testo e Calcola (merge_node, switch_node, transform_node, calc_node) lavorano sul PC senza modelli;
+        Browser, Loop e Video (browser_node e i nodi scritti come dizionari) e i blocchi con un modello del PC
+        (Previsione, Profondità, Analisi PHP, Attività cerebrale) si usano allo stesso modo, con il loro «type».</p>
+      <div class="code"><pre data-tpl="flows"></pre></div>
+    </section>
+    <section id="d-cli">
+      <h2>Da terminale</h2>
+      <div class="code"><pre data-tpl="cli"></pre></div>
+    </section>
+    <section id="d-response">
+      <h2>Formato delle risposte</h2>
+      <p><code>ask()</code>, <code>decide()</code> e <code>run()</code> restituiscono un dizionario con una voce per domanda:</p>
+      <div class="code"><pre data-tpl="response"></pre></div>
+      <p>Le risposte sono le stesse, nello stesso ordine, anche quando il modulo parte diviso in chiamate parallele. La
+        risposta grezza di <code>/lmsnet/run</code> e di <code>/v1/systemone</code> (con il nome del modulo) ha in più
+        <code>"groups": {"count", "sizes"}</code> (quante chiamate insieme e quante domande ciascuna; con
+        <code>"fallback"</code> se un gruppo ha dato errore ed è stato rifatto in una chiamata) e, solo nella
+        valutazione che ha appena misurato il modulo, <code>"ottimizzazione"</code> con esito, chiamate e guadagno.</p>
+    </section>
+    <section id="d-protocol">
+      <h2>Protocollo, per un client in altri linguaggi</h2>
+      <p>Chiave = PBKDF2-SHA256(password, salt da <code>GET /e2e/info</code>, iterazioni indicate), usata con AES-256-GCM.
+        Richiesta: <code>POST /e2e</code> con corpo base64(iv di 12 byte seguito dal cifrato di
+        <code>{"ts", "method", "path", "body", "pad"}</code>, AAD <code>lmsnet-req</code>). <code>ts</code> in
+        millisecondi entro 5 minuti; ogni iv vale una sola volta.</p>
+      <p>Endpoint ammessi: <code>GET /api/v1/models</code>, <code>POST /v1/systemone</code> (nativo:
+        <code>{"model", "state", "images", "questions": {id: {"type": noul|choice|score, "instructions", "criteria"}}}</code>),
+        <code>POST /v1/decisions</code> (compatibile OpenAI), <code>GET /lmsnet/templates</code>,
+        <code>POST /lmsnet/templates</code>, <code>POST /lmsnet/templates/delete</code> con <code>{"name"}</code>,
+        <code>POST /lmsnet/run</code> con <code>{"template", "variables", "options", "images", "model"}</code>,
+        <code>POST /lmsnet/templates/optimize</code> con <code>{"name", "variables", "options", "images", "model"}</code>
+        (velocità del modulo: prova le divisioni delle domande in chiamate parallele e salva la più veloce; risposta a
+        eventi, una riga JSON per prova: <code>start</code>, <code>riferimento</code>, <code>prova</code>,
+        <code>scartata</code>, poi <code>done</code> con <code>"piano"</code> e <code>"ottimizzazione"</code> oppure
+        <code>error</code>), <code>POST /lmsnet/templates/optimize/set</code> con
+        <code>{"name", "auto", "clear", "model"}</code> (<code>auto</code> false = niente misure automatiche,
+        <code>clear</code> true = toglie i piani, di tutti i modelli o solo di <code>model</code>),
+        <code>POST /lmsnet/templates/accorcia</code> con <code>{"name", "model", "modello_llm", "variables", "righe",
+        "images", "auto", "forza", "max_esempi", "csv_cloud"}</code> (prompt più corto; <code>model</code> vuoto = quello
+        con cui il modulo gira, il solo che si può applicare; <code>csv_cloud</code> true = nel cloud anche i CSV salvati
+        sul PC, mai con <code>auto</code>; risposta a eventi: <code>start</code>,
+        <code>esempi</code>, <code>riferimento</code>, <code>copertura</code>, <code>proposte</code>, <code>scartata</code>,
+        <code>blocco</code>, <code>prova</code>, <code>finale</code>, poi <code>done</code> con <code>"rapporto"</code>
+        oppure <code>error</code>; rifiutato nell'area System), <code>POST /lmsnet/templates/accorcia/applica</code> con
+        <code>{"name", "rapporto", "scelte"}</code>, <code>{"name", "originale": true}</code> oppure
+        <code>{"name", "auto": true|false|null}</code> (eventi: <code>finale</code> se si rifà la verifica, poi
+        <code>done</code> con <code>"modulo"</code> oppure <code>error</code>),
+        <code>GET /lmsnet/flows</code>, <code>POST /lmsnet/flows</code>, <code>POST /lmsnet/flows/delete</code>,
+        <code>POST /lmsnet/flows/check</code>, <code>POST /lmsnet/run_flow</code> con
+        <code>{"flow", "inputs", "images", "parallel"}</code> (risposta a eventi: una riga JSON per evento; con
+        <code>"eventi": false</code> gli esiti dei blocchi arrivano una volta sola, nell'evento <code>done</code>),
+        <code>POST /lmsnet/save_csv</code>, <code>GET /lmsnet/outputs</code>, <code>POST /lmsnet/outputs/read</code> e
+        <code>POST /lmsnet/outputs/delete</code> con <code>{"name"}</code> (i file del blocco Salva risultati),
+        <code>GET /lmsnet/usage</code> (token usati con Inception e credito rimasto: <code>{"inception": {"used_tokens",
+        "remaining_tokens", "credit_tokens", "requests", "exhausted", ...}}</code>, più <code>"providers"</code> con lo
+        stesso riepilogo per ogni provider cloud dichiarato in <code>cloud_providers</code>, e <code>"contatore"</code>: token
+        di ogni modello, locali e cloud, reali e stimati separati, ed energia della GPU, in <code>"session"</code>,
+        <code>"today"</code>, <code>"month"</code> e <code>"all"</code>, ognuno con <code>"totals"</code>,
+        <code>"providers"</code> e <code>"models"</code>), <code>POST /lmsnet/history</code> con
+        <code>{"filters", "limit", "before"}</code> (storico delle esecuzioni: passi, tempi e token, mai i testi) e
+        <code>POST /lmsnet/history/clear</code>, <code>GET /lmsnet/model_settings</code>
+        (profili salvati sul PC) e <code>POST /lmsnet/model_settings</code> con <code>{"model", "parallel", "context"}</code>
+        (vuoto = automatico; se il modello è in memoria il PC lo ricarica e risponde
+        <code>"reloading": true</code>; per Inception solo <code>parallel</code>), <code>POST /lmsnet/plan</code> con
+        <code>{"flow"}</code> (nome o bozza) oppure <code>{"template", "model"}</code>: memoria della GPU dei modelli usati,
+        se ci stanno insieme e quante righe eseguire insieme (<code>dc.plan()</code>). Nei flussi il blocco
+        <code>{"type": "llm", "prompt", "system", "model", "max_tokens", "temperature", "reasoning"}</code> (in Python
+        <code>llm_node()</code>) scrive un testo con una LLM; uscite <code>testo</code> e <code>token</code>. Gli elenchi
+        mostrano solo i modelli consentiti sul PC. Con un modello
+        <code>inception/...</code>, <code>/v1/systemone</code> e <code>/v1/decisions</code> vanno a Inception invece che a
+        LM Studio, con lo stesso formato. Lo stesso vale per gli altri provider cloud dichiarati in
+        <code>config.json</code> (<code>cloud_providers</code>): un modello <code>id/modello</code> va al
+        <code>base_url</code> di quel provider con la sua chiave — <code>/decisions</code> solo se ha dichiarato un
+        <code>decision_model</code> System One compatibile, le chat dei blocchi LLM a <code>/chat/completions</code>
+        (formato OpenAI). In <code>GET /lmsnet/model_settings</code> i provider compaiono anche in
+        <code>"cloud": {"id": {"model", "parallel"}}</code>.</p>
+      <p>Risposta: righe base64(iv seguito dal cifrato di tipo, lunghezza u32, dati, zeri di riempimento), AAD
+        <code>lmsnet-res</code> + iv della richiesta + indice di riga u32. Tipi: <code>H</code> intestazione,
+        <code>D</code> dati, <code>T</code> tempi, <code>E</code> fine. Riferimento completo in
+        <code>decision_client.py</code>.</p>
+    </section>
+  </article>

@@ -1,0 +1,13 @@
+  /* fields of the tool blocks (strumenti-campi.js): short label above, control, hint of one line below,
+     grids of two columns, explanations that can be closed. Fixed widths inside the block: nothing goes past the edge. */
+  .fnode .lead { font-size: .78rem; color: var(--ink-soft); }
+  .campo { display: flex; flex-direction: column; gap: 2px; min-width: 0; color: var(--ink-soft); }
+  .campo-nome { font-weight: 600; color: var(--ink); }
+  .campo > input, .campo > select { width: 100%; min-width: 0; }
+  .campo > select.bad { border-color: var(--error); }
+  .campi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 8px; }
+  .spiega > summary { font-weight: 600; }
+  .spiega > p { margin-top: 4px; }
+  .spiega > .campo, .spiega > .campi, .spiega > .think { margin-top: 6px; }
+  /* the model menu in the module blocks: it shrinks inside the block instead of going out of it */
+  .fnode .prow > select { flex: 1 1 auto; min-width: 0; max-width: 100%; }

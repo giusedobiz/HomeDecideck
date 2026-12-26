@@ -1,0 +1,18 @@
+name: Something does not work
+description: An error, a wrong result, a page that does not answer
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Never paste your password, your keys, your public address or `config.json`."
+  - type: textarea
+    id: what
+    attributes: { label: What happened, description: What you did, what you expected, what you got }
+    validations: { required: true }
+  - type: textarea
+    id: log
+    attributes: { label: Lines of the Activity tab, description: Only the ones around the error, render: text }
+  - type: input
+    id: system
+    attributes: { label: Your PC, placeholder: "Windows 11, RTX 4070 12 GB, Python 3.14, LM Studio 0.4.32" }
+    validations: { required: true }

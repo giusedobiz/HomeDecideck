@@ -1,0 +1,885 @@
+  <nav aria-label="Sezioni della guida">
+    <a href="#g-pieces">I pezzi</a>
+    <a href="#g-steps">Costruire un flusso</a>
+    <a href="#g-wires">Cosa passa sui fili</a>
+    <a href="#g-http">Richieste HTTP</a>
+    <a href="#g-speed">Velocità e modelli</a>
+    <a href="#g-velocita">Velocità dei moduli</a>
+    <a href="#g-accorcia">Prompt più corto</a>
+    <a href="#g-genera">Genera con l'LLM</a>
+    <a href="#g-cloud">Inception nel cloud</a>
+    <a href="#g-llm">Testi con un LLM</a>
+    <a href="#g-gpu">Memoria della GPU</a>
+    <a href="#g-best">Buone pratiche</a>
+    <a href="#g-examples">Esempi pronti</a>
+    <a href="#g-save">Salvare i risultati</a>
+    <a href="#g-parse">Leggere una risposta</a>
+    <a href="#g-tools">Unisci, Smista, Trasforma, Calcola, Browser</a>
+    <a href="#g-loop-video">Loop e Video: un flusso ripetuto</a>
+    <a href="#g-previsione">Previsione (Timestral)</a>
+    <a href="#g-profondita">Profondità delle foto</a>
+    <a href="#g-php">Analisi PHP</a>
+    <a href="#g-tribe">Attività cerebrale (TRIBE)</a>
+    <a href="#g-voce">Voce (microfono)</a>
+    <a href="#g-chiamata">Chiamata (voce in loop)</a>
+    <a href="#g-visione">Visione: Maschera, Rileva, Classifica</a>
+    <a href="#g-python">Python: le tue funzioni</a>
+    <a href="#g-testo3d">Testo→3D: oggetti da una frase</a>
+    <a href="#g-musica">Musica: canzoni da stile e testo</a>
+    <a href="#g-api">Usarlo dall'API</a>
+    <a href="#g-fix">Se qualcosa non va</a>
+  </nav>
+  <article>
+    <section id="g-pieces">
+      <h2>Guida: moduli e flussi</h2>
+      <p>Un decision model risponde a domande con delle probabilità. Un <b>modulo</b> è un insieme di domande pronto da
+        riusare; un <b>flusso</b> collega più moduli, così la risposta di uno diventa il dato di partenza di un altro.</p>
+      <dl>
+        <dt>Modulo</dt><dd>un prompt con le sue domande, salvato con un nome. Lo crei nella vista Moduli.</dd>
+        <dt>{{variabile}}</dt><dd>lo spazio nel prompt che riempi a ogni esecuzione, per esempio <code>{{messaggio}}</code>.</dd>
+        <dt>Uscita</dt><dd>la risposta a una domanda del modulo: sì/no, un'opzione scelta oppure un punteggio.</dd>
+        <dt>Ingresso</dt><dd>i campi che il flusso riceve: li scrivi a mano, arrivano da un CSV o dall'API.</dd>
+        <dt>Condizione</dt><dd>decide se eseguire un modulo, per esempio "se reparto = fatturazione".</dd>
+        <dt>Ramo</dt><dd>vero o falso: lo colleghi al pallino blu in alto a sinistra del modulo da eseguire.</dd>
+        <dt>Richiesta HTTP</dt><dd>chiama un servizio web (GET, POST...) con le variabili nell'indirizzo, nelle
+          intestazioni e nel corpo; la risposta diventa un'uscita come le altre.</dd>
+        <dt>LLM generativa</dt><dd>un modello di linguaggio scrive un testo (una risposta al cliente, un riassunto) dal
+          prompt con le variabili; esce il testo e quanti token ha generato.</dd>
+        <dt>Browser</dt><dd>apre una pagina web in Chrome sul PC, minimizzato e senza la tua sessione, e ne legge il
+          testo, gli elementi che scegli o uno screenshot.</dd>
+      </dl>
+      <p>Le decisioni di un modulo si possono anche <b>scrivere come testo</b>, nel riquadro «Decisioni in testo» sopra le
+        domande: <code>reparto: A quale reparto va?</code> e sotto <code>- fatturazione</code>, <code>- tecnico</code> per
+        una scelta, <code>1. bassa</code>, <code>2. alta</code> per un punteggio, niente (o <code>sì: …</code> /
+        <code>no: …</code>) per un sì/no. Le domande si creano mentre scrivi e il testo segue le modifiche fatte nello
+        schema. Con Importa ed Esporta passi le decisioni (.txt) o il modulo intero (.json) da un dispositivo all'altro.</p>
+      <p>Passa il mouse su un pallino, su una variabile, su una riga «riceverà» o su un filo: una scheda mostra da dove
+        arriva il valore, quali valori può avere e cosa è passato nell'ultima esecuzione. Sul telefono basta un tocco.</p>
+      <p><b>Le aree.</b> Sotto la barra delle viste ci sono le schede delle aree, come in un browser: ogni area ha i suoi
+        moduli e i suoi flussi, separati da quelli delle altre. <b>Esempi</b> contiene gli esempi pronti di questa guida,
+        già salvati; <b>Generale</b> è quella di sempre, dove già lavoravi. Con il <b>+</b> ne crei una nuova, con il
+        doppio clic sul nome la rinomini, con la × la elimini (i suoi file restano sul PC, nella cartella
+        <code>aree/_eliminate</code>). Un flusso usa solo i moduli della sua area, mentre Condizione, Unisci, Smista,
+        gli altri strumenti e la Richiesta HTTP ci sono in ogni area. Vuoi partire da un modulo o da un flusso di
+        un'altra area? Aprilo e premi <b>Copia in un'altra area</b>: un flusso porta con sé i moduli che usa
+        e i flussi corpo dei suoi blocchi Loop, Video, Voce e Chiamata.</p>
+    </section>
+
+    <section id="g-steps">
+      <h2>Costruire un flusso</h2>
+      <ol>
+        <li>In <b>Moduli</b> crea i moduli che ti servono. Metti una <code>{{variabile}}</code> dove arriverà ogni dato,
+          anche quelli che produrrà un altro modulo (per esempio <code>{{reparto}}</code>).</li>
+        <li>In <b>Flussi</b> premi Nuovo e aggiungi i moduli dalla colonna Aggiungi alla tela. Le loro variabili diventano
+          campi dell'Ingresso, già collegati; se un modulo sulla tela ha un'uscita con lo stesso nome, il filo parte da lì.</li>
+        <li>Per passare una risposta a un altro modulo tira un filo dal pallino d'uscita (a destra) alla variabile
+          (a sinistra). Ogni variabile riceve un solo filo. Per toglierlo fai clic sul filo (o toccalo) e premi Togli
+          filo.</li>
+        <li>Per scegliere se eseguire un modulo aggiungi una Condizione: collega a <i>valore</i> l'uscita da controllare,
+          scegli il confronto, poi tira il ramo <i>vero</i> (o <i>falso</i>) sul pallino blu del modulo.</li>
+        <li>Leggi la verifica sopra la tela. Gli errori vanno corretti prima di eseguire; gli avvisi spiegano cosa
+          succederà, per esempio un modulo che verrà saltato.</li>
+        <li>Scrivi i valori in Esegui, oppure carica un CSV con una colonna per campo, e premi Esegui il flusso.
+          Salva il flusso per usarlo anche dall'API.</li>
+      </ol>
+      <p>Mentre un flusso lavora <b>Ferma</b> lo interrompe subito: la pagina torna libera e mostra i blocchi già finiti. Con
+        un CSV il primo Ferma aspetta le righe in corso, il secondo (Ferma subito) interrompe anche quelle. Intanto puoi
+        aprire un altro flusso o un'altra area: l'esecuzione va avanti su quello da cui è partita.</p>
+      <p>Se apri altro con modifiche non salvate la pagina chiede prima di perderle, e chiede anche prima di salvare sopra
+        un modulo o un flusso che ha già quel nome.</p>
+    </section>
+
+    <section id="g-wires">
+      <h2>Cosa passa sui fili</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Uscita</th><th>Verso una variabile</th><th>Verso una condizione</th></tr></thead>
+          <tbody>
+            <tr><td>Sì / No</td><td>"sì" o "no" (sì da 50% in su)</td><td>la probabilità da 0 a 1, con ≥ o &lt;</td></tr>
+            <tr><td>Scelta</td><td>l'opzione scelta, per esempio "fatturazione"</td><td>l'opzione, con = o ≠</td></tr>
+            <tr><td>Punteggio</td><td>il livello più vicino, per esempio "alta"</td><td>il punteggio da 0 a n-1, con ≥ o &lt;</td></tr>
+            <tr><td>HTTP status</td><td>il codice come testo, per esempio "200"</td><td>il numero, con ≥, &lt;, = o ≠</td></tr>
+            <tr><td>HTTP ok</td><td>"sì" o "no"</td><td>sì o no, con = o ≠</td></tr>
+            <tr><td>HTTP risposta e valori estratti</td><td>il testo; oggetti e liste in JSON</td><td>con = o ≠; con ≥ o &lt; se è un numero</td></tr>
+            <tr><td>Campo dell'Ingresso</td><td>il testo scritto o letto dal CSV</td><td>con = o ≠; con ≥ o &lt; se è un numero</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Esempio: un punteggio con livelli bassa, media, alta vale 0, 1 o 2 (anche 1,6). La condizione "punteggio ≥ 1"
+        significa "almeno media".</p>
+      <p><b>Come si leggono i numeri scritti in un testo.</b> Una regola sola per Condizione, Calcola, Smista e Loop. Con
+        un separatore solo, quello è dei decimali: 3,5 e 3.5 sono tre e mezzo, quindi <code>1.500</code> vale uno e
+        mezzo. Con tutti e due, i decimali sono dopo l'ultimo: <code>1.500,00</code> e <code>1,500.00</code> valgono
+        1500. Lo stesso separatore ripetuto divide le migliaia: <code>1.500.000</code>. Con = e ≠ tra due numeri conta il
+        valore (200 = 200,0) e nei testi le maiuscole non contano. Con ≥ e &lt; un testo che non è un numero (vuoto,
+        «€ 1500») dà sempre <i>falso</i>: dopo l'esecuzione il blocco lo scrive.</p>
+    </section>
+
+    <section id="g-http">
+      <h2>Richieste HTTP</h2>
+      <p>Il blocco Richiesta HTTP chiama un servizio web e passa la risposta agli altri blocchi. La richiesta parte dal PC
+        con LM Studio, non dal tuo dispositivo, e come gli altri blocchi si attiva sempre oppure solo su un ramo.</p>
+      <dl>
+        <dt>Indirizzo</dt><dd>anche con variabili, per esempio <code>https://api.esempio.it/clienti/{{cliente}}</code>.</dd>
+        <dt>Parametri</dt><dd>coppie nome e valore aggiunte all'indirizzo dopo il <code>?</code>.</dd>
+        <dt>Intestazioni</dt><dd>per esempio <code>Authorization</code> con <code>Bearer {{chiave}}</code>. Restano salvate nel flusso sul PC.</dd>
+        <dt>Corpo</dt><dd>per POST, PUT e PATCH: JSON (scrivi le variabili tra virgolette, <code>"{{nome}}"</code>), testo o form.</dd>
+        <dt>Valori da estrarre</dt><dd>un nome e un percorso nel JSON della risposta, come <code>ticket.id</code> o
+          <code>elenco[0].nome</code>: ognuno diventa un'uscita.</dd>
+      </dl>
+      <p>Uscite sempre presenti: <b>status</b> (il codice, 200 se è andata bene), <b>ok</b> (sì se il codice è da 200 a
+        299) e <b>risposta</b> (il testo). Con una condizione su ok decidi cosa fare quando il servizio risponde con un errore.
+        <b>Prova la richiesta</b>, nel blocco, la esegue subito con i valori della sezione Esegui.</p>
+      <h3>Caratteri speciali</h3>
+      <p>Senza indicazioni il programma codifica da solo ogni variabile dove serve: percent-encoding nell'indirizzo,
+        urlencode nei parametri e nei form, escape nel corpo JSON. Quando il servizio vuole un formato preciso, scrivilo
+        dopo il nome:</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Scrivi</th><th>Diventa, con il valore "è sì/no?"</th></tr></thead>
+          <tbody>
+            <tr><td><code>{{nome|url}}</code></td><td><code>%C3%A8%20s%C3%AC%2Fno%3F</code></td></tr>
+            <tr><td><code>{{nome|hex}}</code></td><td><code>c3a82073c3ac2f6e6f3f</code> (byte UTF-8 in esadecimale)</td></tr>
+            <tr><td><code>{{nome|base64}}</code></td><td><code>w6ggc8OsL25vPw==</code></td></tr>
+            <tr><td><code>{{nome|json}}</code></td><td>il testo con l'escape per stare dentro una stringa JSON</td></tr>
+            <tr><td><code>{{nome|raw}}</code></td><td>il valore così com'è, senza nessuna codifica</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Nelle intestazioni sono ammessi solo caratteri ASCII senza a capo: per accenti o testi lunghi usa
+        <code>|url</code> o <code>|base64</code>.</p>
+      <p>Per sicurezza il blocco non chiama il PC stesso né i dispositivi della rete di casa, a meno che tu non lo
+        consenta nel programma (scheda Accesso da Internet). LM Studio non si chiama da qui: per i decision model ci sono i moduli.</p>
+    </section>
+
+    <section id="g-speed">
+      <h2>Velocità e modelli</h2>
+      <p>I blocchi che non dipendono l'uno dall'altro partono insieme. Con un CSV a velocità massima, <b>Righe insieme</b>
+        manda più righe in parallelo: LM Studio le valuta in contemporanea negli slot paralleli del modello (Richieste in
+        parallelo, nel programma sul PC). Automatico usa proprio quel numero. Fino a 20 righe un CSV parte con l'animazione,
+        una riga alla volta; oltre, a velocità massima: puoi sempre scegliere tu.</p>
+      <p>Ogni modulo può usare un decision model diverso. Se la memoria della GPU basta restano caricati insieme e passare
+        dall'uno all'altro non costa niente; se non basta, il programma scarica quello usato meno di recente.</p>
+      <p><b>Impostazioni del modello</b>, sotto il nome del modello nella vista Moduli: <i>richieste simultanee</i> (quante
+        valutazioni il modello fa insieme) e <i>contesto</i> (quanti token di input al massimo). Premi Applica: il PC
+        ricarica il modello in pochi secondi e le valutazioni arrivate intanto aspettano. Lasciali vuoti: sono
+        <b>automatici</b>, cioè i valori più veloci per quel modello e quella GPU, misurati senza perdere precisione (con
+        d1 32 richieste simultanee, con Cloudflare Clef 4: di più non accelera). Scrivi un valore solo se vuoi cambiarne
+        uno. GPU, scaricamento dopo inattività e le opzioni avanzate (flash attention, cache KV, batch) si cambiano nel
+        programma sul PC.</p>
+    </section>
+
+    <section id="g-velocita">
+      <h2>Velocità dei moduli: domande divise in chiamate parallele</h2>
+      <p><b>Perché.</b> Un modulo con un testo lungo e 8 domande su d1-3b può impiegare circa 5 secondi, mentre lo stesso
+        testo con una domanda sola ne impiega circa 0,3. d1 valuta le domande una per volta, e con un testo lungo ognuna
+        costa; LM Studio invece valuta insieme, negli slot paralleli del modello, le richieste che arrivano insieme. Così
+        8 chiamate da una domanda mandate tutte insieme possono finire in meno di un secondo invece di 5. Dipende dal
+        modello e dalla GPU, e lo dice solo una misura: su una RTX 5090 (ottobre 2026) d1-3b e span-02 leggono il testo
+        una volta per chiamata e le chiamate insieme non accorciano la lettura, quindi la misura ha sempre tenuto «una
+        chiamata» (d1-3b, testo di 3.300 token e 8 domande: 0,21 s in una chiamata, 0,36 s in 2 gruppi).</p>
+      <p><b>Cosa fa da solo.</b> La prima volta che valuti un modulo salvato con almeno due domande su un decision model
+        del PC, il programma risponde come sempre e, nello stesso giro, prova poche divisioni delle domande (una volta
+        sola: quella valutazione dura qualche secondo in più). Tiene la più veloce che dà le stesse risposte, oppure
+        «una chiamata» se dividere non conviene, e la salva nel modulo. Da lì vale ovunque passi il modulo: Valuta, CSV,
+        API e blocchi dei flussi (anche dentro Loop e Video). Le risposte arrivano nello stesso ordine e nello stesso
+        formato di prima: chi le legge non si accorge della divisione. Nella lista dei moduli e sui blocchi dei flussi un
+        badge come <b>4,5×</b> dice che il modulo è diviso e quanto è più veloce.</p>
+      <p><b>Ottimizza ora</b>, nel riquadro <i>Velocità del modulo</i> sotto lo schema, fa la prova completa con i valori
+        delle variabili che hai scritto (o la prima riga del CSV caricato) e mostra la tabella. Prova lo stesso input in
+        tutti questi modi: le 8 domande in una chiamata, poi 7 + 1 (la domanda più lunga da sola), 6 + 1 + 1, e così via
+        fino a 8 chiamate da una domanda; poi le divisioni equilibrate, come 4 + 4 o 2 + 2 + 2 + 2, con le domande
+        ripartite per lunghezza. Ogni prova riporta tempo e precisione; le più veloci si ripetono tre volte, per non
+        fidarsi di una misura fortunata.</p>
+      <p><b>Precisione prima di tutto.</b> Una divisione vale solo se dà le stesse risposte della chiamata unica: per ogni
+        domanda la probabilità può cambiare al massimo di 0,02 (2 punti percentuali). Se per esempio «urgenza» passa da
+        0,58 a 0,61, quella divisione è scartata e la tabella dice perché. Se nessuna divisione passa, il modulo resta in
+        una chiamata.</p>
+      <p><b>Quando si rimisura.</b> Il piano vale per il modello e le impostazioni con cui è stato misurato. Si rifà da solo
+        (o con Ottimizza ora) se usi un altro modello, se cambi le richieste simultanee o il contesto del modello, se il
+        testo diventa più del doppio o meno della metà di quello misurato, se cambi le domande del modulo o se cambia il
+        numero di immagini. Finché non si rimisura, le domande partono in una chiamata sola.</p>
+      <p><b>I limiti.</b> Le chiamate insieme non superano le richieste simultanee del modello, e devono stare nel suo
+        contesto, che LM Studio divide tra le richieste in corso: con un contesto di 32.768 token e un testo di circa
+        7.000, ci stanno al massimo 4 chiamate insieme. Con un contesto più grande (Impostazioni del modello) se ne
+        potrebbero fare di più. Il piano è misurato con LM Studio libero, quindi le domande si dividono solo quando non
+        ci sono altre valutazioni in corso, su nessun modello (la GPU è una sola). Con un CSV a velocità massima le
+        righe riempiono già gli slot: ogni riga va in una chiamata, perché dividere rileggerebbe il testo più volte e riempirebbe il contesto condiviso
+        (provato: 10 righe in 1,9 s dividendo contro 1,2 s senza). Con le righe una alla volta il piano vale dalla
+        seconda riga. Lo stesso nei flussi: i blocchi modulo (o LLM) che partono insieme vanno in una chiamata
+        ciascuno, mentre un modulo che gira da solo usa il piano (provato: 4 moduli insieme 0,65 s dividendo il primo
+        contro 0,59 s senza).</p>
+      <p><b>Token in Consumi.</b> Ogni chiamata rilegge il testo: con 4 chiamate i token di input contati in Consumi sono
+        circa 4 volte quelli di una. Sul PC costa solo un po' di energia della GPU; per questo vince la velocità.</p>
+      <p><b>Modelli nel cloud esclusi.</b> Inception e gli altri provider cloud non si dividono mai: hanno limiti di
+        richieste al minuto e si pagano a token, quindi dividere costerebbe di più senza garanzie di velocità.</p>
+      <p><b>Cloudflare Clef.</b> Clef valuta già tutte le domande insieme: la prima prova se ne accorge (dividere non
+        accelera) e salva «una chiamata», così non si rimisura a ogni valutazione.</p>
+      <p><b>Spegnere la misura automatica.</b> Nel riquadro Velocità del modulo togli la spunta a <i>Misura da solo</i>:
+        quel modulo si misura solo quando premi Ottimizza ora, e i piani già salvati restano. <b>Rimuovi
+        ottimizzazione</b> toglie i piani: le domande tornano in una chiamata sola, e con la spunta accesa la prossima
+        valutazione rimisura.</p>
+    </section>
+
+    <section id="g-accorcia">
+      <h2>Prompt più corto: stesse risposte con meno token</h2>
+      <p><b>Perché.</b> A ogni chiamata il decision model rilegge il testo fisso dell'input e tutte le istruzioni e le
+        descrizioni delle domande: ogni parola inutile tolta si risparmia a ogni chiamata. Nel cloud (Inception) sono meno
+        token pagati e più chiamate dentro il limite di token al minuto; sul PC un po' meno tempo e più spazio nel
+        contesto, che conta con i testi lunghi divisi in pezzi.</p>
+      <p><b>Come si usa.</b> Apri un modulo salvato e premi <b>Accorcia prompt</b> nel riquadro <i>Prompt più corto</i>,
+        sotto la velocità del modulo. La verifica usa il decision model con cui il modulo gira (quello scelto nel modulo,
+        altrimenti il predefinito, come via API e nei flussi), non il menu di Valuta. Mentre lavora vedi i passi: esempi,
+        riferimento e una riga per
+        ogni proposta provata, con l'esito. Alla fine una tabella mostra ogni modifica: prima e dopo (barrato ciò che si
+        toglie, sottolineato ciò che si aggiunge), token risparmiati, differenza massima nelle risposte e una casella.
+        Togli la spunta a quelle che non vuoi e premi <b>Applica le modifiche scelte</b>; <b>Scarta</b> lascia il modulo
+        com'è.</p>
+      <p><b>Cosa si tocca e cosa mai.</b> Si accorciano il testo fisso dell'input, le istruzioni delle domande, i testi del
+        sì e del no e le descrizioni di scelte e livelli. Non cambiano mai nomi delle domande, tipi, valori delle scelte,
+        etichette dei livelli, ordine e <code>{{variabili}}</code>: i flussi che usano il modulo funzionano come prima. Il
+        programma scarta da solo le versioni che perdono una negazione («non», «mai», «senza»...), un quantificatore
+        («solo», «almeno», «tutti»...), un numero, un testo tra virgolette o un valore citato.</p>
+      <p><b>Come verifica.</b> Contano solo le risposte del decision model, mai un giudizio dell'LLM. Gli esempi sono i
+        valori di Valuta, le righe del CSV caricato, i CSV salvati sul PC con le stesse colonne (non con un decision model
+        nel cloud: possono essere di altri moduli o di altre aree) e, se sono pochi o se una risposta non esce mai, esempi
+        scritti dall'LLM. Il testo che hai scritto tu valuta gli esempi due volte (anche se il modulo è già stato
+        accorciato: così le differenze non si sommano da una volta all'altra): la differenza tra le due è il rumore del
+        modello, e la tolleranza è 0,02 più il rumore, mai oltre 0,05. Una modifica resta solo se su tutti gli esempi ogni
+        risposta resta entro la tolleranza, nessuna decisione cambia (sì o no, l'opzione scelta, il livello) e nessuna
+        soglia di un flusso (per esempio ≥ 0,6) cambia lato. Conta anche lo spostamento medio su tutti gli esempi: una
+        modifica che sposta le risposte tutte dalla stessa parte, o verso l'incertezza, non passa neanche se il rumore del
+        modello la nasconde esempio per esempio. Con un modello del PC che non ripete uguali le risposte ogni valutazione è
+        la media di più chiamate, e gli esempi caduti per poco si rivalutano prima di respingere la modifica. Alla fine
+        tutte le modifiche insieme passano una verifica doppia; se togli qualche spunta, Applica la rifà con le sole
+        modifiche scelte.</p>
+      <p><b>Guadagni.</b> I totali dicono i token per chiamata prima e dopo (come li legge il modello: il testo una volta
+        più le domande), il tempo previsto con la taratura del modello, il risparmio ogni 1.000 chiamate e sul CSV del
+        modulo, quanto è costata la verifica e dopo quante chiamate si ripaga. Il risparmio vale per il decision model della
+        verifica: se il modulo gira anche su un altro, il rapporto lo dice.</p>
+      <p><b>Accorcia da solo.</b> Con la casella accesa, quando il modulo cambia il programma lo prova da solo a LM Studio
+        fermo e la pagina ferma, senza caricare modelli, e applica solo le modifiche che passano la verifica finale su
+        almeno 8 esempi (con meno il rapporto resta da applicare a mano); il riepilogo e <i>Testi cambiati</i> dicono cosa
+        ha cambiato. Appena usi la pagina o l'API si ferma senza salvare niente e riprova dopo 10 minuti; se la prova non
+        riesce (per esempio non c'è un LLM caricato) la rifà dopo 24 ore; nel cloud manda
+        poche richieste insieme e resta sotto metà del limite di token al minuto. Dopo <b>Torna all'originale</b> non
+        riaccorcia il modulo finché non ne cambi il testo (o riaccendi la casella). <code>prompt_auto</code> nella
+        configurazione del programma lo accende per tutti i moduli, ma solo sui decision model del PC: nel cloud costa,
+        serve la casella del modulo. Una copia in un'altra area non porta la casella.</p>
+      <p><b>L'originale.</b> Alla prima applicazione il testo che avevi scritto resta salvato nel modulo: <b>Torna
+        all'originale</b> rimette i testi accorciati quando vuoi; quelli che hai ritoccato a mano dopo restano come li
+        hai scritti. Se cambi a mano nomi, tipi, valori o variabili, l'originale non vale più e si toglie; un salvataggio
+        che non gli lascia più posto (modulo oltre 256 KB) è rifiutato.</p>
+      <p><b>L'LLM.</b> Le proposte le scrive l'LLM scelto nel menu del riquadro. Il predefinito è, in quest'ordine, quello
+        indicato nel programma (<code>accorcia_llm</code>, poi l'LLM predefinito), il primo LLM già caricato in LM Studio,
+        mercury-2 di Inception se c'è la chiave. Le istruzioni che riceve sono il flusso <code>accorcia_prompt</code>
+        dell'area System 🔒 (gli esempi: <code>esempi_prova</code>): si guardano, si eseguono e si copiano. Sui moduli di
+        System l'accorciamento non c'è: copia il modulo in un'altra area.</p>
+    </section>
+
+    <section id="g-genera">
+      <h2>Genera con l'LLM: moduli e flussi da una descrizione</h2>
+      <p><b>Come si usa.</b> Apri la scheda <b>Genera</b> (o premi <i>Genera</i> in Moduli o in Flussi). Scegli
+        <i>Modulo</i> o <i>Flusso</i>, scrivi a parole cosa deve fare, incolla se vuoi un esempio dei dati, scegli l'area
+        dove salvare (System no: è di sola lettura) e l'LLM del PC: il predefinito è flint, gli altri sono quelli
+        consentiti alla pagina. Premi <b>Genera</b>: vedi i passi e poi un'anteprima. <b>Salva in</b> scrive nell'area
+        scelta (se c'è già un modulo o un flusso con quel nome chiede prima), <b>Apri nell'editor</b> porta nell'area con
+        quello che è stato generato e l'esempio già nei valori di prova, <b>Scarta</b> lo butta. Sopra la richiesta ci
+        sono alcune richieste d'esempio da cliccare; nel menu delle aree, <i>+ nuova area</i> ne crea una al volo.</p>
+      <p><b>Prova, modifica, ottimizza.</b> Nell'anteprima, <i>Prova prima di salvare</i> valuta il modulo con il decision
+        model scelto sui valori di prova, oppure esegue il flusso sui suoi ingressi (nell'area scelta: i blocchi Salva
+        risultati scrivono la riga come sempre), e mostra risposte e blocchi andati a buon fine. <i>Modifica con l'LLM</i>
+        prende quello che c'è e lo ritocca come chiedi («aggiungi una domanda sulla lingua», «salva anche la priorità»),
+        senza ricominciare e con lo stesso nome: in un modulo quello che non chiedi di cambiare resta identico (l'input di un
+        modulo JSON o a conversazione non si cambia così, solo a mano nell'editor). <i>Ottimizza prompt e domande</i> salva il modulo (o prende i moduli nuovi
+        del flusso) e avvia il <a href="#g-accorcia">Prompt più corto</a> nella scheda Moduli, dove accetti o scarti le
+        modifiche verificate. Il flusso è disegnato come le mappe di questa guida; l'elenco di blocchi e fili è sotto.</p>
+      <p><b>Un modulo.</b> L'LLM sceglie il nome, il testo dell'input con le <code>{{variabili}}</code> e le domande
+        (sì/no, scelta o livello) con opzioni e livelli, più un esempio. Il programma ripara i nomi scritti male e, se la
+        bozza non va, la fa correggere una volta.</p>
+      <p><b>Un flusso.</b> L'LLM ha davanti l'elenco dei blocchi (campi, ingressi e uscite di ognuno), i moduli dell'area
+        con le loro uscite e le regole dei fili, e risponde con un'azione alla volta: crea i moduli che mancano (li fa Crea
+        modulo, più insieme) oppure scrive blocchi e fili. Il programma controlla il flusso come fa la tela e gli rimanda
+        gli errori finché non è giusto (al massimo tre correzioni; poi tiene la proposta con meno errori e te li elenca).
+        Le posizioni sulla tela le calcola il programma. I moduli nuovi che il flusso usa sono salvati subito nell'area,
+        perché senza la verifica ed Esegui non girerebbero: per questo, con un flusso generato, l'area non si cambia più
+        (Scarta e rigenera in un'altra).</p>
+      <p><b>Cosa aspettarsi.</b> L'LLM gira sul PC: la prima volta lo carica (flint occupa circa 24 GB e il programma può
+        scaricare altri modelli per fargli posto). Un modulo è una risposta, un flusso di solito due o tre. Controlla
+        sempre l'anteprima: domande e soglie le hai scritte tu a parole, l'LLM le ha tradotte.</p>
+    </section>
+
+    <section id="g-cloud">
+      <h2>Modelli nel cloud: Inception</h2>
+      <p>Oltre ai decision model di LM Studio puoi usare <b>Mercury Decide</b> di Inception (inceptionlabs.ai), che gira
+        nel cloud: niente GPU né modelli da caricare sul PC, stesse domande (sì/no, scelta, punteggio), stesse risposte.</p>
+      <ol>
+        <li>Crea una chiave API su platform.inceptionlabs.ai, alla voce API Keys.</li>
+        <li>Nel programma sul PC apri la scheda <b>Inception (cloud)</b>, incolla la chiave e premi Verifica.</li>
+        <li>Qui premi Aggiorna elenco: compare <i>Inception mercury-decide (cloud)</i>. Sceglilo come modello di un modulo o
+          di un blocco. Se nel programma scegli Inception come <b>motore predefinito</b>, lo usano tutti i moduli e i
+          blocchi senza un modello scelto.</li>
+      </ol>
+      <p>La chiave resta sul PC: questa pagina e il tunnel non la vedono mai. I testi e le immagini da valutare però
+        escono dal PC e arrivano a Inception: per i dati riservati usa un modello di LM Studio.</p>
+      <p><b>Consumo e credito.</b> In alto, accanto al lucchetto, vedi i token usati e quanto resta; passa il mouse (o
+        tocca) per i dettagli: oggi, ultima richiesta, ultimo errore. Inception non comunica il saldo all'API: il programma
+        somma i token di ogni risposta e li toglie dal credito scritto nella scheda Inception (un account nuovo ha 100
+        milioni di token gratuiti). Se il credito finisce Inception risponde con l'errore 402 e l'indicatore diventa rosso.
+        Mercury Decide fa pagare solo i token di input: tieni corti i prompt dei moduli usati su tante righe.</p>
+      <p><b>Altri provider cloud.</b> Oltre a Inception puoi dichiarare altri servizi nel file <code>config.json</code>
+        del programma, con la chiave <code>cloud_providers</code>. Ogni provider è un'API esterna: i suoi modelli si
+        chiamano <i>id/modello</i> e compaiono negli elenchi come quelli di Inception, ma solo se c'è la sua chiave
+        (nel campo <code>api_key</code>, nella scheda <b>Inception (cloud)</b> del programma — sezione «Altri provider
+        cloud» — oppure nella variabile d'ambiente con l'id in maiuscolo seguito da <code>_API_KEY</code>). Senza chiave
+        il provider non compare da nessuna parte; un modulo salvato che lo usa dà l'errore «manca la chiave API».
+        Se un modello scaricato in LM Studio ha lo stesso nome (<i>openai/gpt-oss-20b</i> con un provider di id
+        <code>openai</code>) si usa sempre quello del PC: per i modelli del provider scegli un altro id, es.
+        <code>openai-api</code>.</p>
+      <p>Se modifichi <code>config.json</code> a mano e resta un errore (basta una virgola di troppo), il programma non lo
+        tocca, ne tiene una copia <code>config.json.bad-…</code> e nell'Attività scrive la riga da correggere. Finché non la
+        correggi e riapri il programma, nessun modello è consentito alla pagina e l'accesso da Internet non si apre.</p>
+      <pre>{
+  "cloud_providers": [
+    { "id": "acme", "label": "Acme",
+      "base_url": "https://api.esempio.invalid/v1",
+      "api_key": "",
+      "decision_model": "acme-decide",
+      "chat_models": ["acme-chat"],
+      "rate_per_minute": 500, "parallel": 8 }
+  ]
+}</pre>
+      <p><code>base_url</code> include già la versione (per esempio <code>/v1</code>): il programma aggiunge solo
+        <code>/chat/completions</code> e <code>/decisions</code>. I <code>chat_models</code> sono modelli compatibili
+        con il formato OpenAI e servono ai blocchi <b>LLM generativa</b> dei flussi. Il <code>decision_model</code> va
+        dichiarato solo se il provider offre un endpoint <code>/decisions</code> compatibile System One, come
+        Inception: solo allora il suo modello può valutare moduli e blocchi modulo, e il provider può diventare il
+        <b>motore predefinito</b> (impostazione <code>decision_engine</code> con l'id del provider, o i pulsanti nella
+        scheda cloud). Un provider solo chat a cui si chiede una decisione risponde con un errore esplicito, senza
+        ricadere su LM Studio. <code>rate_per_minute</code> è il limite dichiarato (compare nel piano risorse; sui 429
+        il programma riprova da solo) e <code>parallel</code> le richieste simultanee suggerite. Il consumo di token è
+        contato per provider, in un file <i>id</i><code>_usage.json</code> accanto al programma. Nei
+        <b>Consentiti alla pagina</b> i modelli cloud si spuntano per provider, come quelli di Inception.</p>
+    </section>
+
+    <section id="g-llm">
+      <h2>Testi con un LLM</h2>
+      <p>Il blocco <b>LLM generativa</b> (Aggiungi alla tela, Strumenti) fa scrivere un testo a un modello di linguaggio:
+        una risposta al cliente, un riassunto, una mail. Scrivi il prompt con le <code>{{variabili}}</code> (diventano
+        ingressi, come in un modulo) e, se vuoi, le istruzioni di sistema; escono <i>testo</i> e <i>token</i>. Un uso tipico:
+        il modulo decide reparto e urgenza, l'LLM scrive la risposta con quei valori.</p>
+      <p>Il modello lo scegli nel blocco: una LLM scaricata in LM Studio (si carica da sola alla prima esecuzione) o una di
+        Inception nel cloud. <b>Ragionamento</b>: alcuni modelli (Qwen3, intern-decision) prima «pensano», centinaia di token
+        e secondi in più; di solito lascialo spento. Se il modello finisce i token mentre pensa, il blocco lo dice. Con
+        <b>Prova il blocco</b> lo provi da solo con i valori dell'ultima esecuzione o della sezione Esegui.</p>
+      <p>L'LLM predefinito serve anche al <a href="#g-accorcia">Prompt più corto</a>: scrive le versioni corte dei testi di
+        un modulo, che il decision model poi verifica.</p>
+    </section>
+
+    <section id="g-gpu">
+      <h2>Memoria della GPU e righe insieme</h2>
+      <p>Sotto la verifica del flusso, il riquadro <b>Memoria della GPU e richieste insieme</b> elenca i modelli che il
+        flusso usa: quanta memoria occupa ciascuno (misurata l'ultima volta che è stato caricato, altrimenti stimata),
+        quante richieste fa insieme e quanti blocchi lo usano. Dice se ci stanno tutti insieme nella GPU (se no, il PC
+        scarica e ricarica i modelli tra un blocco e l'altro: funziona, ma più lento; chi chiede il modello appena
+        scaricato aspetta che torni, non riceve un errore) e quante righe di un CSV conviene
+        eseguire insieme: le richieste simultanee del modello diviso i blocchi che lo usano, il minimo tra tutti.
+        «Righe insieme: automatico» usa proprio quel numero. Nella vista Moduli la stessa informazione è sotto il modello.</p>
+      <p>Il proprietario del PC può decidere quali modelli si possono usare da qui (HomeDecideck, scheda Modelli,
+        Consentiti alla pagina): gli altri non compaiono negli elenchi e un blocco che li chiede dà errore.</p>
+      <p>Quando sul PC si scarica una seconda versione di un modello, LM Studio le rinomina tutte e due (<i>nome</i>
+        diventa <i>nome@q4_k_m</i> e <i>nome@q8_0</i>): moduli e flussi salvati con il nome di prima continuano a usare
+        la versione di prima. La nuova non è consentita finché il proprietario non la spunta.</p>
+    </section>
+
+    <section id="g-best">
+      <h2>Buone pratiche: flussi più veloci</h2>
+      <p>Un flusso va in parallelo dove può e in serie solo dove un blocco deve aspettare l'altro. Così lo costruisci
+        perché vada più veloce:</p>
+      <ol>
+        <li><b>Domande indipendenti nello stesso modulo</b>, non in moduli separati: partono in una richiesta sola. Con d1
+          una domanda costa circa 49 ms, tre domande nello stesso modulo circa 75 ms. Nel primo esempio reparto, urgenza,
+          rimborso e arrabbiato stanno già in un modulo solo. Con testi lunghi il programma divide da solo le domande del
+          modulo in chiamate parallele (<a href="#g-velocita">Velocità dei moduli</a>).</li>
+        <li><b>Moduli in serie solo se il secondo usa davvero la risposta del primo</b>, cioè quando ha una
+          <code>{{variabile}}</code> che arriva da lì. Altrimenti lasciali indipendenti: partono insieme.</li>
+        <li><b>Usa le condizioni come filtro.</b> Un modulo dietro un ramo si salta quando il ramo non si prende: se il
+          modulo dei rimborsi serve solo nel 25% dei casi, il 75% delle righe costa un modulo invece di due.</li>
+        <li><b>Il modello lento dietro quello veloce.</b> Prima un controllo con d1 (circa 50 ms), poi Clef (circa 125 ms,
+          solo 4 richieste insieme) solo sul ramo che serve davvero.</li>
+        <li><b>Le richieste HTTP vanno in parallelo con i moduli</b> se non dipendono da loro. Mettile in serie solo quando
+          mandano un risultato del modulo, come nell'esempio del ticket.</li>
+      </ol>
+      <p>Con un CSV, a velocità massima, Righe insieme su automatico usa tutti gli slot del modello. Oltre circa 16
+        valutazioni insieme (righe × blocchi in parallelo) la velocità non cresce più: aumenta solo l'attesa di ognuna.
+        Misurato con d1: 10.000 richieste da una domanda in circa un minuto, da tre domande in circa quattro.</p>
+    </section>
+
+    <section id="g-examples">
+      <h2>Esempi pronti</h2>
+      <p>Crea un esempio con un clic: vengono salvati i suoi moduli e il flusso, che si apre sulla tela con i valori di
+        prova già scritti. I moduli che hai già con lo stesso nome non vengono toccati.</p>
+      <p>Lo schema di ogni esempio è disegnato dal flusso stesso, da sinistra a destra. I fili pieni portano un valore e
+        sopra hanno il suo nome; quelli tratteggiati sono i rami <i>vero</i> e <i>falso</i> di una condizione e arrivano
+        sul pallino blu in alto, quello che attiva il blocco. I fili lunghi passano sotto i blocchi.</p>
+      <div id="guide-examples" class="examples"></div>
+    </section>
+
+    <section id="g-save">
+      <h2>Salvare i risultati</h2>
+      <p>Il blocco <b>Salva risultati</b> va alla fine del flusso: a ogni esecuzione che lo raggiunge aggiunge una riga a un
+        file sul PC, nella cartella <code>risultati</code> accanto al programma. Funziona anche con un CSV: una riga del file
+        per ogni riga eseguita.</p>
+      <dl>
+        <dt>Colonne</dt><dd>tira un filo da un'uscita sul pallino <b>nuova colonna</b>: nasce una colonna con lo stesso nome,
+          che puoi rinominare. Una colonna senza filo può avere un valore fisso.</dd>
+        <dt>Valori</dt><dd>come li riceve una variabile: sì o no, l'opzione scelta, il nome del livello; il testo per le
+          richieste HTTP e i campi dell'Ingresso. La prima colonna, <code>quando</code>, ha data e ora.</dd>
+        <dt>File</dt><dd>senza un nome usa quello del flusso. CSV con il punto e virgola, che Excel apre con gli accenti
+          giusti, oppure JSONL (un oggetto JSON per riga). Se cambi le colonne, le righe nuove vanno in un altro file
+          (<code>nome_2.csv</code>) invece di mescolarsi alle vecchie.</dd>
+        <dt>Solo in certi casi</dt><dd>porta un ramo vero o falso sul pallino blu in alto: la riga si salva solo su quel ramo.</dd>
+      </dl>
+      <p>I file si scaricano dalla sezione Esegui, in <b>File salvati sul PC</b>, oppure si aprono sul PC con <b>Apri i
+        risultati</b> nella scheda Decision model del programma. Se il file è aperto in Excel il salvataggio non riesce:
+        chiudilo e riprova.</p>
+    </section>
+
+    <section id="g-parse">
+      <h2>Leggere una risposta</h2>
+      <p>Il blocco <b>Leggi la risposta</b> prende un testo e, se è un JSON o un elenco chiave=valore, ne tira fuori i
+        valori che ti servono. Di solito riceve la <b>risposta</b> di una richiesta HTTP, ma va bene qualsiasi uscita o un
+        campo dell'Ingresso. Ogni valore diventa un'uscita da collegare a una condizione, a un modulo, a un'altra
+        richiesta o a Salva risultati.</p>
+      <dl>
+        <dt>Testo</dt><dd>tira un filo sul pallino testo; senza filo puoi scrivere un testo fisso. Se sulla tela c'è una
+          sola richiesta HTTP, il filo dalla sua risposta è già collegato.</dd>
+        <dt>Formato</dt><dd><b>automatico</b> legge un JSON (un oggetto <code>{...}</code> o una lista <code>[...]</code>),
+          altrimenti coppie chiave=valore: <code>a=1&amp;b=2</code> oppure una coppia per riga. Puoi anche chiedere solo
+          JSON o solo chiave=valore.</dd>
+        <dt>Campi</dt><dd>un nome e un percorso, come <code>ticket.id</code>, <code>elenco[0].nome</code> o
+          <code>elenco[-1]</code> per l'ultimo elemento. Con il percorso vuoto esce tutto il testo letto.</dd>
+      </dl>
+      <p>Uscite: <b>valido</b> (sì se il testo è stato letto), <b>formato</b> (json, form o testo), poi per ogni campo il
+        suo valore e <b>nome_esiste</b>, sì se il percorso c'è. Un campo che manca esce vuoto, e un valore null conta come
+        mancante. I numeri restano numeri, così una condizione può usare ≥ e &lt;; oggetti e liste escono in JSON.</p>
+      <p>Esempio: il servizio risponde <code>{"ticket": {"id": 7, "coda": "fatturazione"}}</code>. Con i campi
+        <code>coda</code> = <code>ticket.coda</code> e <code>id</code> = <code>ticket.id</code>, la condizione
+        "coda = fatturazione" attiva il modulo giusto e "id_esiste = no" ti dice che il ticket non è stato creato.</p>
+      <p>Anche la richiesta HTTP estrae valori dal suo JSON. Questo blocco in più legge qualsiasi testo, anche
+        chiave=valore, e dice se un valore c'è.</p>
+    </section>
+
+    <section id="g-tools">
+      <h2>Unisci, Smista, Trasforma testo, Calcola, Browser</h2>
+      <p>I primi quattro sono strumenti senza modelli né GPU: girano sul PC in un attimo e non pesano sulla memoria.
+        Browser apre una pagina web vera. Come gli altri blocchi hanno il pallino attiva in alto, le schede al passaggio
+        del mouse e le loro colonne nel CSV dei risultati.</p>
+      <dl>
+        <dt>Unisci</dt><dd>gli ingressi li crei tirando un filo sul pallino «nuovo ingresso» (o con + nuovo ingresso e un
+          valore fisso). <b>Primo disponibile</b> riunisce i rami di una condizione o di Smista: passa avanti il primo
+          ingresso, in ordine, arrivato da un blocco eseguito, e dice da quale (uscite valore e da); un ingresso con un
+          valore fisso è sempre disponibile e fa da riserva. <b>Testo</b> compone un testo con le
+          <code>{{variabili}}</code>, come <code>Ordine {{ordine}}, reparto {{reparto}}</code>. <b>JSON</b> fa un oggetto
+          con una chiave per ingresso: mandalo a una richiesta HTTP scrivendo nel corpo JSON solo <code>{{json}}</code>.
+          Unisci gira se arriva almeno un ingresso: i rami saltati valgono vuoto nel testo e null nel JSON.</dd>
+        <dt>Smista</dt><dd>un ramo per ogni valore, al posto di tante condizioni in fila. Collegando una scelta (es.
+          reparto), un sì/no o un livello i rami si creano da soli; per un testo libero li scrivi tu. In più c'è sempre
+          il ramo <b>altro</b>, per tutto il resto. Maiuscole e spazi ai lati non contano, i numeri si confrontano come
+          numeri (200 = 200.0). Si attiva un solo ramo: porta ogni ramo sul pallino attiva dei blocchi da eseguire in
+          quel caso, e riunisci i rami con Unisci.</dd>
+        <dt>Trasforma testo</dt><dd>una operazione sul testo che riceve: <b>estrai</b> con un'espressione regolare (es.
+          <code>[A-Z]-\d{4}</code> trova A-1042; con un gruppo tra parentesi esce solo il gruppo), <b>sostituisci</b>,
+          MAIUSCOLE, minuscole, Iniziali Maiuscole, <b>pulisci</b> spazi e a capo, <b>taglia</b> ai primi N caratteri,
+          <b>tabella di conversione</b> (fatturazione → sportello 3). Uscite: testo e trovato (sì/no), da
+          controllare con una condizione, per esempio «se non c'è un numero d'ordine».</dd>
+        <dt>Calcola</dt><dd>una formula con i nomi degli ingressi: <code>+ - * / %</code>, parentesi e
+          <code>min max media somma arrotonda(x, cifre) abs</code>, per esempio <code>urgenza * 2 + rimborso</code>.
+          Una risposta sì/no di un modulo vale la probabilità (da 0 a 1), un livello la sua posizione (0 il più basso),
+          sì/no vale 1 o 0, un testo come 3,5 vale 3.5; una scelta non è un numero e la verifica lo dice. Uscita:
+          risultato, da usare con una condizione o Smista. Se non si può calcolare (divisione per zero, testo che non è
+          un numero) il blocco va in errore con il motivo e quelli dopo vengono saltati.</dd>
+        <dt>Browser</dt><dd>apre una pagina in <b>Chrome sul PC</b>, quello vero, con la finestra <b>minimizzata</b> e un
+          <b>profilo temporaneo</b>: niente cookie, password o accessi tuoi, e la cartella si cancella alla fine. Ogni
+          riga parte da un contesto pulito, come una finestra in incognito nuova. Scrivi l'indirizzo, anche con le
+          variabili (<code>https://www.esempio.it/cerca?q={{testo}}</code>: all'inizio una variabile può essere
+          l'indirizzo intero, altrove viene codificata), e cosa aspettare: <b>pagina caricata</b>, <b>rete ferma</b>
+          (per le pagine che caricano i dati dopo), <b>un elemento</b> che compare o un tempo fisso, entro i secondi
+          massimi. Le <b>azioni</b> si fanno in ordine: clic su un elemento, scrivi in un campo, un tasto (Invio, Tab,
+          frecce...), scorri fino in fondo (per le liste che si allungano) o aspetta; se un clic o Invio apre un'altra
+          pagina, il blocco aspetta che sia caricata. Poi legge: il <b>testo</b> della pagina, l'HTML, gli
+          <b>elementi</b> scelti con un selettore CSS (il testo, il valore di un campo, un link come
+          <code>href</code>, un altro attributo, oppure tutti gli elementi come lista JSON), un'espressione JS e uno
+          <b>screenshot</b>, da portare sul pallino immagini di un modulo il cui decision model guarda le immagini.
+          Uscite sempre presenti: status, ok, titolo e url. <b>Pagina leggera</b> non scarica immagini, font e video:
+          più veloce quando lo screenshot non serve. Testo e HTML passano fino a 1 MB, come la risposta HTTP. Ha la
+          stessa protezione della rete di casa del blocco HTTP: non apre il PC stesso né i dispositivi di casa, a meno
+          che tu non lo consenta. Con un CSV Chrome resta aperto tra una riga e l'altra (più pagine insieme, ognuna
+          isolata) e si chiude da solo dopo 2 minuti senza pagine. <b>Esempio</b>: indirizzo
+          <code>https://www.esempio.it/cerca?q={{prodotto}}</code>, attesa «un elemento» <code>.risultato</code>,
+          elemento da leggere <code>prezzo</code> con il selettore <code>.risultato .prezzo</code>: con un CSV di
+          prodotti, l'uscita prezzo finisce in una colonna di Salva risultati, una riga per prodotto.</dd>
+      </dl>
+      <p>L'esempio <b>esempio_strumenti</b> negli esempi pronti usa Unisci, Smista, Trasforma e Calcola.</p>
+    </section>
+
+    <section id="g-loop-video">
+      <h2>Loop e Video: un flusso salvato ripetuto</h2>
+      <p><b>Il corpo.</b> Loop e Video eseguono più volte un altro flusso salvato, il <i>corpo</i>: lo scegli per nome
+        nel blocco. La verifica controlla che il corpo esista, che non sia il flusso stesso, che non abbia errori e che
+        l'uscita scelta (<code>id.uscita</code>, es. <code>m1.pronto</code>) ci sia; al massimo 3 corpi uno dentro
+        l'altro. Il piano della GPU conta anche i modelli del corpo. Le foto di Esegui arrivano anche al corpo.</p>
+      <dl>
+        <dt>Loop</dt>
+        <dd>Ripete il corpo giro dopo giro. Il corpo riceve gli ingressi del Loop più <i>precedente</i> (l'uscita del
+          giro prima) e <i>giro</i> (1, 2, 3...). Si ferma con il <i>terminatore</i>: <i>json</i> (il corpo dà un JSON
+          con un campo che dice basta, es. <code>{"status": "ok", "data": ...}</code>) oppure <i>decisione</i> (la
+          risposta di un modulo del corpo: sì/no oppure un valore che raggiunge la soglia, anche da un'uscita separata,
+          «Uscita che decide»). <i>max_giri</i> mette un tetto; con un errore il Loop si ferma o continua (campo
+          <i>errori</i>). Ogni giro resta salvato in <code>tmp/&lt;loop_id&gt;/iter-NNN</code>. Uscite: dato, ultimo,
+          esito, completato, giri, cartella.</dd>
+        <dt>Video</dt>
+        <dd>Estrae i fotogrammi di un file in assets, di un indirizzo http/HLS o di uno stream (rtsp, rtmp, webcam: quella
+          del PC solo se la consenti nel programma, scheda Accesso da Internet):
+          tutti, uno ogni N o uno ogni T secondi, al massimo <i>max_fotogrammi</i>. Con un corpo, ogni fotogramma lo
+          esegue una volta (sul pallino immagini dei moduli e sugli ingressi immagine di Profondità e Attività
+          cerebrale), <i>paralleli</i> alla volta, risultati in ordine. In <i>tempo reale</i> si prende sempre l'ultimo
+          fotogramma e si contano i saltati. Se il corpo fallisce, o premi Ferma, si ferma subito anche l'estrazione;
+          con <i>errori</i> su «continua» gli altri fotogrammi vanno avanti e nei risultati, al posto di quello fallito,
+          c'è <code>{"errore": "fotogramma 4: ..."}</code>.
+          La sorgente può arrivare da un filo sull'ingresso «sorgente» (vince sul campo scritto). Uscite: immagine (il
+          primo fotogramma), risultati (lista JSON: oltre 1 MB i primi che ci stanno, tutti nella cartella),
+          fotogrammi, saltati, falliti, cartella, esito.</dd>
+        <dt>L'uscita del corpo</dt>
+        <dd>Vale per Loop, Video, Voce e Chiamata. Se l'uscita scelta sta su un ramo che questa volta non si prende
+          (es. «se c'è una persona, descrivila» e la persona non c'è) arriva vuota, non è un errore. Un blocco in errore
+          fa fallire il corpo, a meno che un Unisci in modo «primo disponibile» più avanti non vada avanti con un altro
+          ingresso. Senza una scelta esce la prima uscita dell'ultimo blocco eseguito, nell'ordine del flusso. Con Ferma
+          i blocchi del corpo non ancora partiti non partono più.</dd>
+      </dl>
+    </section>
+
+    <section id="g-previsione">
+      <h2>Previsione: i prossimi valori di una serie con Timestral</h2>
+      <p><b>Cos'è.</b> Il blocco <b>Previsione (Timestral)</b> prevede come continua una serie di numeri: vendite,
+        consumi, prezzi, temperature, visite. Usa Timestral, un modello per le serie temporali che gira sul PC (sulla
+        GPU se c'è) e non va addestrato: legge la storia e prevede. Il primo uso lo carica in qualche secondo, poi una
+        previsione dura decine di millisecondi; dopo un quarto d'ora senza previsioni si scarica da solo.</p>
+      <p><b>Quando c'è.</b> Solo se sul PC è consentito: in HomeDecideck, scheda Modelli &gt; <i>Consentiti alla
+        pagina</i>, gruppo <i>Previsioni di serie temporali</i> (con «Tutti» è già consentito), e se il modello è nella
+        cartella models/timeseries_forecasting/TIMESTRAL. Allora compare nella tavolozza dei flussi e, la prima volta, il programma
+        crea l'area <b>Time series</b> con gli esempi.</p>
+      <p><b>Cosa riceve.</b> Su <i>serie</i> i numeri: <code>12, 15, 14, 18</code>, uno per riga, un CSV (conta
+        l'ultima colonna con dei numeri; dove è vuota c'è un buco) o un JSON, per esempio la risposta di una Richiesta HTTP (<code>[[ora, valore], ...]</code>
+        o <code>{"prices": [...]}</code>; per righe o oggetti con più valori scegli il campo nelle Avanzate). Servono
+        almeno 8 valori; i vuoti sono buchi. Le <i>covariate</i>, facoltative, sono altre serie con gli stessi passi che
+        aiutano a prevedere (promozioni, temperatura, volume).</p>
+      <p><b>Cosa esce.</b> <i>previsione</i>, <i>basso</i> e <i>alto</i> sono liste JSON passo per passo (la mediana e
+        la banda scelta); <i>prossimo</i>, <i>finale</i> e <i>ultimo</i> sono numeri; <i>variazione</i> è la differenza
+        in % tra l'ultimo valore e il finale (se l'ultimo è 0, rispetto alla media della serie); <i>tendenza</i> vale sale, scende o stabile (entro la soglia); <i>prob_sale</i>
+        è la probabilità che a fine orizzonte il valore stia sopra l'ultimo, comoda in una condizione (≥ 0,7);
+        <i>incertezza</i> è la larghezza della banda in % del finale.</p>
+      <p><b>Gli esempi dell'area Time series.</b> Due semplici (previsione in un CSV; allarme se è probabile un rialzo) e
+        cinque misti: temperature da Open-Meteo con un LLM che le racconta, prezzi di una criptovaluta da CoinGecko
+        smistati per tendenza, consumi con un modulo che decide se serve un intervento, vendite con le promozioni come
+        covariata e un modulo per il riordino, due serie confrontate con Calcola.</p>
+    </section>
+
+    <section id="g-profondita">
+      <h2>Profondità: quanto è lontano ogni punto di una foto</h2>
+      <p><b>Cos'è.</b> Il blocco <b>Profondità (foto)</b> stima in metri la distanza di ogni punto di una foto con Depth
+        Anything V2, sul PC (sulla GPU se c'è). Ci sono due modelli: uno per gli <i>interni</i> (stanze) e uno per gli
+        <i>esterni</i> (strade, paesaggi), nella cartella models/depth_estimation/DEPTH; scegli nel blocco quello della foto.
+        Il primo uso carica il modello in qualche secondo, poi una foto si misura in meno di un decimo di secondo. Sono
+        stime da una sola foto: buone per vicino/lontano e per i confronti, non come un metro.</p>
+      <p><b>Quando c'è.</b> Come Previsione: solo se è consentito sul PC (scheda Modelli &gt; <i>Consentiti alla
+        pagina</i>, gruppo <i>Profondità delle foto</i>) e se i modelli sono in models/depth_estimation/DEPTH.</p>
+      <p><b>Da dove arriva la foto.</b> Sull'ingresso <i>immagine</i>: lo screenshot di un blocco Browser, un fotogramma del
+        Video, la mappa di un'altra Profondità, un file della cartella assets (<code>foto/cucina.jpg</code>) o un indirizzo
+        https. Senza filo usa la foto caricata in <b>Esegui</b>: lì <i>Carica foto</i> la usa solo per le esecuzioni di
+        adesso (non resta da nessuna parte); con <i>salvala sul PC</i> resta in assets/foto, si sceglie dall'elenco delle
+        foto salvate e un blocco la legge per nome. <i>Elimina dal PC</i> la toglie. Le foto dei telefoni tenuti in
+        verticale arrivano dritte a tutti i blocchi e ai modelli; quelle trasparenti stanno su uno sfondo bianco.</p>
+      <p><b>Cosa esce.</b> <i>mappa</i> è l'immagine colorata (rosso vicino, blu lontano) e va sul pallino immagini di un
+        modulo, che così la guarda; <i>vicino</i>, <i>lontano</i> e <i>media</i> sono metri; <i>al_punto</i> è la distanza nel
+        punto scelto (x, y in percentuale: 50, 50 è il centro); <i>sinistra</i>, <i>centro</i> e <i>destra</i> sono le
+        distanze tipiche dei tre terzi, comode per «c'è un ostacolo davanti?»; <i>griglia</i> è una tabella 8×8 in metri.
+        Con <i>salva</i> nel blocco la foto, la mappa e i numeri restano in risultati/profondita (uscita <i>file</i>).</p>
+      <p><b>Gli esempi dell'area Depth.</b> <i>depth_ostacoli</i>: una foto caricata in Esegui, le distanze, il modulo
+        <i>valuta_spazio</i> (con d1-3b, che vede le immagini) guarda foto e mappa e dice se c'è un ostacolo davanti e dove
+        c'è spazio. <i>depth_video</i>: un video fotogramma per fotogramma; il blocco Video prende un fotogramma al secondo
+        da un file in assets, un indirizzo o la webcam (<code>webcam:Nome</code>, da consentire nel programma) ed esegue <i>depth_fotogramma</i> su
+        ognuno, due insieme: lì Profondità misura il fotogramma, il modulo guarda la mappa e ne esce una misura JSON;
+        alla fine un LLM racconta cosa c'è davanti alla telecamera e quando compaiono ostacoli.</p>
+      <p><b>La memoria della GPU.</b> Timestral e Depth Anything girano dentro il programma, non in LM Studio. Il riquadro
+        <i>Memoria della GPU</i> del flusso li conta insieme ai modelli di LM Studio («nel programma»): memoria misurata
+        sul tuo PC dopo il primo uso (stimata prima), più il contesto CUDA del programma la prima volta. Si scaricano da
+        soli dopo 15 minuti senza uso e, se un modello di LM Studio da caricare non ci starebbe, prima di lui: al prossimo
+        uso si ricaricano in pochi secondi.</p>
+    </section>
+
+    <section id="g-php">
+      <h2>Analisi PHP: il codice passato al setaccio prima del decision model</h2>
+      <p><b>Cos'è.</b> Il blocco <b>Analisi PHP</b> fa un'analisi statica di sicurezza di un file PHP sul PC, in Python
+        (PHP non serve): legge il codice a token come fa PHP, così i nomi di funzione dentro stringhe e commenti non
+        contano, e conta le funzioni sensibili per categoria: esecuzione di codice o comandi (eval, exec, system...),
+        decodifiche usate per nascondere codice (base64_decode, gzinflate...), chiamate dinamiche ($f(...),
+        call_user_func, $$variabili), file e rete, input dell'utente ($_GET, $_POST...) e segnali sospetti
+        (error_reporting(0), stringhe base64 lunghe, catene di chr(), righe lunghissime). Le combinazioni pesano di più:
+        esecuzione + decoder + input vicini (o nello stesso file corto) è il pattern classico di una webshell; in un file
+        grande gli stessi pezzi sparsi lontani non lo sono.</p>
+      <p><b>Il verdetto.</b> CLEAN, REVIEW o SUSPICIOUS, con le soglie scelte nel blocco (15 e 40). SUSPICIOUS serve un
+        segnale forte (un'esecuzione, dati dell'utente in una chiamata dinamica, un pattern da webshell): file, rete,
+        callback e decodifiche da soli arrivano al più a REVIEW. Provato su file veri: WordPress esce CLEAN o REVIEW. È euristico: un punteggio alto vuol dire «merita una revisione a mano», non «è
+        malware», e i falsi positivi sono normali. Serve a prevedere cosa segnaleranno Wordfence o Imunify, non li
+        sostituisce.</p>
+      <p><b>Prima del decision model.</b> Le uscite <i>riassunto</i> ed <i>estratto</i> vanno nelle variabili di un modulo:
+        il decision model legge il rapporto e solo le righe segnalate con un po' di contesto, non tutto il file. Così un
+        file di migliaia di righe costa poche centinaia di token. Negli esempi dell'area php (<i>php_audit_statico</i>,
+        con il codice incollato o da un CSV con le colonne nome e codice, e <i>php_audit_statico_url</i>, con il codice
+        scaricato da un indirizzo) un file CLEAN non va nemmeno al modulo: si salva il verdetto e basta.</p>
+    </section>
+
+    <section id="g-tribe">
+      <h2>Attività cerebrale (TRIBE v2): come reagisce il cervello a un video</h2>
+      <p><b>Cos'è.</b> Il blocco <b>Attività cerebrale (TRIBE)</b> usa TRIBE v2 di Meta, sul PC, per prevedere l'attività
+        della corteccia di un <i>soggetto medio</i> mentre guarda un video, ascolta un audio o vede una foto (20.484 punti
+        al secondo). La traduce in 18 costrutti (attenzione, valenza, salienza, linguaggio, memorabilità, persuasione,
+        empatia...), in indici combinati (engagement, impact, efficiency, persuasion_index, social_understanding), in tre
+        verdetti (valenza, approach, wanting) e in segnali al secondo, in CSV e JSON. Il modello sta in
+        models/brain_encoding/TRIBEV2 con il suo Python e gira in un processo a parte: finita l'analisi la GPU torna libera.</p>
+      <p><b>Quando c'è.</b> Solo se è consentito sul PC (scheda Modelli &gt; <i>Consentiti alla pagina</i>, gruppo
+        <i>Attività cerebrale</i>) e se la cartella del modello c'è. Licenza di TRIBE v2: CC BY-NC (non commerciale).</p>
+      <p><b>Cosa riceve.</b> Sull'ingresso <i>file</i>: un file della cartella assets (<code>video/spot.mp4</code>,
+        <code>audio/voce.mp3</code>, <code>foto/manifesto.jpg</code>), un indirizzo https o un'immagine da un filo (uno
+        screenshot del Browser, un fotogramma del Video). Una foto diventa un video fermo di qualche secondo. Con media
+        <i>testo</i> arriva il testo stesso, letto ad alta voce dalla sintesi vocale di Google (serve Internet: il testo
+        esce dal PC). Senza filo usa la foto caricata in <b>Esegui</b>.</p>
+      <p><b>Come leggere i numeri.</b> Ogni costrutto è confrontato con gruppi casuali di regioni dello <i>stesso</i>
+        stimolo, fatti come lui (gli stessi pezzi di corteccia contigui): 0 vuol dire come la corteccia tipica, +1 sopra l'84% dei gruppi casuali, −1 sotto. Così funziona su un
+        video solo, senza un archivio di confronto. Per ogni costrutto ci sono anche l'aggancio nei primi secondi, il picco,
+        il calo più forte (dal secondo al secondo) e una confidenza su quel video. I costrutti PROXY (negatività, arousal,
+        wanting, memorabilità, volti, estetica, empatia) non vedono strutture profonde come amigdala e accumbens. Sono
+        confronti relativi: non dicono quanto vende uno spot.</p>
+      <p><b>Cosa esce.</b> <i>riassunto</i> (poche righe da dare a un modulo o a un LLM), <i>punti_deboli</i> (dove i
+        costrutti chiave calano), <i>trascrizione</i>, <i>segnali_csv</i> (un secondo per riga), <i>costrutti_csv</i> (una
+        riga per costrutto), <i>json</i> (tutto) e, con <i>salva</i>, gli stessi file in risultati/tribe (uscita <i>file</i>).</p>
+      <p><b>Tempi.</b> Circa 10 secondi di calcolo per ogni secondo di video sulla GPU, più un minuto per caricare gli
+        encoder: un minuto di spot chiede una decina di minuti; servono ~15 GB liberi sulla GPU. Lo stesso file non si ricalcola: la seconda volta esce dalla
+        cache subito. Un'analisi alla volta.</p>
+      <p><b>Gli esempi dell'area TRIBE.</b> <i>tribe_segnali</i>: un file passa da TRIBE e i segnali si salvano in CSV e
+        JSON. <i>tribe_giudizio_spot</i>: il modulo <i>tribe_giudizio_spot</i> legge il riassunto e dice se lo spot
+        aggancia, se tiene e dove tagliare. <i>tribe_foto</i>: la foto caricata in Esegui giudicata come un manifesto.</p>
+    </section>
+    <section id="g-voce">
+      <h2>Voce (microfono): quello che dici diventa testo, mentre lo dici</h2>
+      <p><b>Cos'è.</b> Il blocco <b>Voce (microfono)</b> usa Voxtral Mini 4B Realtime di Mistral, sul PC, per trascrivere
+        la voce in tempo reale (italiano, inglese e altre lingue). Il modello sta in
+        models/automatic_speech_recognition/VOXTRAL_REALTIME e occupa ~9 GB della GPU mentre è caricato.</p>
+      <p><b>Quando c'è.</b> Solo se è consentito sul PC (scheda Modelli &gt; <i>Consentiti alla pagina</i>,
+        <i>Riconoscimento vocale</i>) e se la cartella del modello c'è. Licenza Apache 2.0.</p>
+      <p><b>Dal microfono.</b> Con un blocco Voce nel flusso, in <b>Esegui</b> compare la sezione <i>Microfono</i>:
+        premi <b>Parla ed esegui</b>, il browser chiede il permesso, parla. Il testo appare mentre parli; si ferma con
+        <b>Ferma</b>, dopo i secondi di <i>Silenzio</i> scelti nel blocco o al <i>massimo</i>. Il microfono funziona con la
+        pagina in https (il tunnel) o aperta su questo PC (127.0.0.1). L'audio viaggia cifrato come tutto il resto.</p>
+      <p><b>Da un file.</b> Con un file sull'ingresso <i>audio</i> (nella cartella assets, es. <code>audio/riunione.mp3</code>
+        o un video, oppure un indirizzo https del file, non di una playlist) lo trascrive intero, anche da un CSV.</p>
+      <p><b>Per ogni frase.</b> Con un flusso in <i>Per ogni frase esegui</i>, ogni frase completa (finita con . ? !)
+        esegue quel flusso mentre parli ancora: riceve <i>frase</i> e <i>numero</i> (da mettere tra i suoi campi
+        d'ingresso) più gli ingressi del blocco. Le sue uscite, una per frase, escono da <i>risultati</i>.</p>
+      <p><b>Cosa esce.</b> <i>testo</i> (tutto), <i>frasi</i> (lista JSON), <i>n_frasi</i>, <i>parole</i>,
+        <i>durata</i> (secondi ascoltati) e <i>risultati</i>.</p>
+      <p><b>Gli esempi dell'area Voce.</b> <i>voce_dettatura</i>: detta e il testo va in un CSV. <i>voce_riassunto</i>:
+        un LLM riassume quello che hai detto. <i>voce_comandi</i>: ogni frase passa dal modulo <i>comando_vocale</i>
+        (promemoria, domanda, appunto; urgente o no) mentre parli. <i>voce_file</i>: un file audio o video trascritto.</p>
+    </section>
+    <section id="g-musica">
+      <h2>Musica: una canzone da uno stile e un testo</h2>
+      <p><b>Cos'è.</b> Il blocco <b>Musica</b> usa YuE2 (m-a-p), sul PC: da uno stile e un testo fa una canzone cantata,
+        48 kHz stereo, in risultati/musica (.wav o .flac). C'è quando sul PC è consentita la <i>Musica</i> e il modello è
+        in models/text_to_audio/YUE2. Licenza dei pesi: CC BY-NC 4.0, cioè uso non commerciale: per altri usi leggi la
+        licenza del modello.</p>
+      <p><b>Stile e testo.</b> Nello stile metti genere, voce, strumenti, lingua e tempo («Italian pop, female vocal,
+        acoustic guitar, 100 BPM»). Il testo ha le sezioni tra parentesi quadre: <code>[Verse]</code>,
+        <code>[Chorus]</code>… Testo vuoto = strumentale. L'italiano cantato si capisce bene.</p>
+      <p><b>Durata.</b> La decide lo spartito che il modello scrive prima di suonare: ~1 minuto per strofa e ritornello
+        di quattro righe. Con <i>al massimo</i> si ferma lì e sfuma (<i>troncata</i> = sì). Servono ~0,4 s di calcolo per
+        ogni secondo di canzone; la prima volta il modello si accende (qualche secondo) e resta pronto 15 minuti.</p>
+      <p><b>Combinazioni.</b> Il testo da un LLM (esempio <i>musica_da_tema</i>); il seme dal giro di un Loop per avere
+        versioni diverse (<i>musica_varianti</i>); lo <i>spartito</i> di un blocco Musica sull'ingresso spartito di un
+        altro per la stessa melodia in un altro stile (<i>musica_due_stili</i>); il file <i>audio</i> al blocco Voce per
+        riascoltare le parole o ad Attività cerebrale per la reazione prevista.</p>
+      <p><b>GPU.</b> Il processo tiene il modello in RAM (~9 GB) e usa la GPU solo mentre canta (~12 GB, ~6 GB con
+        <i>poca memoria</i>). A ogni canzone, se il posto non basta, scarica gli altri modelli del programma; quelli di LM
+        Studio no: se non c'è posto lo dice.</p>
+    </section>
+    <section id="g-testo3d">
+      <h2>Testo→3D: un oggetto 3D da una frase</h2>
+      <p><b>Cos'è.</b> Il blocco <b>Testo→3D</b> usa TRELLIS-text di Microsoft (licenza MIT), sul PC: da una frase fa un
+        oggetto 3D con i colori (file <code>.glb</code>, si apre con Blender, il Visualizzatore 3D di Windows o nel
+        browser) e un'anteprima. C'è quando sul PC è consentito il <i>Testo→3D</i> e il modello è in
+        models/text_to_3d/TRELLIS.</p>
+      <p><b>In inglese.</b> TRELLIS capisce solo l'inglese («a red wooden chair», «an old green camping lantern»): una
+        frase in italiano dà un oggetto che non c'entra. Per scrivere in italiano metti prima un blocco LLM che traduce
+        (l'esempio <i>testo3d_italiano</i>). Conta la forma, il materiale e il colore; le frasi lunghe si tagliano.</p>
+      <p><b>Qualità e semi.</b> Bassa ~4 s (mesh leggera), media ~7 s, alta ~8 s (mesh più fitta). Stesso seme e stessa
+        frase danno lo stesso oggetto; cambiando il seme (anche da un filo, per esempio il giro di un Loop) si hanno
+        varianti.</p>
+      <p><b>GPU.</b> Il modello gira in un processo a parte: la prima volta si accende (~22 s), poi resta pronto e si
+        spegne da solo dopo 10 minuti senza oggetti, liberando la GPU (~7 GB acceso, fino a ~15 GB mentre fa un oggetto).
+        A ogni oggetto, se il posto non basta, scarica gli altri modelli del programma; quelli di LM Studio no: se non c'è
+        posto lo dice.</p>
+      <p><b>Cosa esce.</b> <i>anteprima</i> (immagine: va a un modulo, a Classifica, a Maschera), <i>glb</i> (il file in
+        risultati/3d), <i>vertici</i>, <i>facce</i>, <i>secondi</i>, <i>seme</i>.</p>
+      <p><b>Gli esempi dell'area 3D.</b> <i>testo3d_oggetto</i>, <i>testo3d_italiano</i> (LLM che traduce),
+        <i>testo3d_varianti</i> (un Loop con un seme per giro), <i>testo3d_catalogo</i> (Leggi la risposta prende il primo
+        oggetto di un elenco JSON).</p>
+    </section>
+    <section id="g-python">
+      <h2>Python: una tua funzione diventa un blocco</h2>
+      <p><b>Cos'è.</b> Il blocco <b>Python</b> esegue una funzione scritta in un file della cartella <code>funzioni</code>
+        del PC (accanto al programma). Ogni funzione pubblica di ogni file è un blocco: i suoi <i>parametri</i> sono gli
+        ingressi, il suo <i>return</i> le uscite. La pagina sceglie la funzione e la collega, ma non può scrivere né
+        cambiare il codice senza approvazione: si modificano i file sul PC (il programma li rilegge da solo), oppure dalla
+        pagina con <b>Nuova funzione</b> o <b>Modifica il file</b> nel blocco, dopo la <b>password</b> del codice chiesta
+        in un riquadro. Non c'è una password predefinita: la sceglie chi usa il PC in HomeDecideck (scheda Modelli &gt;
+        Consentiti alla pagina, accanto a Funzioni Python, oppure <code>--python-password imposta</code> da terminale);
+        finché non c'è, dalla pagina non si scrive niente. La verifica il PC; resta sbloccato 15 minuti; dopo 5 password
+        sbagliate tutto si blocca per 15 minuti; la versione di prima di ogni file resta in
+        <code>funzioni/.versioni</code>. Attenzione: chi conosce questa password può eseguire qualsiasi codice sul PC; non
+        usare quella della pagina.</p>
+      <p><b>Ingressi.</b> Un parametro per ingresso; con un valore predefinito (<code>percentuale: float = 10</code>) è
+        facoltativo. Il tipo dell'annotazione converte il valore: <code>int</code>, <code>float</code> numero (anche
+        «3,5»), <code>bool</code> sì/no, <code>str</code> testo, <code>list</code>/<code>dict</code> JSON (anche «1, 2, 3»),
+        <code>Image.Image</code> un'immagine (screenshot, ritaglio…).</p>
+      <p><b>Uscite.</b> Un valore solo esce su <i>risultato</i>; <code>-&gt; tuple[float, float]</code> dà
+        <i>risultato_1</i> e <i>risultato_2</i>; una <code>TypedDict</code> o <code>NamedTuple</code> dello stesso file
+        dà un'uscita per campo; un <code>return {"a": …, "b": …}</code> con le stesse chiavi dà le uscite a e b. Liste e
+        dict escono come JSON, le immagini come immagini, bool come sì/no (vanno dritti in una Condizione).</p>
+      <p><b>Veloce e al sicuro.</b> Le funzioni girano in processi a parte già pronti: dopo la prima chiamata costano solo
+        il loro tempo (frazioni di millisecondo per un conto). Un errore torna al blocco con la riga del file; una funzione
+        che non finisce si ferma al tempo massimo (30 s) o con Ferma. Un file cambiato vale subito, anche se è un modulo
+        di aiuto importato da un altro. Si può togliere il blocco alla pagina dai Consentiti (Funzioni
+        Python). Nella cartella ci sono gli esempi <code>numeri.py</code>, <code>testi.py</code>, <code>immagini.py</code>.</p>
+      <p><b>Gli esempi dell'area Python.</b> <i>python_preventivo</i> (iva e sconto), <i>python_statistiche_http</i>
+        (statistiche dei numeri arrivati da una richiesta), <i>python_testo</i> (parole chiave e conteggi, con una
+        Condizione), <i>python_foto</i> (colore medio e luminosità della foto, con Classifica se c'è).</p>
+    </section>
+    <section id="g-visione">
+      <h2>Visione: togliere lo sfondo, trovare oggetti, dare un'etichetta a una foto</h2>
+      <p><b>Cosa sono.</b> Tre blocchi che guardano una foto, sul PC: <b>Maschera</b> toglie lo sfondo (BiRefNet per
+        oggetti e persone, MODNet per i ritratti), <b>Rileva</b> trova gli oggetti che scrivi a parole anche se il modello
+        non li ha mai visti (OmDet-Turbo veloce, LLMDet preciso), <b>Classifica</b> dice a quale etichetta scritta
+        corrisponde la foto (SigLIP 2, multilingue). Ci sono quando sul PC è consentita la <i>Visione</i> (scheda Modelli
+        &gt; <i>Consentiti alla pagina</i>). Licenze: MIT e Apache 2.0.</p>
+      <p><b>La foto.</b> Arriva su <i>immagine</i>: uno screenshot del Browser, un fotogramma del Video, la mappa di
+        Profondità, il ritaglio di un altro blocco, un file in assets (<code>foto/scarpa.jpg</code>) o un indirizzo https.
+        Senza filo usano la foto caricata in <b>Esegui</b>.</p>
+      <p><b>Le etichette.</b> Si scrivono separate da virgole («persona, cane, auto rossa»). Rileva traduce da sé le parole
+        comuni in inglese (i suoi modelli leggono l'inglese); Classifica le capisce in italiano. Possono arrivare anche da un
+        filo su <i>etichette</i>, per esempio dalla risposta di un LLM.</p>
+      <p><b>Come si combinano.</b> <i>Rileva.ritaglio</i> (l'oggetto più sicuro) va a Classifica o a Maschera;
+        <i>Maschera.soggetto</i> va a Classifica o a un modulo (pallino immagini); <i>Classifica.classe</i> e
+        <i>Rileva.migliore</i> sono scelte tra le etichette scritte, quindi Smista ne fa un ramo per ciascuna;
+        <i>trovato</i> (sì/no) va a una Condizione. Dentro il corpo di un Video lavorano su ogni fotogramma.</p>
+      <p><b>Velocità.</b> Il modello si carica al primo uso (qualche secondo) e resta pronto per 15 minuti: Maschera ~0,1 s a
+        foto, Rileva e Classifica qualche centesimo di secondo. Classifica tiene pronte le etichette già viste: una foto dopo
+        l'altra costa solo la foto.</p>
+      <p><b>Gli esempi dell'area Visione.</b> <i>visione_scontorna</i>, <i>visione_conta</i> (con Condizione),
+        <i>visione_smista_foto</i> (Classifica + Smista), <i>visione_colore_auto</i> (Rileva → ritaglio → Classifica),
+        <i>visione_scheda_prodotto</i> (Maschera + Classifica + Unisci JSON), <i>visione_video_persone</i> (Rileva su ogni
+        fotogramma di un Video), <i>visione_pagina_web</i> (Browser + Classifica).</p>
+    </section>
+    <section id="g-chiamata">
+      <h2>Chiamata: una conversazione a voce con un flusso, in loop</h2>
+      <p><b>Cos'è.</b> Il blocco <b>Chiamata (voce in loop)</b> fa del flusso un interlocutore, come una telefonata: tu
+        parli, quando fai una pausa il tuo turno va al flusso scelto in <i>Chi risponde</i>, la sua risposta si legge
+        ad alta voce (la sintesi vocale del browser) e il microfono ascolta di nuovo. Usa lo stesso modello del blocco
+        Voce (Voxtral, sul PC) e c'è quando c'è la voce.</p>
+      <p><b>Come si usa.</b> In <b>Esegui</b>, sezione <i>Microfono</i>: <b>Chiama</b>. La conversazione appare sotto,
+        i tuoi turni a destra e le risposte a sinistra. Mentre la pagina parla il microfono manda silenzio (niente eco).
+        Finisce con <b>Riattacca</b>, dicendo una delle <i>parole di fine</i> (riattacca, fine chiamata...), dopo i
+        secondi di <i>silenzio</i> o alla durata massima. <i>Pausa</i>: quanti secondi di pausa chiudono il tuo turno
+        (1,2 di base); <i>Saluto</i>: la prima frase, detta prima che parli tu.</p>
+      <p><b>Chi risponde.</b> Un flusso salvato qualsiasi: riceve <i>frase</i> (quello che hai detto in questo turno),
+        <i>numero</i> (il turno) e <i>storia</i> (la conversazione fin lì) più gli ingressi del blocco; la sua uscita
+        (l'ultima, o quella scelta in Avanzate) è la risposta. Un LLM, un modulo che decide con Smista e Trasforma
+        che preparano la frase, una richiesta HTTP a un gestionale... e ogni turno può salvare una riga in un CSV.</p>
+      <p><b>Cosa esce.</b> <i>trascrizione</i> (Tu: / Risposta: una per riga), <i>turni</i> (lista JSON),
+        <i>n_turni</i>, <i>durata</i>, <i>ultima_frase</i>, <i>ultima_risposta</i>, <i>motivo</i> (perché è finita).
+        Un turno che va in errore non chiude la chiamata: la risposta dice che non è riuscita.</p>
+      <p><b>Gli esempi dell'area Voce.</b> <i>chiamata_assistente</i>: un LLM risponde tenendo conto della storia.
+        <i>chiamata_centralino</i>: il modulo <i>comando_vocale</i> capisce cosa chiedi, Trasforma sceglie la risposta e
+        ogni turno finisce in chiamata_centralino.csv.</p>
+    </section>
+
+    <section id="g-api">
+      <h2>Usarlo dall'API</h2>
+      <p>Un flusso salvato si esegue da qualsiasi programma con <code>decision_client.py</code>, sempre cifrato.</p>
+      <div class="code"><pre data-tpl="guideApi"></pre></div>
+    </section>
+
+    <section id="g-fix">
+      <h2>Se qualcosa non va</h2>
+      <dl>
+        <dt>non riceve nessun valore</dt><dd>una variabile del modulo non ha filo: collegale un'uscita, scrivi un valore
+          fisso nel blocco oppure aggiungi all'Ingresso un campo con lo stesso nome.</dd>
+        <dt>non può valere</dt><dd>la condizione confronta con un'opzione che il modulo sorgente non può dare: scegline una
+          dall'elenco.</dd>
+        <dt>verrà saltato</dt><dd>un modulo riceve dati da un ramo che a volte non si esegue: collega anche lui allo stesso
+          ramo, oppure va bene così.</dd>
+        <dt>le opzioni si ripetono</dt><dd>una scelta con <code>{{variabile}}</code> tra le opzioni diventa uguale a
+          un'altra opzione per qualche valore in arrivo: rinomina l'opzione.</dd>
+        <dt>ciclo</dt><dd>i fili tornano indietro su un modulo già percorso: un flusso va sempre in avanti.</dd>
+        <dt>il corpo JSON non è valido</dt><dd>nel blocco HTTP le variabili del corpo JSON vanno tra virgolette:
+          <code>{"cliente": "{{cliente}}"}</code>.</dd>
+        <dt>rete di casa</dt><dd>il blocco HTTP o Browser prova a chiamare questo PC o un dispositivo di casa:
+          consentilo nel programma, scheda Accesso da Internet, solo se ti serve. LM Studio e questo programma restano
+          comunque fuori: i decision model si usano con i moduli.</dd>
+        <dt>webcam spenta per i flussi</dt><dd>il blocco Video chiede la webcam del PC (<code>webcam:Nome</code>), che
+          senza il tuo consenso non si accende: chiunque abbia la password della pagina vedrebbe la stanza. Consentila nel
+          programma, scheda Accesso da Internet, «Webcam nei flussi» (da terminale <code>--webcam</code>).</dd>
+        <dt>Chrome non trovato</dt><dd>il blocco Browser usa Google Chrome installato sul PC (o, in mancanza, Microsoft
+          Edge): installalo. Se Chrome c'è ma non parte entro 15 secondi, un criterio aziendale può aver disattivato il
+          debug remoto che il programma usa per guidarlo.</dd>
+        <dt>la pagina non ha finito di caricare</dt><dd>la pagina del blocco Browser è più lenta dei secondi massimi:
+          alzali, scegli «pagina caricata» invece di «rete ferma» (certe pagine non smettono mai di scaricare) oppure
+          aspetta solo l'elemento che ti serve.</dd>
+        <dt>caratteri non ammessi</dt><dd>un'intestazione contiene accenti o a capo: scrivi <code>{{nome|url}}</code> o
+          <code>{{nome|base64}}</code>.</dd>
+        <dt>testo più lungo del modello</dt><dd>un file intero (per esempio un sorgente di migliaia di righe) non ci sta
+          nel contesto di un decision model (d1-3b arriva a 32.768 token) o nel batch fisico di Cloudflare Clef, che
+          legge l'input in un colpo solo. Il programma non alza contesto e batch (resterebbe lento): divide da solo il
+          testo in pezzi piccoli per righe (al massimo circa 8.000 token, con qualche riga ripetuta tra un pezzo e
+          l'altro), li valuta in parallelo e unisce: per un sì/no vale la probabilità più alta, per un livello il più
+          alto, per una scelta l'opzione più probabile in un pezzo. Sotto Valuta trovi in quanti pezzi e quali righe.
+          Va bene per domande come «c'è da qualche parte...?». La risposta di una richiesta HTTP passa intera fino a 1 MB.</dd>
+        <dt>il modello è occupato</dt><dd>Ottimizza ora aspetta che finiscano le altre valutazioni sullo stesso modello
+          (un CSV, un flusso, un'altra persona): misurare mentre il modello lavora per altri darebbe tempi falsi. Riprova
+          quando hanno finito.</dd>
+        <dt>risposte diverse dividendo</dt><dd>il modello cambia una risposta quando separi le domande (per esempio
+          «urgenza» da 0,58 a 0,61): quella divisione non è sicura, quindi il modulo resta in una chiamata. Va bene così:
+          prima la precisione.</dd>
+        <dt>nessun LLM per scrivere le proposte</dt><dd>Accorcia prompt non trova un LLM: carica un LLM in LM Studio,
+          sceglilo nel menu del riquadro Prompt più corto oppure metti la chiave di Inception nel programma.</dd>
+        <dt>il modello non dà sempre le stesse risposte</dt><dd>valutando due volte gli stessi esempi il decision model ha
+          dato probabilità diverse oltre 0,05: la precisione non si può verificare, quindi non si accorcia niente. Prova un
+          altro decision model.</dd>
+        <dt>niente da accorciare che ripaghi la verifica</dt><dd>i testi del modulo sono già corti (stima sotto 10 token o
+          il 3%): la verifica costerebbe più di quanto fa risparmiare. «Prova lo stesso» la fa comunque.</dd>
+        <dt>il modulo è cambiato o il rapporto è scaduto</dt><dd>dopo Accorcia prompt il modulo è stato modificato, oppure è
+          passata più di un'ora: rifai Accorcia prompt.</dd>
+        <dt>Accorcia prompt è già in corso su questo modulo</dt><dd>un'altra pagina, o l'API, sta già accorciando lo stesso
+          modulo: aspetta che finisca e guarda il suo rapporto.</dd>
+        <dt>verificato su un modello, ma il modulo gira su un altro</dt><dd>dall'API è stato chiesto un decision model
+          diverso da quello del modulo: le risposte verificate non sono quelle che il modulo darà, quindi non si applica.
+          Rifai Accorcia prompt senza scegliere il modello.</dd>
+        <dt>modulo troppo grande per tenere anche il testo originale</dt><dd>con il ritocco il modulo supererebbe 256 KB
+          insieme al testo originale salvato: torna all'originale, oppure accorcia il testo.</dd>
+        <dt>Inception: manca la chiave API</dt><dd>il modulo usa Inception ma nel programma sul PC non c'è la chiave:
+          incollala nella scheda Inception (cloud), oppure scegli un modello di LM Studio.</dd>
+        <dt>Inception 401 / 402 / 429</dt><dd>401 chiave sbagliata o revocata; 402 credito finito o fatturazione non
+          attiva (Billing su platform.inceptionlabs.ai); 429 troppe richieste al minuto: abbassa Righe insieme.</dd>
+      </dl>
+    </section>
+  </article>

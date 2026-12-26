@@ -1,0 +1,54 @@
+  /* frame of the Modules and Flows views: column of the saved ones on the left (it stays in view and scrolls by itself), work on the right */
+  .workspace { display: grid; grid-template-columns: 244px minmax(0, 1fr); min-height: calc(100vh - var(--tops)); }
+  .rail { position: sticky; top: var(--tops); align-self: start; height: calc(100vh - var(--tops)); min-width: 0;
+    border-right: 1px solid var(--rule); padding: 16px 10px 10px; display: flex; flex-direction: column; gap: 8px; }
+  .rail-head { display: flex; align-items: center; justify-content: space-between; gap: 4px 8px; padding: 0 6px; flex-wrap: wrap; }
+  .rail-head h2 { font-size: 1rem; }
+  .rail-head button { padding: 4px 7px; font-size: .84rem; }
+  .rail-actions { display: flex; gap: 2px; }
+  .tpl-list { list-style: none; margin: 0; padding: 2px; display: flex; flex-direction: column; gap: 2px; min-height: 0; overflow-y: auto;
+    scrollbar-width: thin; }
+  #tpl-items { flex: 0 1 auto; }
+  #flow-items { flex: 0 1 auto; max-height: 38%; }  /* the blocks to add always stay in view */
+  .palette-box { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 6px; padding-top: 12px; border-top: 1px solid var(--rule); }
+  #palette { flex: 1 1 auto; }
+  .tpl-list li { flex: none; min-width: 0; }
+  .tpl-list button { width: 100%; text-align: left; border: 0; background: transparent; padding: 7px 8px; display: flex; flex-direction: column; gap: 1px; }
+  .tpl-list button:hover { background: var(--rule-soft); }
+  .tpl-list button[aria-current="true"] { background: var(--prussian-soft); }
+  .tpl-list .tpl-name { font-weight: 600; font-size: .9rem; line-height: 1.35; overflow-wrap: anywhere; }
+  .tpl-list .tpl-desc { font-size: .77rem; line-height: 1.4; color: var(--ink-soft);
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+  .tpl-list button[aria-current="true"] .tpl-desc { -webkit-line-clamp: unset; line-clamp: unset; }  /* the open one: whole */
+  .rail > .fine, .palette-box > .fine { padding: 0 6px; }
+  .rail :focus-visible { outline-offset: -2px; }
+  @media (max-height: 640px) {  /* low window: the whole column scrolls */
+    .rail { overflow-y: auto; }
+    .tpl-list, .palette-box, #palette { max-height: none !important; overflow: visible; flex: none; }
+  }
+
+  .flow-area { container-type: inline-size; padding: 18px 24px 0; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .flow-head { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 16px; }
+  .flow-head > h2 { flex: 1 1 100%; }
+  .meta { flex: 1 1 480px; display: grid; grid-template-columns: minmax(150px, 1fr) minmax(150px, 1.5fr) minmax(150px, 1fr); gap: 10px; max-width: 900px; }
+  #flows-view .meta { grid-template-columns: minmax(150px, 1fr) minmax(150px, 1.8fr); }
+
+  /* under the editor: results, speed, shorter prompt */
+  .batch-panel, .speed-panel, .shorten-panel { display: flex; flex-direction: column; gap: 10px; padding-top: 18px; border-top: 1px solid var(--rule); }
+  .block-head { display: flex; align-items: center; justify-content: space-between; gap: 8px 10px; flex-wrap: wrap; }
+  .block-head > div { display: flex; gap: 8px; flex-wrap: wrap; }
+  .table-wrap { max-height: 420px; overflow: auto; border: 1px solid var(--rule); border-radius: var(--r-2); background: var(--sheet); }
+  .table-wrap table { border-collapse: collapse; width: 100%; font-size: .81rem; }
+  .table-wrap th, .table-wrap td { padding: 6px 10px; border-bottom: 1px solid var(--rule-soft); text-align: left; vertical-align: baseline;
+    white-space: nowrap; max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
+  .table-wrap tr:last-child > td { border-bottom: 0; }
+  .table-wrap th { position: sticky; top: 0; z-index: 1; background: var(--rule-soft); font-family: var(--font-gauge); font-weight: 600; }
+  .table-wrap td.err { color: var(--error); }
+  .table-wrap tr.fresh td { background: var(--prussian-soft); transition: background 1.2s; }
+
+  .actions {
+    position: sticky; bottom: 0; z-index: 5; margin: 0 -24px; padding: 10px 24px 12px;
+    display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+    background: var(--paper); border-top: 1px solid var(--rule);  /* filled: no buttons showing through from below */
+  }
+  .actions .push { margin-left: auto; }

@@ -1,0 +1,20 @@
+  /* with a finger (no mouse): 40 px targets. Inside the blocks of the flows the target grows, the block does not: the saved
+     positions stay right */
+  @media (pointer: coarse) {
+    button, .file-btn, select, input:not([type="checkbox"]):not([type="radio"]) { min-height: 40px; }
+    input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; flex: none; }
+    summary { padding-block: 11px; }
+    .seg span { padding: 9px 12px; }
+    .q-remove, .rail-head button, .area-add, .msg-row button { min-width: 40px; }
+    .areas { --areas-h: 47px; }
+    :root { --areas-h: 47px; }
+    .area-tab .area-x { min-width: 36px; }
+    .thumb button { width: 32px; height: 32px; min-height: 32px; }
+    .fnode button, .fnode select, .fnode input:not([type="checkbox"]):not([type="radio"]) { min-height: 0; }
+    .fnode summary { padding-block: 5px; }
+    .fnode input[type="checkbox"] { width: 16px; height: 16px; }
+    .fnode button { position: relative; }
+    .fnode button::after { content: ""; position: absolute; inset: -9px -6px; }
+    .fnode-head button { padding: 0 11px; }
+    .port::after { inset: -13px; }
+  }

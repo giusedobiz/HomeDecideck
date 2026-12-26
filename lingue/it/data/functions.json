@@ -1,0 +1,15 @@
+{
+ "How bright the photo is, from 0 (black) to 100 (white).": "Quanto è luminosa la foto, da 0 (nera) a 100 (bianca).",
+ "How many numbers, mean, minimum, maximum and median of a list (JSON or \"1, 2, 3\").": "Quanti numeri, media, minimo, massimo e mediana di una lista (JSON o «1, 2, 3»).",
+ "How many words, sentences and characters a text has: three outputs (the keys of the dict).": "Quante parole, frasi e caratteri ha un testo: tre uscite (le chiavi del dict).",
+ "The VAT and the total of a taxable amount (rate 22% if not given): two outputs, risultato_1 and risultato_2.": "L'IVA e il totale di un imponibile (aliquota 22% se non la dai): due uscite, risultato_1 e risultato_2.",
+ "The average color of the photo: red, green, blue (0-255) and the hexadecimal code.": "Il colore medio della foto: rosso, verde, blu (0-255) e il codice esadecimale.",
+ "The days between two dates written YYYY-MM-DD or DD/MM/YYYY (negative if the second one comes first).": "I giorni tra due date scritte AAAA-MM-GG o GG/MM/AAAA (negativi se la seconda viene prima).",
+ "The monthly payment of a mortgage with constant payments, the total paid and the interest.": "La rata mensile di un mutuo alla francese, il totale pagato e gli interessi.",
+ "The most frequent words of a text, without articles and prepositions (Italian and English): a JSON list.": "Le parole più frequenti di un testo, senza articoli e preposizioni: una lista JSON.",
+ "The photo in black and white.": "La foto in bianco e nero.",
+ "The photo made smaller, with its longest side of \"lato\" pixels.": "La foto rimpicciolita con il lato più lungo di «lato» pixel.",
+ "The price discounted by the percentage (10% if you do not give it), with two decimals.": "Il prezzo scontato della percentuale (10% se non la dai), a due decimali.",
+ "Yes if the email address is written correctly (it does not check that it exists).": "Sì se l'indirizzo email è scritto bene (non controlla che esista).",
+ "Yes if the value is above the threshold (it goes straight to a Condition).": "Sì se il valore supera la soglia (va dritto in una Condizione)."
+}

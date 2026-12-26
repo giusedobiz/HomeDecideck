@@ -1,0 +1,31 @@
+# HomeDecideck
+
+> Free, open source (MIT) Windows program that connects the AI models on your own PC into automations, and lets you use them from a browser, a phone or another program through an end-to-end encrypted connection. It works with LM Studio. Not affiliated with LM Studio.
+
+What it is, in plain facts:
+
+- A no-code canvas: blocks joined by wires. A flow can start from the page, from every row of a CSV file, from every sentence you say, from every frame of a video, or from a program (Python, JavaScript, an AI agent).
+- Its core are decision models: they do not write text, they read text, JSON or images and return probabilities for yes/no questions, choices and scores. Median time per evaluation 50 to 170 ms, measured on an NVIDIA RTX 5090.
+- Blocks: Decide, Write (local LLM), Mask (background removal), Detect (objects named in words), Classify (image labels), Depth (distance in meters), Video, Speech (live transcription), Call (spoken conversation), Music, Text to 3D, Forecast (time series), Brain activity, PHP analysis, Python functions, Browser, HTTP request, Loop, Condition, Switch, Merge, Calculate, Transform text, Save results.
+- Reached from outside through cloudflared, ngrok or zrok. Requests and replies use AES-256-GCM with a key derived from the password (PBKDF2-SHA256, 600,000 rounds): the tunnel carries only encrypted data.
+- No telemetry. Cloud models are optional and need your own key.
+- Requirements: Windows 11, Python 3.14, LM Studio with at least one decision model. Tested only on one PC with an RTX 5090 (32 GB). By memory, a flow with one small decision model should fit in an 8 GB card: this is an estimate, not a test.
+- Limits: Windows only; the PC must be on; one password for everything; no timer inside (use Windows Task Scheduler with decision_client.py); no plain OpenAI endpoint on the Internet, only the encrypted one.
+- Interface in English and Italian.
+
+## Docs
+
+- [README](https://raw.githubusercontent.com/giusedobiz/HomeDecideck/main/README.md): everything the program does, models used, measured numbers, quick start, security
+- [Interactive map](https://giusedobiz.github.io/HomeDecideck/): what it does, what it needs, on one page
+- [API guide for programs and agents](https://raw.githubusercontent.com/giusedobiz/HomeDecideck/main/llms-guide.md): how to call the models and the flows of a running installation. Every installation serves its own copy at /llms-guide.md, with the models allowed at that moment
+- [Full text for language models](https://giusedobiz.github.io/HomeDecideck/llms-full.txt): README and API guide in one file
+
+## Code
+
+- [Repository](https://github.com/giusedobiz/HomeDecideck)
+- [Python client](https://raw.githubusercontent.com/giusedobiz/HomeDecideck/main/decision_client.py): one file, needs only `cryptography`
+
+## Optional
+
+- [Third-party notices](https://raw.githubusercontent.com/giusedobiz/HomeDecideck/main/THIRD_PARTY_NOTICES.md): sources and licences of models and programs, none included
+- [README in Italian](https://raw.githubusercontent.com/giusedobiz/HomeDecideck/main/README.it.md)

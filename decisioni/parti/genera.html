@@ -1,0 +1,73 @@
+<div id="genera-view" class="workspace genera" hidden>
+  <main class="gen-main">
+    <section class="gen-form" aria-labelledby="h-genera">
+      <h2 id="h-genera">Generate with the LLM</h2>
+      <p class="fine">Describe what you need in words: an LLM on the PC designs it, the program checks it, you try it and choose the
+        area to save it in.</p>
+      <fieldset class="gen-tipo">
+        <legend>What to generate</legend>
+        <label><input type="radio" name="gen-tipo" id="gen-tipo-modulo" value="modulo" checked> Module
+          <span class="fine">yes/no, choice or level questions about a text</span></label>
+        <label><input type="radio" name="gen-tipo" id="gen-tipo-flusso" value="flusso"> Flow
+          <span class="fine">blocks and wires; also creates the missing modules</span></label>
+      </fieldset>
+      <div id="gen-esempi" class="gen-esempi" aria-label="Example requests"></div>
+      <label>What it must do
+        <textarea id="gen-desc" rows="4" placeholder="E.g. I read customer emails: I want to know if they ask for a refund, which department they go to (billing, technical, sales) and how urgent they are."></textarea>
+      </label>
+      <label>An example of the data (optional)
+        <textarea id="gen-esempio" rows="2" placeholder="Paste a real text it will have to read: it helps to choose variables and fields"></textarea>
+      </label>
+      <div class="gen-riga">
+        <label>Area to save in <select id="gen-area"></select></label>
+        <label>LLM on the PC <select id="gen-llm"></select></label>
+        <button id="gen-vai" type="button" class="primary">Generate</button>
+      </div>
+      <p id="gen-nota-area" class="fine"></p>
+      <p id="gen-msg" class="fine" role="status" aria-live="polite"></p>
+      <ol id="gen-passi" class="gen-passi" hidden></ol>
+    </section>
+
+    <ol class="gen-vuoto">
+      <li><b>Describe</b>One sentence is enough. An example text helps the LLM to choose the variables.</li>
+      <li><b>Try</b>What it designed appears here: you try it and have it corrected in words.</li>
+      <li><b>Save</b>Nothing is written to the PC until you press Save; then you edit it in the editor.</li>
+    </ol>
+    <section id="gen-risultato" class="gen-risultato" aria-labelledby="gen-titolo" hidden>
+      <h2 id="gen-titolo"></h2>
+      <p id="gen-sommario" class="fine"></p>
+      <div id="gen-anteprima" class="gen-anteprima"></div>
+      <ul id="gen-errori" class="gen-errori" hidden></ul>
+      <ul id="gen-note" class="gen-note fine" hidden></ul>
+
+      <details id="gen-prova" class="gen-box" open>
+        <summary>Try before saving</summary>
+        <div id="gen-prova-campi" class="gen-campi"></div>
+        <div class="gen-riga">
+          <label id="gen-prova-modello-l">Decision model <select id="gen-prova-modello"></select></label>
+          <button id="gen-prova-vai" type="button">Evaluate</button>
+        </div>
+        <p id="gen-prova-nota" class="fine"></p>
+        <div id="gen-prova-esito" class="gen-prova-esito" aria-live="polite"></div>
+      </details>
+
+      <details id="gen-mod" class="gen-box">
+        <summary>Edit with the LLM</summary>
+        <label>What to change
+          <textarea id="gen-modifica" rows="2" placeholder="E.g. add a question about the language of the message; remove the urgency; save the priority too"></textarea>
+        </label>
+        <div class="gen-riga"><button id="gen-modifica-vai" type="button">Edit</button>
+          <span class="fine">The LLM adjusts what it made, without starting from scratch.</span></div>
+      </details>
+
+      <div class="gen-riga gen-azioni">
+        <label>Name <input id="gen-nome" spellcheck="false"></label>
+        <button id="gen-salva" type="button" class="primary">Save</button>
+        <button id="gen-apri" type="button">Open in the editor</button>
+        <button id="gen-scarta" type="button" class="quiet">Discard</button>
+      </div>
+      <div id="gen-ottimizza" class="gen-ottimizza"></div>
+      <p id="gen-esito" class="fine" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+</div>

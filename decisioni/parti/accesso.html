@@ -1,0 +1,19 @@
+<section id="login" class="login">
+  <div class="login-form">
+    <h2>Connect to your LM Studio</h2>
+    <p class="lead">Enter the public address and the encryption password shown by the program on the PC.</p>
+    <label>Public address
+      <input id="server" placeholder="https://xxxx.shares.zrok.io" autocomplete="off" spellcheck="false">
+    </label>
+    <label>Encryption password
+      <input id="password" type="password" autocomplete="current-password">
+    </label>
+    <button id="connect" type="button" class="primary">Connect</button>
+    <p class="fine">For the best privacy, save this page on the device and open it from there.</p>
+  </div>
+  <div class="login-map">
+    <div><b>This device</b><span>Encrypts and decrypts here. The password never leaves it.</span></div>
+    <p>The tunnel service only sees encrypted data (<code>AES-256-GCM</code>)</p>
+    <div><b>The program on your PC</b><span>Decrypts, puts LM Studio to work and replies encrypted.</span></div>
+  </div>
+</section>

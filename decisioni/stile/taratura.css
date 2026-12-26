@@ -1,0 +1,19 @@
+  /* System area 🔒: calibration of the decision models (taratura.js), under the note of the area */
+  .taratura { padding: 10px 24px 12px; background: var(--paper); border-bottom: 1px solid var(--rule);
+              display: flex; flex-direction: column; gap: 8px; }
+  .taratura-head h2 { font-size: 1rem; margin: 0; }
+  .taratura-hint { margin: 2px 0 0; max-width: 110ch; font-size: .84rem; color: var(--ink-soft); }
+  .taratura-scroll { overflow-x: auto; }
+  .taratura-table { border-collapse: collapse; font-size: .84rem; min-width: 100%; }
+  .taratura-table th, .taratura-table td { padding: 5px 10px; border-bottom: 1px solid var(--rule-soft); text-align: left;
+                                           white-space: nowrap; vertical-align: middle; }
+  .taratura-table th { font-weight: 600; color: var(--ink-soft); }
+  .taratura-table td.ok { color: var(--ok); }
+  .taratura-table td.taratura-model { font-family: var(--font-code); font-size: .8rem; }
+  .taratura-table td.taratura-verdetto { cursor: help; }
+  .taratura-table button { padding: 3px 10px; font-size: .82rem; }
+  .taratura-msg { margin: 0; font-size: .84rem; color: var(--ink-soft); }
+  .taratura-msg.error { color: var(--error); }
+  @media (max-width: 760px) {
+    .taratura { padding: 8px 16px 10px; }
+  }

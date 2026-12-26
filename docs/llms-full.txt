@@ -1,0 +1,471 @@
+# HomeDecideck
+
+**Automations with the AI models on your own PC, that you can use from anywhere.**
+
+A free, self-hosted, no-code canvas for local LLMs and decision models in LM Studio, with vision, speech, music, 3D and forecasts.<br>Draw a flow, run it on your graphics card, start it from your phone: end-to-end encrypted.
+
+**[See on one page what it does](https://giusedobiz.github.io/HomeDecideck/)** · [Quick start](#quick-start) · [What you can build](#what-you-can-build) · [Models and numbers](#models-used-and-tested) · [Security](#security) · [Italiano](README.it.md)
+
+> [!NOTE]
+> Unofficial project. It is not affiliated with, endorsed by or sponsored by LM Studio. It drives LM Studio from the outside, through its command line tool and its local server.
+
+**Tested hardware.** Everything here was developed and tested on **one Windows 11 PC with an NVIDIA GeForce RTX 5090 (32 GB)**. No other graphics card has been tried. [Machine, models and measured numbers](#tested-hardware-and-performance).
+
+## What you can build
+
+Every row is a block. Connect blocks on a canvas and what comes out of one goes into the next. Times and GPU memory were measured on the RTX 5090; an empty cell means no number was recorded.
+
+| | What it does | Model | GPU memory | Time | Combine it with |
+|---|---|---|--:|---|---|
+| **Decide** | Yes/no, multiple choice or a score, each with a probability, on text, JSON, conversations and images. Many questions at once; texts longer than the model's context are split and the answers merged | any decision model in LM Studio | [by model](#models-used-and-tested) | 50 to 170 ms, median | a condition or a switch, to act on the answer |
+| **Write** (LLM) | Generates text. It also drafts modules and whole flows from a description in plain words | any language model in LM Studio | by model | | a decision that chooses when it is worth writing |
+| **Mask** | Removes the background | BiRefNet, BiRefNet lite, MODNet&nbsp;\* | 1.7, 0.9 GB; MODNet on the CPU | about 0.1 s per photo | Classify, on the subject alone |
+| **Detect** | Finds the objects you name in words, without training | OmDet-Turbo, LLMDet tiny&nbsp;\* | 0.6, 1.9 GB | hundredths of a second | its crop goes to Classify or Mask |
+| **Classify** | Says which of your labels fits a photo | SigLIP 2 base, large&nbsp;\* | 0.8, 1.8 GB | hundredths of a second | a switch: one branch per label |
+| **Depth** | Estimates the distance in metres of every point of a photo, indoors or outdoors | Depth Anything V2 Metric Large&nbsp;\* | 2.0 GB | under 0.1 s per photo | a decision that looks at the depth map |
+| **Video** | Runs a flow on each frame of a file, a stream or a webcam | none; uses ffmpeg | | | any vision block, or a decision on images |
+| **Speech** | Transcribes the microphone while you talk, or an audio file | Voxtral Mini 4B Realtime&nbsp;\* | 8.7 GB | first words after 1.5 to 2 s | a flow for every sentence, while you still talk |
+| **Call** | A spoken conversation: you talk, a flow answers, the browser reads the answer aloud | Voxtral Mini 4B Realtime&nbsp;\* | 8.7 GB | | an LLM, or a decision with ready sentences |
+| **Music** | A song with vocals from a style and lyrics, or an instrumental; returns the score too | YuE2-3B&nbsp;\* | 11.7 GB peak | 0.4 s per second of music | an LLM that writes the lyrics |
+| **Text to 3D** | A colored `.glb` object from a sentence in English | TRELLIS-text xlarge&nbsp;\* | 15.1 GB peak | about 7 s per object | an LLM that translates, a loop for variants |
+| **Forecast** | The next values of a time series, with their uncertainty | Timestral 209M&nbsp;\* | 0.9 GB | loads in 2.5 s, then about 37 ms | an HTTP request before, a decision after |
+| **Brain activity** | Predicts how the cortex of an average person responds to a video, audio, text or picture | TRIBE v2&nbsp;\* | 14.3 GB peak | 10 s per second of video, plus a minute | a decision that reads its summary |
+| **PHP analysis** | Looks for signs of malicious code in a PHP file, then lets a decision model judge the doubtful ones | none | | | HTTP, to fetch the file |
+| **Python** | Runs your own functions: parameters become inputs, return values become outputs | none | | | anything |
+| **Browser** | Opens a page in a real Chrome with a clean profile: clicks, types, reads, takes screenshots | none | | | Classify, on the screenshot |
+| **HTTP, loop, condition, switch, merge, formulas, text tools, saved results** | The glue: call a service, repeat until something is true, choose a branch, compute, clean text, write a CSV or JSONL row | none | | | everything above |
+
+\* **Optional, local only.** These models are not included in this repository and run only on your own PC. You download each one from its original authors, under the authors' own terms: the links are in [Models used and tested](#models-used-and-tested), sources and licences in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+**From a voice note to an ad, a jingle and a 3D model.** Speech writes down what you say, a language model writes the ad, Music sings it, Text to 3D makes the object.
+
+| Depth: how far is it? | Forecast: when to sell? |
+|:---:|:---:|
+| ![A depth map, a condition on the distance and a row saved](docs/images/05-depth.png) | ![A price series, its forecast with the uncertainty band, and a switch on the trend](docs/images/06-forecast.png) |
+
+The pictures use example data and drawings; the interface is the real one.
+
+### Three examples that ship with the program
+
+**A product sheet from a photo.** `photo → Mask on white → Classify the subject → merge into JSON → one CSV row`<br>
+Upload a photo: you get the product on a white background, its category, and a row ready for an online shop. *(`vision_product_card`)*
+
+**A switchboard you talk to, without a generative model.** `your voice → Voxtral → decision: reminder, question, note? urgent? → the matching sentence → read aloud → one CSV row per turn`<br>
+You talk, pause, and hear the answer; it goes on until you hang up. *(`call_switchboard`)*
+
+**What is in front of the camera.** `video, one frame per second → Depth → decision on the depth map: obstacle? free space where? → an LLM tells the story of the whole video`<br>
+Two frames are processed at a time; frames with an obstacle are saved in a CSV. *(`depth_video`)*
+
+## Why it exists
+
+[LM Studio](https://lmstudio.ai) runs models on your PC. HomeDecideck adds what is missing to use them every day, and away from the desk:
+
+- **Answers you can act on.** *Decision models* do not write text: they read an input and return probabilities. "Is this customer asking for a refund? 0.97" can drive a rule.
+- **Reachable from anywhere, readable only by you.** The page works through a public tunnel, but questions and answers are encrypted in your browser and decrypted on your PC.
+- **Your data stays home.** Models run on your machine. There is no telemetry: before every release the program is started from a clean folder, and any attempt to connect somewhere stops the release. Cloud models exist, but only if you add your own API key.
+
+## A closer look
+
+**All together.** A photo, a voice note and past prices go in; an ad, a jingle, a 3D model and a row of a CSV file come out.
+
+**Flows.** Independent blocks run in parallel, and every wire shows the value that went through it.
+
+**Modules.** Write the input once with `{{variables}}`, add the questions, reuse it everywhere. The program can measure whether splitting the questions into parallel calls is faster, and keeps a split only if the answers stay the same.
+
+**Generate.** Describe what you need in words: a language model on your PC drafts the module or the whole flow, the program checks it, and you try it before saving.
+
+**CSV.** Load a file, map its columns, run a module or a flow on every row, download the results.
+
+**History and consumption.** Every run is recorded on the PC: duration, steps, models, tokens, errors. The desktop window also counts tokens per model and measures the energy used by the GPU.
+
+| Dark theme | Phone | Phone, dark |
+|:---:|:---:|:---:|
+| <img src="docs/images/10-dark-flow.png" alt="A flow in the dark theme" height="300"> | <img src="docs/images/11-phone-module.png" alt="A module on a phone" height="300"> | <img src="docs/images/12-phone-flow-dark.png" alt="A flow on a phone, dark theme" height="300"> |
+
+## How it works
+
+```mermaid
+flowchart LR
+  subgraph AWAY["Phone, laptop, script"]
+    PAGE["Web page or decision_client.py<br/>encrypts with your password"]
+  end
+  TUNNEL(["Tunnel: cloudflared, ngrok or zrok<br/>carries encrypted data only"])
+  subgraph PC["Your Windows PC"]
+    PROXY["Encrypted proxy<br/>decrypts, checks what is allowed"]
+    ENGINE["Flow engine<br/>modules, conditions, tools, loops"]
+    LMS["LM Studio<br/>decision models and LLMs"]
+    LOCAL["Models in the program<br/>vision, voice, depth, 3D, music"]
+    WINDOW["Desktop window<br/>models, access, limits"]
+  end
+  CLOUD(["Cloud API, optional<br/>your key, your choice"])
+  PAGE <--> TUNNEL <--> PROXY
+  PAGE <-. "home network, same encryption" .-> PROXY
+  PROXY --> ENGINE
+  PROXY --> LMS
+  ENGINE --> LMS
+  ENGINE --> LOCAL
+  ENGINE -.-> CLOUD
+  WINDOW --- PROXY
+```
+
+The web page is a single file, `decisioni.html`, built from the pieces in `decisioni/`. The desktop window decides what the page may use.
+
+## Quick start
+
+You need **Windows 11**, **Python 3.14** with Tkinter (included in the python.org installer) and **[LM Studio](https://lmstudio.ai)** opened at least once, so that its `lms` command exists, with at least one decision model downloaded in it. Tested with LM Studio 0.4.32.
+
+```powershell
+git clone https://github.com/giusedobiz/HomeDecideck
+cd HomeDecideck
+py -m pip install -r requirements.txt
+py LMStudioNet.pyw
+```
+
+1. The first start builds the web page, creates `config.json` with a random password, and starts LM Studio's server **on this PC only**. Nothing is opened to the network until you ask.
+2. In the **Models** tab, choose a model and load it. Empty settings are automatic.
+3. In the **Internet access** tab, choose a tunnel and start it. Open the address, or scan the QR code with your phone, and enter the password shown there. On your home network you can turn on the local page instead, in the **Server and home network** tab: no tunnel involved.
+
+Without a window: `py LMStudioNet.pyw --help`, for example `py LMStudioNet.pyw --public --tunnel cloudflare`.
+
+| Tunnel | Account | Address |
+|---|---|---|
+| cloudflared | none | new at every start; needs port 7844 |
+| ngrok | free account | can stay the same with a fixed domain |
+| zrok | free account | new at every start |
+
+The tunnel program is downloaded the first time you use it. `ngrok` and `cloudflared` are accepted only if Windows verifies the digital signature of their company; `zrok` only if it matches the checksum published with its release; `ffmpeg`, used by video and audio blocks, only if it matches a checksum written in the source.
+
+### From Python
+
+```python
+from decision_client import DecisionClient, predicate, choice
+
+dc = DecisionClient("https://your-address", "your password")
+answers = dc.ask("You charged me twice, I want my money back!", [
+    predicate("refund", "Does the customer ask for a refund?"),
+    choice("team", "Which team should handle it?", ["billing", "technical", "sales"]),
+])
+result = dc.run_flow("my_flow", message="...")
+```
+
+`decision_client.py` only needs `cryptography`. The guide for programs and AI agents is served at `/llms-guide.md`, with the models allowed at that moment.
+
+## Tested hardware and performance
+
+| | The one PC everything was tested on |
+|---|---|
+| GPU | NVIDIA GeForce RTX 5090, 32 GB (driver 621.01) |
+| CPU, memory | AMD Ryzen 9 9900X (12 cores), 64 GB |
+| Software | Windows 11 Pro, Python 3.14, LM Studio with its CUDA 12 llama.cpp runtime |
+
+### Models used and tested
+
+**Decision models, in LM Studio.** These are figures from real use between 23 and 26 December 2026, **not a benchmark**: the time of each evaluation as recorded by the program, many of them running in parallel.
+
+| Decision model | Evaluations (errors) | Median | 90th percentile | Median input | Peak rate |
+|---|--:|--:|--:|--:|--:|
+| vllm-d3-flash 9B, Q8 | 139,577 (5) | 167 ms | 566 ms | 588 tokens | 32 per second |
+| NVIDIA Nemotron 3.5 Decision 8B, Q8 | 40,010 (42) | 114 ms | 324 ms | 985 tokens | 55 per second |
+| Liquid AI d1-2B, F16 | 7,393 (1) | 68 ms | 108 ms | 978 tokens | 18 per second |
+| Liquid AI d1-3B, Q4_K_M | 677 (76) | 50 ms | 271 ms | 235 tokens | |
+
+Also used: span-02 (128x2.6B, 14.7 GB), for development and calibration; Cloudflare Clef 27B, during development.
+
+Images: d1-3B can read them, and it is the one used in the depth examples.
+
+Two controlled measurements from development, on the same PC: with d1-3B and short texts, 32 requests at a time gave 98 to 130 evaluations per second; a 3,300-token text with 8 questions took 0.21 s in one call.
+
+**Language models, in LM Studio**, used through the LLM block or to draft modules and flows: Gemma 4 12B QAT, Flint 40B (Q4_K_M, about 24 GB), Muse Glimmer 28B. Also installed: Qwen3 0.6B and 1.7B, Spark X2.5 4B, FunctionGemma 270M. GUI-Decisions 2B was tried; LM Studio treats it as a language model.
+
+**Cloud, optional:** Inception `mercury-decide`, 10 evaluations.
+
+**Models that run inside the program.** GPU memory was read with PyTorch or `nvidia-smi` in October and November 2026. Times are after the model is loaded.
+
+| Model | Task | GPU memory | Time and conditions |
+|---|---|--:|---|
+| [Voxtral Mini 4B Realtime](https://huggingface.co/mistralai/Voxtral-Mini-4B-Realtime-2602) | speech to text | 8.7 GB | first text after 1.5 to 2 s, live from the microphone |
+| [BiRefNet](https://huggingface.co/ZhengPeng7/BiRefNet), [lite](https://huggingface.co/ZhengPeng7/BiRefNet_lite) | background removal | 1.7, 0.9 GB | about 0.1 s per photo, at 1024×1024 |
+| [MODNet](https://huggingface.co/Xenova/modnet) | background removal, portraits | none | runs on the CPU |
+| [OmDet-Turbo](https://huggingface.co/omlab/omdet-turbo-swin-tiny-hf), [LLMDet tiny](https://huggingface.co/iSEE-Laboratory/llmdet_tiny) | object detection | 0.6, 1.9 GB | hundredths of a second per photo |
+| SigLIP 2 [base](https://huggingface.co/google/siglip2-base-patch16-224), [large](https://huggingface.co/google/siglip2-large-patch16-256) | image classification | 0.8, 1.8 GB | hundredths of a second per photo |
+| Depth Anything V2 Metric Large, [indoor](https://huggingface.co/depth-anything/Depth-Anything-V2-Metric-Indoor-Large-hf), [outdoor](https://huggingface.co/depth-anything/Depth-Anything-V2-Metric-Outdoor-Large-hf) | distance in metres | 2.0 GB each | under 0.1 s per photo |
+| [Timestral 209M](https://huggingface.co/mistralai/Timestral-209M) | time series forecasts | 0.9 GB | loads in 2.5 s, about 37 ms per forecast |
+| [TRELLIS-text xlarge](https://github.com/microsoft/TRELLIS) | text to 3D | 15.1 GB peak, 7 GB idle | about 4 s at 12 steps, 7 s at 25; 22 s to start |
+| [YuE2-3B](https://huggingface.co/m-a-p/YuE2-3B) | music | 11.7 GB peak | 0.4 s per second of song |
+| [TRIBE v2](https://huggingface.co/facebook/tribev2) | predicted brain activity | 14.3 GB peak | 10 s per second of video, plus about a minute to load |
+
+### On a smaller card
+
+**Untested.** Memory is what decides. For the heaviest blocks the program checks the free GPU memory first and tells you if it is not enough. By size alone, d1-3B (5.1 GB measured with the automatic settings) could fit an 8 GB card, while text to 3D and TRIBE v2 cannot fit a 12 GB one. Expect longer times than the ones above. AMD and Intel GPUs are untested too: memory is read with `nvidia-smi`, and without it the program uses small automatic settings.
+
+## Security
+
+**How the encryption works.** Your password becomes a key with PBKDF2-SHA256 (600,000 rounds, random salt). Requests and replies use AES-256-GCM. A request is accepted only within 5 minutes of its time stamp, and only once. Replies are padded, so the tunnel does not see their exact length. The generated password is random; if you choose your own, use at least 12 random characters, because whoever records the traffic can try to guess it offline.
+
+**What it does not protect from.**
+
+- The tunnel service knows your address, when you use it and roughly how much data goes through.
+- When the page itself is loaded through the tunnel, a dishonest tunnel operator could alter it. For the highest privacy, save `decisioni.html` on your device and open it from there.
+- The key comes from the password alone: whoever gets the password later can read traffic recorded earlier.
+- LM Studio's own server has no password. If you choose to open it to the home network, anyone on that network can use it directly.
+- `config.json` holds your password and API keys in plain text. It is ignored by git, like its damaged copies (`*.bad-*`): keep it that way, and do not share the folder.
+
+**The password gives full use of the page. There are no separate guest accounts.** Whoever has it can:
+
+- use every model you allow, including cloud models paid with your key;
+- read, change and delete modules, flows, saved results, saved photos and history;
+- run flows, which can call web addresses, open pages in Chrome and run the Python functions in `funzioni/` **on your PC**.
+
+So give it only to people you trust, and in the window limit the allowed models to the ones they need.
+
+**Leave these off for guests** (all three are off in a new installation):
+
+| Switch | What it opens |
+|---|---|
+| Password for Python functions | writing and running **any code on your PC** from the page. There is no default password: until you choose one, functions can only be written on the PC |
+| HTTP requests to the home network | your router, NAS, cameras and other local services. |
+| Webcam | the cameras connected to the PC, through the Video block |
+
+**What leaves your PC**, besides the tunnel: requests made by HTTP, Browser and Video blocks to the addresses you write; cloud models, if you add a key; text given to TRIBE v2, which is read aloud by Google's speech service; the downloads described above. LM Studio, Chrome and the tunnel programs are other people's software and follow their own rules.
+
+## Optional blocks and what they need
+
+The program starts with `requirements.txt` alone. Blocks whose model is missing stay hidden or say what is missing. Install their libraries with `requirements-models.txt` and put each model in its folder:
+
+```powershell
+hf download google/siglip2-base-patch16-224 --local-dir models/zero_shot_image_classification/CLASSIFICA/siglip2_base
+```
+
+| Block | Folder under `models/` | Weights | Without an NVIDIA GPU |
+|---|---|--:|---|
+| Forecast | `timeseries_forecasting/TIMESTRAL` | 0.8 GB | falls back to the CPU, untested |
+| Depth | `depth_estimation/DEPTH/interni`, `.../esterni` | 1.2 GB each | falls back to the CPU, untested |
+| Speech, Call | `automatic_speech_recognition/VOXTRAL_REALTIME` | 8.3 GB | falls back to the CPU, untested |
+| Mask | `image_segmentation/MASCHERA/birefnet`, `birefnet_lite`, `modnet` | 0.4, 0.2, under 0.1 GB | MODNet always runs on the CPU; BiRefNet falls back, untested |
+| Detect | `zero_shot_object_detection/RILEVA/omdet_turbo`, `llmdet_tiny` | 0.4, 0.6 GB | falls back to the CPU, untested |
+| Classify | `zero_shot_image_classification/CLASSIFICA/siglip2_base`, `siglip2_large` | 1.4, 3.3 GB | falls back to the CPU, untested |
+| Text to 3D | `text_to_3d/TRELLIS`, with its own Python 3.12 in `.venv` | 5.3 GB | does not work |
+| Music | `text_to_audio/YUE2`, with its own Python 3.12 in `.venv` | 7.3 GB | does not work |
+| Brain activity | `brain_encoding/TRIBEV2`, with its own Python 3.12 in `.venv` | | see below |
+
+- **Works without any GPU block:** modules, flows, conditions, text, formulas, HTTP, Browser (needs Chrome or Edge), Video, CSV, Python functions, PHP analysis. How fast LM Studio itself runs without a GPU depends on LM Studio and is untested here.
+- **Text to 3D and Music** need manual installation: the expected contents of the folder are described at the top of `strumenti/testo3d_lavoratore.py` and `strumenti/musica_lavoratore.py`.
+- **Brain activity (TRIBE v2)** also needs analysis code that is not part of this repository, so for now the block stays unavailable after a fresh installation.
+- Sources and licences of every model and program: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+## Project structure
+
+| Path | Contents |
+|---|---|
+| `LMStudioNet.pyw` | desktop window, command line, encrypted proxy, flow engine |
+| `decisioni/` | sources of the web page; `build_page.py` joins them into `decisioni.html` |
+| `decision_client.py` | Python client and its command line |
+| `strumenti/` | one module per block, plus the managers of the local models |
+| `ottimizza/`, `accorcia/` | faster modules (split questions) and shorter prompts, both verified on the answers |
+| `crea_modulo/`, `crea_flusso/` | drafting modules and flows with a local language model |
+| `lingua.py`, `lingue/` | the two languages: catalogues of the texts |
+| `funzioni/` | your Python functions; three example files are included |
+| `esempi_*.py` | example modules and flows, added when a block is available |
+
+The interface is in English and Italian: the program starts in English and you change it in the window; the page has its own EN / IT menu. Texts are written in English in the code, their Italian versions are in `lingue/`. Comments are in English; many file names and identifiers are still in Italian, and so are a few stored names, such as the `sì` of a yes/no answer in prompts, CSV files and the API.
+
+## Tried it?
+
+Everything was tested on a single RTX 5090. **[Tell us how it runs on your card](https://github.com/giusedobiz/HomeDecideck/issues/new?template=card.yml)**: it is the most useful thing you can do. A star helps other people find the project.
+
+Changes are welcome: [CONTRIBUTING.md](CONTRIBUTING.md). For AI agents and language models: [llms.txt](llms.txt). News: [CHANGELOG.md](CHANGELOG.md).
+
+## Known limits
+
+- Windows only.
+- One password, no roles.
+- The microphone works only over `https` (through the tunnel) or on the PC itself: a browser rule.
+- Decision models are a recent kind of model: you need one that LM Studio can serve through `/v1/systemone`.
+
+## Licence
+
+Code released under the [MIT licence](LICENSE), copyright 2026 Giuseppe Bisceglia. The models and programs it can use have their own licences and are not included: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+LM Studio, NVIDIA, Windows and the other names belong to their owners. This is an independent, unofficial project.
+
+---
+
+# HomeDecideck: API guide
+
+Guide for programs and LLM agents that want to use the models of this PC over the Internet.
+
+- `SERVER` = the address you read this file from, without `/llms-guide.md` (e.g. `https://xxxx.shares.zrok.io`). It may change when Internet access is restarted.
+- `PASSWORD` = the encryption password, given to you by the owner of the PC. It is not written here. Keep it in an environment variable (`LMSNET_PASSWORD`), never in the code or in a URL.
+- Everything travels encrypted (AES-256-GCM). **There is no plain OpenAI endpoint**: calling `SERVER/v1/...` directly answers 403. Use the Python client or the protocol at the bottom.
+
+## Models available now
+
+List updated every time this page is read. The first column is the value to pass in `model`, written exactly like that.
+
+(A running installation writes here the models its owner allows.)
+
+- `decision` answers questions with probabilities (`dc.ask`); `llm` writes text (`llm` block of a flow).
+- "Images" says whether you can send it images with this API.
+
+## Which call to use
+
+| I want | Call |
+|---|---|
+| To know which models there are | `GET /api/v1/models` |
+| A yes/no, a choice or a score on text, JSON or images | `POST /v1/systemone` (`dc.ask`) with a `type: "decision"` model |
+| An LLM to write a text | `POST /lmsnet/run_flow` with an `llm` block (`type: "llm"` model) |
+| To run a module saved on the PC | `POST /lmsnet/run` (`dc.run`) |
+| To run a flow saved on the PC | `POST /lmsnet/run_flow` (`dc.run_flow`) |
+
+The paths of the table always go inside the encrypted request, never in the URL.
+
+## Python
+
+```bash
+pip install cryptography
+curl -H "skip_zrok_interstitial: 1" -o decision_client.py SERVER/decision_client.py
+```
+
+### List of the models
+
+```python
+import os
+from decision_client import DecisionClient, predicate, choice, score, llm_node
+
+dc = DecisionClient("SERVER", os.environ["LMSNET_PASSWORD"])
+
+for m in dc._request("GET", "/api/v1/models")["models"]:
+    print(m["type"], m["key"], "loaded" if m.get("loaded_instances") else "to be loaded")
+```
+
+- The list shows only the models the owner has allowed. Use `key` as the name of the model, exactly as it is written (e.g. `name@q8_0`).
+- `type` is `decision` (answers questions with probabilities) or `llm` (writes text). The two types are not interchangeable.
+- A decision model reads images only if `has_vision_adapter` is `true`.
+- A model "to be loaded" loads by itself at the first request, which can therefore take even a few minutes.
+- `dc.models()` lists only the decision models already loaded.
+
+### Questions to a decision model
+
+```python
+text = "You charged me twice, and it is the third time it happens!"
+
+answers = dc.ask(text, [
+    predicate("angry", "Is the customer angry?"),
+    choice("department", "Who takes care of it?", {"billing": "payments and refunds", "technical": "faults"}),
+    score("urgency", "How urgent is it?", ["low", "medium", "high"]),
+])
+print(answers["angry"]["probability"])   # probability of yes, from 0 to 1
+print(answers["department"]["choice"], answers["department"]["confidence"])
+print(answers["urgency"]["score"])       # from 0 (low) to 2 (high), with decimals too
+```
+
+- Without `model=` the PC chooses. To choose it yourself: `dc.ask(..., model="KEY")`.
+- The input can be a text, a JSON object or list, or a conversation `[{"role": "user", "content": "..."}]`.
+- Images: `dc.ask(None, [predicate("broken", "Is the parcel broken?")], images=["photo.jpg"])`.
+- Limits: from 2 to 255 options for `choice`, from 2 to 10 levels for `score`, 16 MB per request.
+- Several questions on the same input go in a single call.
+
+### Text from an LLM
+
+An LLM is used with a flow made of a single block, which does not need to be saved:
+
+```python
+def ask_llm(prompt, model="", system="", max_tokens=512):
+    flow = {"name": "chat", "inputs": ["prompt"],
+            "nodes": [{"id": "start", "type": "start"},
+                      llm_node("g1", "{{prompt}}", model=model, system=system, max_tokens=max_tokens)],
+            "links": [{"from": "start", "output": "prompt", "to": "g1", "input": "prompt"}]}
+    return dc.run_flow(flow, {"prompt": prompt})["nodes"]["g1"]["outputs"]["testo"]
+
+print(ask_llm("Write a welcome sentence for a shoe shop."))
+```
+
+- The names of the block outputs are Italian: `testo` is the text.
+- `model=""` uses the loaded LLM or the default one of the PC.
+- The LLM block accepts **only text**, even if the model can read images. For images use a decision model.
+- The answer arrives whole, at most 20,000 characters. There is no memory between one call and the next: put the context you need in the prompt.
+
+### Saved modules and flows
+
+```python
+print([t["name"] for t in dc.templates()])     # modules
+print([f["name"] for f in dc.flows()])         # flows
+```
+
+- Module: `dc.run("NAME", variable="value")` returns the answers like `dc.ask`.
+- Flow: `dc.run_flow("NAME", field="value")["row"]` returns one column for each output.
+- Modules and flows of another area: `DecisionClient(SERVER, PASSWORD, area="AREA_ID")`; `dc.areas()` lists the areas.
+
+## Other languages: the protocol
+
+1. `GET SERVER/e2e/info` returns `{"v", "salt", "iterations"}`.
+2. 32-byte AES key = PBKDF2-SHA256(password, salt decoded from base64, iterations). Work it out only once. If `iterations` is below 600,000 stop: somebody in the middle has changed the answer.
+3. Prepare the JSON `{"ts": milliseconds, "method": "POST", "path": "/v1/systemone", "body": "<JSON as a string, or null>", "pad": ""}`. Add `"language": "en"` (or `"it"`) to choose the language of the program's messages.
+4. Encrypt it with AES-256-GCM: random 12-byte iv, AAD = `lmsnet-req`. Send `POST SERVER/e2e` with body `base64(iv + encrypted)`.
+5. The answer is made of lines `base64(iv + encrypted)`. The AAD of line n (from 0) is `lmsnet-res` + iv of the request + n in 4 big-endian bytes.
+6. Each decrypted line is: 1 byte of type, 4 big-endian bytes of length, the data, padding zeros. Types: `H` = `{"status"}`, `D` = a piece of the answer, `T` = times, `E` = end. Join the `D` pieces. If `E` is missing, the answer is truncated.
+
+Use a new iv for each request and keep the clock right: beyond 5 minutes of difference the request is refused.
+
+```javascript
+// Node 20+ or browser
+const enc = new TextEncoder(), dec = new TextDecoder();
+const from64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+const to64 = (b) => { let s = ""; for (const x of b) s += String.fromCharCode(x); return btoa(s); };
+const join = (...p) => { const r = new Uint8Array(p.reduce((n, x) => n + x.length, 0)); let i = 0; for (const x of p) { r.set(x, i); i += x.length; } return r; };
+const H = { "Content-Type": "text/plain", skip_zrok_interstitial: "1" };
+
+async function connect(server, password) {
+  const info = await (await fetch(`${server}/e2e/info`, { headers: { skip_zrok_interstitial: "1" } })).json();
+  if (!(info.iterations >= 600000)) throw new Error("too few rounds: answer changed by somebody in the middle");
+  const base = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: from64(info.salt), iterations: info.iterations },
+    base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+  return async (method, path, body = null) => {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const inner = { ts: Date.now(), method, path, body: body === null ? null : JSON.stringify(body), pad: "" };
+    const encrypted = await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: enc.encode("lmsnet-req") }, key, enc.encode(JSON.stringify(inner)));
+    const r = await fetch(`${server}/e2e`, { method: "POST", headers: H, body: to64(join(iv, new Uint8Array(encrypted))) });
+    if (!r.ok) throw new Error(`HTTP ${r.status}: ${await r.text()}`);
+    let status = 0, data = new Uint8Array(), n = 0, ended = false;
+    for (const line of (await r.text()).split("\n").filter(Boolean)) {
+      const raw = from64(line), index = new Uint8Array(4);
+      new DataView(index.buffer).setUint32(0, n++);
+      const p = new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: raw.slice(0, 12), additionalData: join(enc.encode("lmsnet-res"), iv, index) }, key, raw.slice(12)));
+      const type = String.fromCharCode(p[0]), piece = p.slice(5, 5 + new DataView(p.buffer).getUint32(1));
+      if (type === "H") status = JSON.parse(dec.decode(piece)).status;
+      if (type === "D") data = join(data, piece);
+      if (type === "E") ended = true;
+    }
+    if (!ended) throw new Error("truncated answer");
+    const text = dec.decode(data);
+    if (status >= 400) throw new Error(`${status}: ${text}`);
+    return text;  // JSON; for run_flow one JSON line per event, the last one is "done" or "error"
+  };
+}
+
+const call = await connect("SERVER", process.env.LMSNET_PASSWORD);
+const result = JSON.parse(await call("POST", "/v1/systemone", {
+  state: "You charged me twice!",
+  questions: {
+    angry: { type: "noul", instructions: "Is the customer angry?" },
+    department: { type: "choice", instructions: "Who takes care of it?", criteria: { billing: "payments", technical: "faults" } },
+    urgency: { type: "score", instructions: "How urgent is it?", criteria: ["low", "medium", "high"] },
+  },
+}));
+console.log(result.answers.angry.noul, result.answers.department.choice, result.answers.urgency.score);
+```
+
+In `/v1/systemone` the yes/no is called `noul` (in the Python client it is `predicate`). Optional fields: `model` and `images`, a list of URLs `data:image/...;base64,...`.
+
+## Errors
+
+| Answer | Meaning |
+|---|---|
+| HTTP 401 | wrong password, wrong clock or iv already used |
+| HTTP 403 | request not encrypted, or path not allowed |
+| HTTP 413 | request over 16 MB |
+| status 502 in the `H` line | no model available, model not allowed or LM Studio off |
+| `error` event of a flow | the message says which block has a problem |
+
+If the server does not answer at all, Internet access is off or the address has changed: ask the owner for the new one.

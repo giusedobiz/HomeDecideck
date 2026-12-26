@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this program, please cite it as below."
+type: software
+title: "HomeDecideck"
+abstract: "Automations with the AI models on your own PC, reachable from anywhere with end-to-end encryption. Works with LM Studio on Windows."
+authors:
+  - name: "Giuseppe Bisceglia"
+repository-code: "https://github.com/giusedobiz/HomeDecideck"
+url: "https://giusedobiz.github.io/HomeDecideck/"
+license: MIT
+version: 1.0.0
+date-released: "2026-12-26"
+keywords:
+  - local LLM
+  - LM Studio
+  - workflow automation
+  - decision model
+  - end-to-end encryption

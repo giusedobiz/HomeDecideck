@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HomeDecideck: local AI automations on your own PC, from your phone too</title>
+<meta name="description" content="Free and open source. Connect the AI models on your Windows PC (LM Studio, vision, speech, music, 3D) into automations, and use them from anywhere, encrypted.">
+<link rel="canonical" href="https://giusedobiz.github.io/HomeDecideck/">
+<link rel="alternate" hreflang="en" href="https://giusedobiz.github.io/HomeDecideck/">
+<link rel="alternate" hreflang="it" href="https://giusedobiz.github.io/HomeDecideck/it/">
+<link rel="alternate" hreflang="x-default" href="https://giusedobiz.github.io/HomeDecideck/">
+<link rel="alternate" type="text/markdown" title="For language models" href="https://giusedobiz.github.io/HomeDecideck/llms.txt">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Crect x='4' y='4' width='248' height='248' rx='50' fill='%231e4e8c'/%3E%3Cpath d='M56 144a72 72 0 0 1 144 0' fill='none' stroke='%23f2f4f0' stroke-width='16' stroke-linecap='round'/%3E%3Cpath d='m128 144 33-40' stroke='%23f2f4f0' stroke-width='14' stroke-linecap='round'/%3E%3Ccircle cx='161' cy='104' r='15' fill='%23f2d27a'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#1c406f">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="HomeDecideck">
+<meta property="og:title" content="HomeDecideck: the AI models on your PC, at work wherever you are">
+<meta property="og:description" content="Decisions, local LLMs, vision, speech, music, 3D and forecasts, joined by wires. On your graphics card, from your phone, encrypted. Free and open source.">
+<meta property="og:url" content="https://giusedobiz.github.io/HomeDecideck/">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://giusedobiz.github.io/HomeDecideck/images/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="A flow from a phone through Speech, Decide and Write to a reply and a saved row">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "SoftwareApplication",
+   "name": "HomeDecideck",
+   "url": "https://giusedobiz.github.io/HomeDecideck/",
+   "image": "https://giusedobiz.github.io/HomeDecideck/images/social-preview.png",
+   "description": "Connects the AI models on your own Windows PC into automations and lets you use them from a browser, a phone or another program, with end-to-end encryption.",
+   "applicationCategory": "DeveloperApplication",
+   "operatingSystem": "Windows 11",
+   "softwareVersion": "1.0.0",
+   "license": "https://opensource.org/license/mit",
+   "isAccessibleForFree": true,
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+   },
+   "codeRepository": "https://github.com/giusedobiz/HomeDecideck",
+   "downloadUrl": "https://github.com/giusedobiz/HomeDecideck/releases/latest",
+   "inLanguage": [
+    "en",
+    "it"
+   ],
+   "featureList": [
+    "Decision models: yes/no, choice and score with probabilities",
+    "Local language models through LM Studio",
+    "Object detection, image classification, background removal, depth estimation",
+    "Live speech transcription and spoken conversations",
+    "Music and text to 3D",
+    "Time series forecasts",
+    "Runs on CSV files, video frames, webcams",
+    "Encrypted access from outside with cloudflared, ngrok or zrok",
+    "Python client and an API guide for AI agents"
+   ]
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "What is a decision model?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "A model that does not write text. It reads a message, a JSON or a picture and answers with a probability: yes or no, one choice among several, or a score. It is fast, and a flow can act on the answer."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Can I use my local models from my phone?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes. At home the page opens on your network; away from home it goes through a tunnel, encrypted in your browser and decrypted only on your PC."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Do I need an RTX 5090?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "No, but it is the only card it was tried on. By memory, a flow with one small decision model should fit in 8 GB. If you try another card, tell us how it goes."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Is it an alternative to n8n?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "For some things. n8n has ready-made connections to a great many online services; here you have HTTP requests, a browser, CSV files and Python. What you get in exchange is vision, speech, music, 3D, forecasts and fast decisions, on your own graphics card."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Does it send my data anywhere?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Not on its own: there is no telemetry. Data leaves only through what you add: an HTTP, Browser or Video block, a cloud key, or text given to Brain activity, which is read aloud by Google's speech service."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "How much does it cost?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Nothing. The program is free under the MIT licence; you pay for the electricity. Each model has the terms of its authors."
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
+<style>
+  /* The page is the program's own canvas: Prussian blue paper, white sheets for the blocks at work, dashed outlines for the
+     ones at rest, amber only for the wires that are carrying something. */
+  :root {
+    --paper: #f2f4f0; --sheet: #fbfcfa; --ink: #1c2530; --soft: #56616c; --rule: #c9d1cb;
+    --blue: #1e4e8c; --blue-pale: #a9bedb;
+    --board: #1c406f; --board-text: #e4edf9; --board-soft: #b4cbe8; --board-line: rgba(255, 255, 255, .3); --amber: #f2d27a;
+    --lit: #fbfcfa; --lit-ink: #1c2530; --lit-soft: #4b5763;
+    --ui: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    --gauge: Bahnschrift, "DIN Alternate", "Barlow Semi Condensed", "Roboto Condensed", "Segoe UI", sans-serif;
+    --code: "Cascadia Mono", Consolas, ui-monospace, monospace;
+    --edge: clamp(18px, 4vw, 56px); --first: 270px;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --paper: #12171b; --sheet: #192026; --ink: #e3e8ec; --soft: #a3afb9; --rule: #34404a; --blue: #8db1ea; --blue-pale: #3b5478;
+            --board: #10294a; color-scheme: dark; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.55 var(--ui); }
+  h1, h2, h3, p, ul, ol, dl, dd, fieldset { margin: 0; padding: 0; border: 0; }
+  h1, h2, h3 { font-family: var(--gauge); font-weight: 600; line-height: 1.15; }
+  a { color: var(--blue); }
+  code { font: .9em var(--code); }
+  :focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; border-radius: 3px; }
+  .wrap { max-width: 1440px; margin: 0 auto; padding: 0 var(--edge); }
+
+  /* ---------- the canvas */
+  .canvas { background-color: var(--board); color: var(--board-text); padding-bottom: 44px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='110' stroke='%23fff'%3E%3Cpath stroke-opacity='.05' d='M0 22.5h110m0 22H0m0 22h110m0 22H0M22.5 0v110m22 0V0m22 0v110m22 0V0'/%3E%3Cpath stroke-opacity='.1' d='M0 .5h110M.5 0v110'/%3E%3C/svg%3E"); }
+  .canvas :focus-visible { outline-color: var(--amber); }
+  .top { display: flex; align-items: center; gap: 12px; padding: 18px 0; }
+  .top svg { width: 30px; height: 30px; flex: none; }
+  .top b { font: 600 1.15rem var(--gauge); }
+  .top a { color: var(--board-text); margin-left: auto; }
+  .langs { display: flex; border: 1px solid var(--board-line); border-radius: 4px; }
+  .top a[hidden] + .langs { margin-left: auto; }
+  .langs button { font: 600 .85rem var(--ui); color: var(--board-text); background: none; border: 0; padding: 7px 12px; min-height: 34px; cursor: pointer; }
+  .langs button[aria-pressed="true"] { background: var(--lit); color: var(--lit-ink); border-radius: 3px; }
+  .lead { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 16px 56px; align-items: end; padding: 26px 0 36px; }
+  .lead h1 { font-size: clamp(2rem, 4.1vw, 3.5rem); line-height: 1.04; max-width: 25ch; color: #fff; text-wrap: balance; }
+  .lead p { max-width: 52ch; font-size: 1.06rem; color: var(--board-text); }
+
+  .scheme { position: relative; display: grid; grid-template-columns: var(--first) 168px minmax(0, 1fr); gap: 0 34px; align-items: stretch; }
+  .wires { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }  /* behind the blocks */
+  .wires.dots { z-index: 2; }
+  .switch, .way, .node { position: relative; z-index: 1; }
+  .wires path { fill: none; stroke: var(--amber); stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+  .wires.draw path { animation: draw .42s ease-out both; animation-delay: calc(var(--n) * 130ms); }
+  @keyframes draw { from { stroke-dashoffset: 1; } }
+  .wires circle { fill: var(--amber); stroke: var(--board); stroke-width: 2; }
+
+  /* the switch block: every choice is a branch with its dot */
+  .switch { background: var(--lit); color: var(--lit-ink); border-radius: 6px; padding: 0 0 12px; align-self: start; box-shadow: 0 8px 22px rgba(0, 0, 0, .22); }
+  .switch legend { float: left; width: 100%; font: 600 1.02rem var(--gauge); padding: 12px 16px; background: #dfe7f1; border-radius: 6px 6px 0 0; margin-bottom: 6px; }
+  .switch label { clear: both; display: flex; align-items: center; gap: 10px; padding: 9px 0 9px 16px; min-height: 44px; line-height: 1.3; font-size: .95rem; cursor: pointer; }
+  .switch label span { flex: 1; }
+  .switch input { appearance: none; flex: none; order: 2; width: 14px; height: 14px; margin: 0 -7px 0 0; border-radius: 50%; border: 2px solid #1e4e8c; background: var(--lit); cursor: pointer; }
+  .switch input:checked { background: var(--amber); box-shadow: 0 0 0 3px var(--board); }
+  .switch label:hover { background: #eef2f6; }
+  .switch label:has(:checked) { font-weight: 600; }
+
+  /* the stretch between you and home */
+  .way { display: flex; flex-direction: column; gap: 14px; justify-content: center; }
+  .where { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--board-line); border-radius: 4px; }
+  .where legend { font-size: .88rem; color: var(--board-soft); padding: 0 0 6px; }
+  .where label { position: relative; text-align: center; font-size: .88rem; padding: 7px 4px; cursor: pointer; }
+  .where input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+  .where label:has(:checked) { background: var(--lit); color: var(--lit-ink); font-weight: 600; border-radius: 3px; }
+  .where label:has(:focus-visible) { outline: 2px solid var(--amber); outline-offset: 2px; }
+  .pipe { border: solid var(--board-soft); border-width: 2px 0; padding: 10px 6px; min-height: 132px; }
+  .pipe p { font: .8rem/1.5 var(--code); color: var(--board-soft); word-break: break-all; }
+  .way > p { font-size: .88rem; line-height: 1.4; color: var(--board-text); }
+
+  .pc { border: 1.5px solid var(--board-line); border-radius: 8px; padding: 14px 18px 20px; }
+  .pc-head { display: flex; flex-wrap: wrap; gap: 2px 16px; align-items: baseline; margin-bottom: 14px; }
+  .pc-head h2 { font-size: 1.12rem; color: #fff; }
+  .pc-head p { font-size: .9rem; color: var(--board-soft); }
+  .cols { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0 30px; }
+  .cols h3 { font-size: .98rem; margin-bottom: 10px; color: var(--board-text); }
+  .cols ul { list-style: none; display: grid; gap: 10px; }
+  .node { background: var(--board); border: 1px dashed var(--board-line); border-radius: 5px; padding: 7px 10px 8px; min-height: 58px; }
+  .node b { display: block; font: 600 .97rem/1.25 var(--gauge); }
+  .node span { display: block; font-size: .82rem; line-height: 1.3; color: var(--board-soft); overflow-wrap: anywhere; }
+  .node.on { background: var(--lit); border: 1px solid var(--lit); color: var(--lit-ink); box-shadow: 0 5px 16px rgba(0, 0, 0, .2); }
+  .node.on b { color: var(--k); }
+  .node.on span { color: var(--lit-ink); font-weight: 600; }
+  .k-in { --k: #1e4e8c; } .k-sense { --k: #93392b; } .k-decide { --k: #74532e; } .k-make { --k: #3d5a1e; } .k-act { --k: #17695e; }
+
+  .story { display: grid; grid-template-columns: var(--first) minmax(0, 1fr); gap: 20px 34px; margin-top: 30px; }
+  .sent h2, .steps h2 { font-size: 1.05rem; margin-bottom: 8px; color: #fff; }
+  .sent p { background: rgba(255, 255, 255, .09); border-left: 3px solid var(--amber); padding: 10px 12px; font-size: .95rem; overflow-wrap: anywhere; }
+  .steps ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 30px; padding: 0; list-style: none; counter-reset: s; }
+  .steps li { counter-increment: s; padding-left: 26px; position: relative; font-size: .95rem; line-height: 1.45; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: -.08em; font: 600 1.25rem var(--gauge); color: var(--amber); }
+  .needs { margin-top: 14px; font-size: .92rem; color: var(--board-soft); }
+
+  /* ---------- the sheets below: same first column as the switch block */
+  .part { display: grid; grid-template-columns: var(--first) minmax(0, 1fr); gap: 18px 34px; padding: 60px 0 0; }
+  .part > div:first-child p { color: var(--soft); margin-top: 10px; }
+  .part h2 { font-size: 1.65rem; text-wrap: balance; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: .97rem; }
+  .compare th, .compare td { text-align: left; vertical-align: top; padding: 11px 18px 11px 0; border-top: 1px solid var(--rule); }
+  .compare thead td { border: 0; }
+  .compare thead th { border-top: 0; font: 600 1.02rem var(--gauge); }
+  .compare tbody th { font-weight: 400; color: var(--soft); width: 20%; }
+  .compare .ours { background: var(--sheet); padding-left: 18px; box-shadow: inset 3px 0 0 var(--blue); font-weight: 600; }
+
+  .starts { display: grid; grid-template-columns: minmax(0, 15em) minmax(0, 1fr); }
+  .starts dt, .starts dd { padding: 11px 0; border-top: 1px solid var(--rule); }
+  .starts dt { font: 600 1.02rem/1.45 var(--gauge); padding-right: 24px; }
+  .starts code { background: var(--sheet); border: 1px solid var(--rule); border-radius: 4px; padding: 1px 6px; overflow-wrap: anywhere; }
+
+  .faq dt { font: 600 1.08rem/1.4 var(--gauge); }
+  .faq dd { margin: 4px 0 20px; max-width: 78ch; }
+
+  .shots { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 218px); gap: 22px; align-items: start; }
+  .shots img { width: 100%; height: auto; display: block; border: 1px solid var(--rule); border-radius: 6px; }
+
+  .need { display: grid; grid-template-columns: minmax(0, 19em) minmax(0, 1fr); gap: 26px 48px; }
+  .need ul, .limits { padding-left: 1.1em; }
+  .need li, .limits li { margin-bottom: 9px; }
+  .need h3 { font-size: 1.12rem; margin-bottom: 10px; }
+  .gauge { display: grid; gap: 7px; position: relative; }
+  .axis, .bar { display: grid; grid-template-columns: 178px minmax(0, 1fr); gap: 12px; align-items: center; }
+  .axis { height: 40px; align-items: end; font-size: .82rem; color: var(--soft); }
+  .axis > div, .track { position: relative; }
+  .axis > div span { position: absolute; bottom: 4px; transform: translateX(-50%); white-space: nowrap; }
+  .axis > div span:last-child { transform: translateX(-100%); }
+  .axis em { font-style: normal; }
+  .marks { position: absolute; inset: 38px 0 0 190px; pointer-events: none; }
+  .marks i { position: absolute; top: 0; bottom: 0; border-left: 1.5px dashed var(--soft); opacity: .55; }
+  .bar { font-size: .95rem; cursor: pointer; min-height: 30px; }
+  .bar span:first-child { display: flex; gap: 8px; align-items: center; }
+  .bar input { width: 17px; height: 17px; margin: 0; accent-color: var(--blue); flex: none; }
+  .track { height: 18px; }
+  .fill { position: absolute; inset: 0 auto 0 0; border-radius: 0 4px 4px 0; background: var(--blue-pale); transition: width .3s ease-out; }
+  .bar:has(:checked) .fill, .total .fill { background: var(--blue); }
+  .value { position: absolute; top: 50%; transform: translateY(-50%); padding: 0 6px; margin-left: 4px; font: 600 .92rem var(--gauge); background: var(--paper); white-space: nowrap; border-radius: 3px; }
+  .total { cursor: default; border-bottom: 1px solid var(--rule); padding-bottom: 9px; margin-bottom: 3px; font-weight: 600; }
+  .total .track { height: 24px; }
+  .verdict { font: 600 1.15rem/1.35 var(--gauge); margin: 14px 0 6px; min-height: 1.4em; }
+  .fine { font-size: .92rem; color: var(--soft); max-width: 76ch; }
+
+  footer { margin-top: 64px; border-top: 1px solid var(--rule); padding: 22px 0 40px; font-size: .92rem; color: var(--soft); }
+  footer p { max-width: 90ch; }
+
+  @media (max-width: 1180px) {
+    .scheme { grid-template-columns: var(--first) minmax(0, 1fr); gap: 26px 34px; }
+    .pc { grid-column: 1 / -1; }
+    .wires { display: none; }
+    .pipe { min-height: 0; }
+    .cols { gap: 0 16px; }
+    .steps ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .need { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 820px) {
+    .lead, .scheme, .story, .part, .shots { grid-template-columns: minmax(0, 1fr); }
+    .lead { padding: 10px 0 26px; }
+    .part { padding-top: 46px; }
+    .switch label { padding-right: 16px; }
+    .switch input { margin-right: 0; }
+    .cols { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .cols h3 { margin-bottom: 7px; }
+    .cols ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+    .node { min-height: 0; padding: 6px 9px; }
+    .node:not(.on) span { display: none; }
+    .node.on { grid-column: 1 / -1; }
+    .steps ol { grid-template-columns: minmax(0, 1fr); }
+    .shots img + img { max-width: 240px; }
+    .starts { grid-template-columns: minmax(0, 1fr); }
+    .starts dt { padding-bottom: 0; }
+    .starts dd { border-top: 0; padding-top: 2px; }
+    .compare thead { position: absolute; clip-path: inset(50%); height: 1px; overflow: hidden; }
+    .compare tr { display: flex; flex-direction: column; border-top: 1px solid var(--rule); padding: 12px 0; }
+    .compare tbody th { width: auto; border: 0; padding: 0 0 6px; font: 600 1.05rem var(--gauge); color: var(--ink); }
+    .compare td { border: 0; padding: 4px 0; display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: 10px; }
+    .compare td::before { content: attr(data-c); font-weight: 400; color: var(--soft); }
+    .compare .ours { order: 1; padding: 6px 10px; margin-left: -10px; }
+    .axis, .bar { grid-template-columns: 128px minmax(0, 1fr); gap: 8px; }
+    .marks { left: 136px; }
+    .bar { font-size: .88rem; }
+    .axis em { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .wires.draw path { animation: none; } .fill { transition: none; } }
+</style>
+</head>
+<body>
+<header class="canvas">
+  <div class="wrap">
+    <div class="top">
+      <svg viewBox="0 0 256 256" aria-hidden="true"><rect x="4" y="4" width="248" height="248" rx="50" fill="#1e4e8c" stroke="#86a9d6" stroke-width="6"/><path d="M56 144a72 72 0 0 1 144 0" fill="none" stroke="#f2f4f0" stroke-width="14" stroke-linecap="round"/><path d="m128 144 33.400-39.800" stroke="#f2f4f0" stroke-width="12" stroke-linecap="round"/><circle cx="161.400" cy="104.200" r="13" fill="#f2d27a"/><circle cx="128" cy="144" r="13" fill="#f2f4f0"/></svg>
+      <b>HomeDecideck</b>
+      <a id="code" href="https://github.com/giusedobiz/HomeDecideck" data-i="code">Code on GitHub</a>
+      <div class="langs" role="group" aria-label="Language / Lingua"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="it" aria-pressed="false">IT</button></div>
+    </div>
+    <div class="lead">
+      <h1 data-i="h1">The AI models on your PC, at work wherever you are</h1>
+      <p data-i="lead">Join the blocks once and you have an automation. It runs on your own graphics card, and you can start it from home, from your phone or from another program. Choose something to do and follow the wire.</p>
+    </div>
+
+    <main class="scheme" id="scheme">
+      <svg class="wires" id="wires" aria-hidden="true"></svg><svg class="wires dots" id="dots" aria-hidden="true"></svg>
+      <fieldset class="switch" id="switch"><legend data-i="choose">What do you want to do?</legend></fieldset>
+      <div class="way">
+        <fieldset><legend class="fine" style="color:var(--board-soft);padding-bottom:6px" data-i="where">Where are you?</legend>
+          <div class="where"><label><input type="radio" name="where" value="away" checked><span data-i="away">Away</span></label><label><input type="radio" name="where" value="home"><span data-i="home">At home</span></label></div>
+        </fieldset>
+        <div class="pipe" id="pipe"><p id="cipher" aria-hidden="true"></p></div>
+        <p id="waynote"></p>
+      </div>
+      <section class="pc" aria-labelledby="pc">
+        <div class="pc-head"><h2 id="pc" data-i="pc">Your PC</h2><p data-i="gate">opens only with your password, uses only the models you allow</p></div>
+        <div class="cols" id="cols"></div>
+      </section>
+    </main>
+
+    <section class="story" aria-live="polite">
+      <div class="sent"><h2 data-i="sent">What you send</h2><p id="sample"></p></div>
+      <div class="steps"><h2 data-i="happens">What happens</h2><ol id="steps"></ol><p class="needs" id="needs"></p></div>
+    </section>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="part">
+    <div><h2 data-i="cmp">Local and reachable, together</h2><p data-i="cmpnote">Usually you choose one of the two.</p></div>
+    <div class="scroll compare" tabindex="0" role="region" aria-labelledby="cmpcap"><table><caption id="cmpcap" hidden data-i="cmp">Local and reachable, together</caption>
+      <thead><tr><td></td><th scope="col" data-i="c1">An online AI service</th><th scope="col" data-i="c2">A program only on the PC</th><th scope="col" class="ours">HomeDecideck</th></tr></thead>
+      <tbody>
+        <tr><th scope="row" data-i="r1">Your texts, photos, voice</th><td data-i="r1a">go to the provider</td><td data-i="r1b">stay on the PC</td><td class="ours" data-i="r1c">stay on your PC, unless a block you add sends them out</td></tr>
+        <tr><th scope="row" data-i="r2">From your phone, away from home</th><td data-i="yes">yes</td><td data-i="no">no</td><td class="ours" data-i="r2c">yes, end-to-end encrypted</td></tr>
+        <tr><th scope="row" data-i="r3">Cost of every use</th><td data-i="r3a">usually a price or a limit</td><td data-i="r3b">electricity</td><td class="ours" data-i="r3b">electricity</td></tr>
+        <tr><th scope="row" data-i="r4">Models</th><td data-i="r4a">the provider's</td><td data-i="r4b">the ones you download</td><td class="ours" data-i="r4c">the ones you download, and cloud ones if you add a key</td></tr>
+        <tr><th scope="row" data-i="r5">When the Internet is down</th><td data-i="r5a">stops</td><td data-i="r5b">works</td><td class="ours" data-i="r5c">works at home</td></tr>
+        <tr><th scope="row" data-i="r6">What it asks of you</th><td data-i="r6a">an account</td><td data-i="r6b">a PC with a graphics card</td><td class="ours" data-i="r6c">a PC with a graphics card, left on</td></tr>
+      </tbody></table></div>
+  </section>
+
+  <section class="part">
+    <div><h2 data-i="auto">What can start an automation</h2><p data-i="autonote">You can draw it block by block, or describe it in words: a language model on your PC drafts it, and you try it before saving.</p></div>
+    <dl class="starts">
+      <dt data-i="s1">You</dt><dd data-i="s1d">Press Run on the page, talk, or send a photo from the phone.</dd>
+      <dt data-i="s2">A file with many rows</dt><dd data-i="s2d">The flow runs once for every row of a CSV file, several rows at a time, and gives you a file with the results.</dd>
+      <dt data-i="s3">Something that goes on</dt><dd data-i="s3d">Every sentence you say, every frame of a video or webcam, or a loop that repeats until the answer is right.</dd>
+      <dt data-i="s4">Another program</dt><dd data-i="s4d">Python, JavaScript or an AI agent, from anywhere, with the same encryption.</dd>
+      <dt data-i="s5">The clock</dt><dd><span data-i="s5d">There is no timer inside the program. For a run every morning, let Windows Task Scheduler start this line:</span><br><code>py decision_client.py --server https://your-address --flow morning_report</code></dd>
+    </dl>
+  </section>
+
+  <section class="part">
+    <div><h2 data-i="real">The same thing, in the program</h2><p data-i="realnote">The real page, with example data. Every wire shows the value that went through it.</p></div>
+    <div class="shots"><img src="images/00-hero.png" width="2540" height="1850" loading="lazy" alt="The canvas with a flow that uses a photo, a voice note and past prices" data-i-alt="alt1"><img src="images/12-phone-flow-dark.png" width="780" height="1688" loading="lazy" alt="A forecast flow on a phone, dark theme" data-i-alt="alt2"></div>
+  </section>
+
+  <section class="part">
+    <div><h2 data-i="need">What you need</h2><p data-i="neednote">Everything was built and tried on one PC with an NVIDIA RTX 5090. Most blocks ask for much less.</p></div>
+    <div class="need">
+      <div><h3 data-i="base">To start</h3>
+        <ul>
+          <li data-i="n1">Windows 11 and Python 3.14</li>
+          <li data-i="n2">LM Studio, with at least one decision model</li>
+          <li data-i="n3">a tunnel to reach it from outside: cloudflared needs no account, ngrok and zrok have a free one</li>
+          <li data-i="n4">for the other blocks, their models: optional, local only, downloaded from their authors under their terms</li>
+        </ul>
+      </div>
+      <div><h3 id="memh" data-i="mem">How much graphics memory?</h3>
+        <p class="fine" data-i="memnote">Tick the blocks you want ready at the same time.</p>
+        <div class="gauge" id="gauge" role="group" aria-labelledby="memh"></div>
+        <p class="verdict" id="verdict" aria-live="polite"></p>
+        <p class="fine" data-i="memfine">Measured on the RTX 5090; for Music, Brain activity and Text to 3D it is the peak. The sums are estimates: no other card has been tried, and a slower one takes longer. The language model that writes is up to you, and is not counted here.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="part">
+    <div><h2 data-i="lim">Good to know first</h2></div>
+    <ul class="limits">
+      <li data-i="l1">It runs on Windows only, and the PC must be on to answer you.</li>
+      <li data-i="l2">There is one password and it opens everything: give it only to people you trust.</li>
+      <li data-i="l3">From outside, ready-made apps that ask for an OpenAI address do not connect by themselves: you need the Python client or a few lines of code.</li>
+      <li data-i="l4">Text to 3D, Music and Brain activity need a manual installation; Brain activity also needs analysis code that is not included.</li>
+    </ul>
+  </section>
+
+  <section class="part">
+    <div><h2 data-i="faq">Questions people ask</h2></div>
+    <dl class="faq">
+      <dt data-i="q1">What is a decision model?</dt><dd data-i="q1a">A model that does not write text. It reads a message, a JSON or a picture and answers with a probability: yes or no, one choice among several, or a score. It is fast, and a flow can act on the answer.</dd>
+      <dt data-i="q2">Can I use my local models from my phone?</dt><dd data-i="q2a">Yes. At home the page opens on your network; away from home it goes through a tunnel, encrypted in your browser and decrypted only on your PC.</dd>
+      <dt data-i="q3">Do I need an RTX 5090?</dt><dd data-i="q3a">No, but it is the only card it was tried on. By memory, a flow with one small decision model should fit in 8 GB. If you try another card, tell us how it goes.</dd>
+      <dt data-i="q4">Is it an alternative to n8n?</dt><dd data-i="q4a">For some things. n8n has ready-made connections to a great many online services; here you have HTTP requests, a browser, CSV files and Python. What you get in exchange is vision, speech, music, 3D, forecasts and fast decisions, on your own graphics card.</dd>
+      <dt data-i="q5">Does it send my data anywhere?</dt><dd data-i="q5a">Not on its own: there is no telemetry. Data leaves only through what you add: an HTTP, Browser or Video block, a cloud key, or text given to Brain activity, which is read aloud by Google's speech service.</dd>
+      <dt data-i="q6">How much does it cost?</dt><dd data-i="q6a">Nothing. The program is free under the MIT licence; you pay for the electricity. Each model has the terms of its authors.</dd>
+    </dl>
+  </section>
+
+  <footer><p data-i="foot">Free software under the MIT licence. An independent project, not affiliated with LM Studio or NVIDIA. The models have their own licences and are not included.</p></footer>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const PAGE = "";  // "it" in the Italian page (it/index.html, made by pubblicazione/sito.py)
+const IT = {
+  code: "Codice su GitHub", h1: "I modelli AI del tuo PC, al lavoro ovunque tu sia",
+  lead: "Colleghi i blocchi una volta e hai un'automazione. Gira sulla tua scheda grafica e la avvii da casa, dal telefono o da un altro programma. Scegli una cosa da fare e segui il filo.",
+  choose: "Che cosa vuoi fare?", where: "Dove sei?", away: "Fuori", home: "A casa", pc: "Il tuo PC",
+  gate: "si apre solo con la tua password, usa solo i modelli che consenti", sent: "Che cosa mandi", happens: "Che cosa succede",
+  cmp: "In locale e raggiungibile, insieme", cmpnote: "Di solito devi scegliere uno dei due.",
+  c1: "Un servizio AI online", c2: "Un programma solo sul PC",
+  r1: "Testi, foto, voce", r1a: "vanno al fornitore", r1b: "restano sul PC", r1c: "restano sul tuo PC, a meno che un blocco messo da te li mandi fuori",
+  r2: "Dal telefono, fuori casa", yes: "sì", no: "no", r2c: "sì, cifrato da un capo all'altro",
+  r3: "Costo di ogni uso", r3a: "di solito un prezzo o un limite", r3b: "la corrente",
+  r4: "Modelli", r4a: "quelli del fornitore", r4b: "quelli che scarichi", r4c: "quelli che scarichi, e quelli nel cloud se aggiungi una chiave",
+  r5: "Se manca Internet", r5a: "si ferma", r5b: "funziona", r5c: "funziona in casa",
+  r6: "Che cosa ti chiede", r6a: "un account", r6b: "un PC con scheda grafica", r6c: "un PC con scheda grafica, acceso",
+  auto: "Che cosa può avviare un'automazione", autonote: "La disegni blocco per blocco, oppure la descrivi a parole: un modello linguistico del tuo PC la prepara e tu la provi prima di salvarla.",
+  s1: "Tu", s1d: "Premi Esegui sulla pagina, parli, o mandi una foto dal telefono.",
+  s2: "Un file con tante righe", s2d: "Il flusso si ripete per ogni riga di un CSV, più righe insieme, e ti dà un file con i risultati.",
+  s3: "Qualcosa che continua", s3d: "Ogni frase che dici, ogni fotogramma di un video o della webcam, o un ciclo che si ripete finché la risposta va bene.",
+  s4: "Un altro programma", s4d: "Python, JavaScript o un agente AI, da ovunque, con la stessa cifratura.",
+  s5: "L'orologio", s5d: "Nel programma non c'è un timer. Per un'esecuzione ogni mattina, fai avviare questa riga all'Utilità di pianificazione di Windows:",
+  real: "La stessa cosa, nel programma", realnote: "La pagina vera, qui in inglese e con dati d'esempio. Ogni filo mostra il valore che ci è passato.",
+  alt1: "La tela con un flusso che usa una foto, una nota vocale e i prezzi passati", alt2: "Un flusso di previsione sul telefono, tema scuro",
+  need: "Che cosa serve", neednote: "Tutto è stato fatto e provato su un solo PC con una NVIDIA RTX 5090. Quasi tutti i blocchi chiedono molto meno.",
+  base: "Per iniziare", n1: "Windows 11 e Python 3.14", n2: "LM Studio, con almeno un decision model",
+  n3: "un tunnel per raggiungerlo da fuori: cloudflared non chiede un account, ngrok e zrok ne hanno uno gratuito",
+  n4: "per gli altri blocchi, i loro modelli: facoltativi, solo in locale, da scaricare dagli autori alle loro condizioni",
+  mem: "Quanta memoria grafica?", memnote: "Spunta i blocchi che vuoi pronti nello stesso momento.",
+  memfine: "Misurata sulla RTX 5090; per Musica, Attività cerebrale e Testo→3D è il picco. Le somme sono stime: nessun'altra scheda è stata provata, e una più lenta ci mette di più. Il modello linguistico che scrive lo scegli tu e qui non è contato.",
+  lim: "Da sapere prima", l1: "Funziona solo su Windows, e il PC deve essere acceso per risponderti.",
+  l2: "C'è una sola password e apre tutto: dalla solo a persone di cui ti fidi.",
+  l3: "Da fuori, le app già pronte che chiedono un indirizzo OpenAI non si collegano da sole: serve il client Python o qualche riga di codice.",
+  l4: "Testo→3D, Musica e Attività cerebrale si installano a mano; Attività cerebrale richiede anche un codice di analisi che non è incluso.",
+  faq: "Domande che fanno tutti",
+  q1: "Che cos'è un decision model?", q1a: "Un modello che non scrive testo. Legge un messaggio, un JSON o una foto e risponde con una probabilità: sì o no, una scelta fra tante, o un punteggio. È veloce, e un flusso può agire sulla risposta.",
+  q2: "Posso usare i miei modelli locali dal telefono?", q2a: "Sì. In casa la pagina si apre nella tua rete; fuori passa da un tunnel, cifrata nel tuo browser e aperta solo sul tuo PC.",
+  q3: "Serve una RTX 5090?", q3a: "No, ma è l'unica scheda su cui è stato provato. Per la memoria, un flusso con un decision model piccolo dovrebbe stare in 8 GB. Se provi un'altra scheda, raccontaci com'è andata.",
+  q4: "È un'alternativa a n8n?", q4a: "Per alcune cose. n8n ha collegamenti pronti con moltissimi servizi online; qui hai richieste HTTP, un browser, file CSV e Python. In cambio hai visione, voce, musica, 3D, previsioni e decisioni veloci, sulla tua scheda grafica.",
+  q5: "Manda i miei dati da qualche parte?", q5a: "Non da solo: non c'è telemetria. I dati escono solo con quello che aggiungi tu: un blocco HTTP, Browser o Video, una chiave cloud, o un testo dato ad Attività cerebrale, che viene letto dal servizio vocale di Google.",
+  q6: "Quanto costa?", q6a: "Niente. Il programma è libero, con licenza MIT; paghi la corrente. Ogni modello ha le condizioni dei suoi autori.",
+  foot: "Software libero con licenza MIT. Progetto indipendente, non affiliato a LM Studio o NVIDIA. I modelli hanno licenze loro e non sono inclusi.",
+};
+// columns and blocks: [id, English name, Italian name, at rest in English, in Italian]
+const COLS = [
+  ["in", "Comes in", "Entra", [["text", "Text", "Testo", "typed or from a program", "scritto o da un programma"], ["rows", "CSV rows", "Righe CSV", "one run per row", "un giro per riga"], ["photo", "Photo", "Foto", "from phone or PC", "dal telefono o dal PC"], ["voice", "Audio", "Audio", "microphone or file", "microfono o file"], ["video", "Video", "Video", "file, stream, webcam", "file, stream, webcam"], ["web", "Web data", "Dati dal web", "HTTP request", "richiesta HTTP"]]],
+  ["sense", "Senses", "Percepisce", [["speech", "Speech", "Voce", "writes what you say", "scrive quello che dici"], ["mask", "Mask", "Maschera", "cuts out the subject", "scontorna il soggetto"], ["detect", "Detect", "Rileva", "finds what you name", "trova ciò che scrivi"], ["depth", "Depth", "Profondità", "distance in meters", "distanza in metri"], ["forecast", "Forecast", "Previsione", "the next values", "i prossimi valori"], ["brain", "Brain activity", "Attività cerebrale", "a predicted response", "una risposta prevista"]]],
+  ["decide", "Decides", "Decide", [["dec", "Decide", "Decisioni", "yes/no, choice, score", "sì/no, scelta, punteggio"], ["classify", "Classify", "Classifica", "which label fits", "quale etichetta va bene"], ["branch", "Switch", "Smista", "a branch for each case", "un ramo per ogni caso"], ["calc", "Calculate", "Calcola", "formulas", "formule"], ["php", "PHP analysis", "Analisi PHP", "signs of malicious code", "segni di codice malevolo"]]],
+  ["make", "Creates", "Crea", [["write", "Write", "Scrivi", "with a language model", "con un modello linguistico"], ["music", "Music", "Musica", "songs with vocals", "canzoni cantate"], ["obj", "Text to 3D", "Testo→3D", "a colored object", "un oggetto a colori"]]],
+  ["act", "Acts", "Agisce", [["reply", "Reply", "Risponde", "on the page or aloud", "sulla pagina o a voce"], ["save", "Save", "Salva", "a row in CSV or JSONL", "una riga CSV o JSONL"], ["http", "Call a service", "Chiama un servizio", "HTTP request", "richiesta HTTP"], ["browser", "Browser", "Browser", "opens, clicks, reads", "apre, clicca, legge"], ["py", "Python", "Python", "your own functions", "le tue funzioni"], ["loop", "Loop", "Loop", "repeats until done", "ripete finché basta"]]],
+];
+// what to do: title, what is sent, wires, value shown on every block, steps, memory (blocks of the gauge), example in the program
+const DO = [
+  { en: "Sort customer messages", it: "Smistare i messaggi dei clienti", wires: "text-dec dec-write write-save", mem: ["dec"], llm: true,
+    send: ["You charged me twice, I want my money back!", "Mi avete addebitato due volte, rivoglio i soldi!"],
+    on: { text: ["one message", "un messaggio"], dec: ["refund 97%", "rimborso 97%"], write: ["reply drafted", "risposta pronta"], save: ["one row", "una riga"] },
+    steps: [["The message arrives from the page, a CSV file or your program.", "Il messaggio arriva dalla pagina, da un CSV o da un tuo programma."], ["A decision model answers in a fraction of a second: refund 97%, department billing, urgency high.", "Un decision model risponde in una frazione di secondo: rimborso 97%, reparto fatturazione, urgenza alta."], ["If the refund is due, a language model drafts the reply.", "Se il rimborso spetta, un modello linguistico prepara la risposta."], ["Message, answers and draft become a row of a file.", "Messaggio, risposte e bozza diventano una riga di un file."]] },
+  { en: "Make a product sheet from a photo", it: "Creare la scheda di un prodotto da una foto", wires: "photo-mask mask-classify classify-save", mem: ["mask", "classify"], example: ["vision_product_card", "visione_scheda_prodotto"],
+    send: ["red_shoes.jpg", "scarpe_rosse.jpg"],
+    on: { photo: ["one photo", "una foto"], mask: ["white background", "sfondo bianco"], classify: ["shoes 96%", "scarpe 96%"], save: ["one row", "una riga"] },
+    steps: [["You send a photo, from the phone or the PC.", "Mandi una foto, dal telefono o dal PC."], ["Mask takes the background away, in about 0.1 seconds.", "Maschera toglie lo sfondo, in circa 0,1 secondi."], ["Classify picks the category among the words you wrote.", "Classifica sceglie la categoria fra le parole che hai scritto."], ["A row ready for an online shop is added to a file.", "Una riga pronta per un negozio online si aggiunge a un file."]] },
+  { en: "Talk to it and get an answer", it: "Parlarci e avere risposta", wires: "voice-speech speech-dec dec-reply dec-save", mem: ["speech", "dec"], example: ["call_switchboard", "chiamata_centralino"],
+    send: ["“Remind me to call the dentist tomorrow”", "«Ricordami di chiamare il dentista domani»"],
+    on: { voice: ["you, talking", "tu che parli"], speech: ["“Remind me to…”", "«Ricordami di…»"], dec: ["reminder 95%", "promemoria 95%"], reply: ["read aloud", "letta ad alta voce"], save: ["one row per turn", "una riga per turno"] },
+    steps: [["You talk: the text appears while you are still speaking.", "Parli: il testo compare mentre stai ancora parlando."], ["You pause, and a decision model understands: reminder, question or note? Is it urgent?", "Fai una pausa e un decision model capisce: promemoria, domanda o appunto? È urgente?"], ["The browser reads the matching reply aloud.", "Il browser legge ad alta voce la risposta giusta."], ["It goes on, turn after turn, until you hang up.", "Va avanti, un turno dopo l'altro, finché riattacchi."]] },
+  { en: "Keep an eye on a video", it: "Tenere d'occhio un video", wires: "video-depth depth-dec dec-write dec-save", mem: ["depth", "dec"], llm: true, example: ["depth_video", "depth_video"],
+    send: ["entrance.mp4, one frame per second", "ingresso.mp4, un fotogramma al secondo"],
+    on: { video: ["a frame per second", "un fotogramma al secondo"], depth: ["3.7 meters", "3,7 metri"], dec: ["obstacle 91%", "ostacolo 91%"], write: ["the whole story", "il racconto"], save: ["frames to check", "fotogrammi da vedere"] },
+    steps: [["Video takes a frame every second from a file, a stream or a webcam.", "Video prende un fotogramma al secondo da un file, uno stream o una webcam."], ["Depth measures how far every point is, in meters.", "Profondità misura quanto è lontano ogni punto, in metri."], ["A decision model that sees looks at the map: is there an obstacle? Where is there room?", "Un decision model che vede guarda la mappa: c'è un ostacolo? Dove c'è spazio?"], ["Frames with an obstacle go in a file; at the end a language model tells what happened.", "I fotogrammi con un ostacolo vanno in un file; alla fine un modello linguistico racconta che cosa è successo."]] },
+  { en: "Forecast a price", it: "Prevedere un prezzo", wires: "web-forecast forecast-branch branch-save", mem: ["forecast"], example: ["ts_crypto_trend", "ts_crypto_tendenza"],
+    send: ["coin = bitcoin", "moneta = bitcoin"],
+    on: { web: ["7 days of prices", "7 giorni di prezzi"], forecast: ["+2.4% in 24 hours", "+2,4% in 24 ore"], branch: ["rising", "sale"], save: ["rises.csv", "rialzi.csv"] },
+    steps: [["An HTTP request downloads the hourly prices of the last 7 days.", "Una richiesta HTTP scarica i prezzi orari degli ultimi 7 giorni."], ["Forecast works out the next 24 hours and how uncertain they are.", "Previsione calcola le prossime 24 ore e quanto sono incerte."], ["Switch chooses the branch: rising or falling.", "Smista sceglie il ramo: sale o scende."], ["Rises go in one file, falls in another. It is a forecast, not financial advice.", "I rialzi vanno in un file, i ribassi in un altro. È una previsione, non un consiglio finanziario."]] },
+  { en: "Turn an idea into a song and a 3D object", it: "Trasformare un'idea in una canzone e un oggetto 3D", wires: "text-write write-music write-obj", mem: ["music", "obj"], llm: true,
+    send: ["An ad for my red hatchback", "Un annuncio per la mia auto rossa"],
+    on: { text: ["one line", "una riga"], write: ["ad and lyrics", "annuncio e testo"], music: ["a 38-second jingle", "un jingle di 38 secondi"], obj: ["a red car, .glb", "un'auto rossa, .glb"] },
+    steps: [["You write the idea in one line.", "Scrivi l'idea in una riga."], ["A language model turns it into the ad, the lyrics and a description of the object.", "Un modello linguistico ne ricava l'annuncio, il testo della canzone e la descrizione dell'oggetto."], ["Music sings the lyrics: 0.4 seconds of work for each second of song.", "Musica canta il testo: 0,4 secondi di lavoro per ogni secondo di canzone."], ["Text to 3D builds the object in about 7 seconds.", "Testo→3D costruisce l'oggetto in circa 7 secondi."]] },
+  { en: "Ask from your own program", it: "Usarlo da un tuo programma", wires: "text-dec dec-reply", mem: ["dec"],
+    send: ["dc.ask(message, [predicate(\"refund\", \"Does the customer ask for a refund?\")])", "dc.ask(messaggio, [predicate(\"rimborso\", \"Il cliente chiede un rimborso?\")])"],
+    on: { text: ["from your program", "dal tuo programma"], dec: ["refund 0.97", "rimborso 0,97"], reply: ["to your program", "al tuo programma"] },
+    steps: [["Your program uses the small Python client, or a few lines of JavaScript.", "Il tuo programma usa il piccolo client Python, o qualche riga di JavaScript."], ["The request leaves already encrypted; without the right password the PC refuses it.", "La richiesta parte già cifrata; senza la password giusta il PC la rifiuta."], ["Back comes a probability you can use in an if.", "Torna una probabilità che puoi usare in un if."], ["AI agents find the instructions by themselves at /llms-guide.md.", "Gli agenti AI trovano da soli le istruzioni in /llms-guide.md."]] },
+];
+const MEMORY = [["detect", .6], ["classify", .8], ["forecast", .9], ["mask", 1.7], ["depth", 2], ["dec", 5.1], ["speech", 8.7], ["music", 11.7], ["brain", 14.3], ["obj", 15.1]];
+const CARDS = [8, 12, 16, 24, 32];
+const NAMES = Object.fromEntries(COLS.flatMap(([, , , list]) => list.map(([id, en, it]) => [id, { en, it }])));
+const EN = Object.fromEntries([...document.querySelectorAll("[data-i]")].map((x) => [x.dataset.i, x.textContent]));
+document.querySelectorAll("[data-i-alt]").forEach((x) => { EN[x.dataset.iAlt] = x.alt; });
+const make = (tag, props = {}, ...kids) => { const x = Object.assign(document.createElement(tag), props); x.append(...kids); return x; };
+
+let lang = "en", now = 0;
+const say = (pair) => pair[lang === "it" ? 1 : 0];
+const gb = (n) => `${n.toLocaleString(lang === "it" ? "it-IT" : "en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1, useGrouping: false })} GB`;
+
+for (const [i, d] of DO.entries()) {
+  const input = make("input", { type: "radio", name: "do", value: i, checked: !i });
+  input.addEventListener("change", () => { now = i; follow(true); presets(); });
+  $("switch").append(make("label", {}, make("span"), input));
+}
+for (const [family, , , list] of COLS) {
+  $("cols").append(make("div", { className: `k-${family}` }, make("h3"),
+    make("ul", {}, ...list.map(([id]) => { const li = make("li", { className: "node" }, make("b"), make("span")); li.dataset.id = id; return li; }))));
+}
+const node = (id) => $("cols").querySelector(`[data-id="${id}"]`);
+
+// ---------- the way: what the tunnel really sees. The sample is encrypted here with AES-256-GCM, as the program does
+async function way() {
+  const home = document.querySelector("[name=where]:checked").value === "home", text = say(DO[now].send);
+  $("waynote").textContent = home
+    ? say(["On your home network the page opens without a tunnel. It is encrypted all the same.", "Nella rete di casa la pagina si apre senza tunnel. È cifrata lo stesso."])
+    : say(["This is all the tunnel service sees of what you send.", "Il servizio di tunnel vede solo questo di quello che mandi."]);
+  let bytes;
+  try {
+    const key = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, false, ["encrypt"]);
+    bytes = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: crypto.getRandomValues(new Uint8Array(12)) }, key, new TextEncoder().encode(text.padEnd(66))));
+  } catch { bytes = crypto.getRandomValues(new Uint8Array(82)); }  // page opened without a secure context
+  $("cipher").textContent = btoa(String.fromCharCode(...bytes)).slice(0, 96);
+}
+
+// ---------- the wires, from the dot of the choice to the last block
+function wires(draw) {
+  const svg = $("wires"), box = $("scheme").getBoundingClientRect();
+  const at = (el, side) => { const r = el.getBoundingClientRect(); return { x: (side === "r" ? r.right : side === "l" ? r.left : r.left + 26) - box.left, y: (side === "b" ? r.bottom : side === "t" ? r.top : r.top + Math.min(r.height / 2, 29)) - box.top }; };
+  const dot = document.querySelector("[name=do]:checked").getBoundingClientRect(), pipe = $("pipe").getBoundingClientRect();
+  const start = { x: dot.right - box.left - 2, y: dot.top + dot.height / 2 - box.top }, mid = pipe.top + pipe.height / 2 - box.top;
+  const list = DO[now].wires.split(" ").map((w) => w.split("-").map(node));
+  const pairs = [[start, { x: pipe.left - box.left, y: mid }], [{ x: pipe.right - box.left, y: mid }, at(list[0][0], "l")]];
+  for (const [a, b] of list) {
+    const same = a.closest("div") === b.closest("div");
+    if (!same) { pairs.push([at(a, "r"), at(b, "l")]); continue; }
+    const from = at(a, "l"), to = at(b, "l");  // same column: around the left side
+    pairs.push([from, to, true]);
+  }
+  svg.replaceChildren(); $("dots").replaceChildren(); svg.classList.remove("draw");
+  const ns = "http://www.w3.org/2000/svg", ends = [];
+  pairs.forEach(([a, b, around], n) => {
+    const p = document.createElementNS(ns, "path"), k = Math.max(26, Math.abs(b.x - a.x) * .5);
+    p.setAttribute("d", around ? `M${a.x} ${a.y}C${a.x - 24} ${a.y} ${b.x - 24} ${b.y} ${b.x} ${b.y}` : `M${a.x} ${a.y}C${a.x + k} ${a.y} ${b.x - k} ${b.y} ${b.x} ${b.y}`);
+    p.setAttribute("pathLength", 1); p.style.setProperty("--n", n); svg.append(p);
+    ends.push(a, b);
+  });
+  for (const e of ends.slice(1)) { const c = document.createElementNS(ns, "circle"); c.setAttribute("cx", e.x); c.setAttribute("cy", e.y); c.setAttribute("r", 5); $("dots").append(c); }
+  if (draw) { void svg.getBoundingClientRect(); svg.classList.add("draw"); }
+}
+
+function follow(draw) {
+  const d = DO[now];
+  for (const [, , , list] of COLS) for (const [id, , , en, it] of list) {
+    const el = node(id), on = d.on[id];
+    el.classList.toggle("on", !!on);
+    el.children[1].textContent = say(on || [en, it]);
+  }
+  $("sample").textContent = say(d.send);
+  $("steps").replaceChildren(...d.steps.map((s) => make("li", { textContent: say(s) })));
+  const total = d.mem.reduce((n, id) => n + MEMORY.find(([m]) => m === id)[1], 0);
+  $("needs").textContent = say(["Graphics memory: about ", "Memoria grafica: circa "]) + gb(total) + (d.llm ? say([", plus the language model you choose", ", più il modello linguistico che scegli"]) : "") + "."
+    + (d.example ? say([" In the program it is the example ", " Nel programma è l'esempio "]) + say(d.example) + "." : "");
+  way(); wires(draw);
+}
+
+// ---------- the gauge of the memory
+const shown = $("gauge"), marks = make("div", { className: "marks", ariaHidden: "true" });
+const track = () => make("div", { className: "track" }, make("span", { className: "fill" }), make("span", { className: "value" }));
+const axis = make("div", { className: "axis" }, make("span"), make("div", { ariaHidden: "true" }));
+const sum = make("div", { className: "bar total" }, make("span"), track());
+for (const c of CARDS) { const i = make("i"); i.style.left = `${c / 32 * 100}%`; marks.append(i); const s = make("span"); s.style.left = `${c / 32 * 100}%`; axis.lastChild.append(s); }
+shown.append(marks, axis, sum);
+for (const [id] of MEMORY) {
+  const input = make("input", { type: "checkbox", value: id });
+  input.addEventListener("change", gauge);
+  shown.append(make("label", { className: "bar" }, make("span", {}, input, make("span")), track()));
+}
+function bar(row, n, most = 32) {
+  const [fill, value] = row.querySelector(".track").children, w = Math.min(n, most) / most * 100;
+  fill.style.width = `${w}%`; value.textContent = gb(n);
+  value.style.left = w > 82 ? "auto" : `${w}%`; value.style.right = w > 82 ? "0" : "auto";
+}
+function gauge() {
+  [...axis.lastChild.children].forEach((s, i) => { s.innerHTML = i ? CARDS[i] : say(["8<em> GB card</em>", "<em>scheda da </em>8"]); });
+  axis.lastChild.lastChild.textContent = "32 GB";
+  let n = 0;
+  for (const row of shown.querySelectorAll("label")) {
+    const input = row.querySelector("input"), size = MEMORY.find(([m]) => m === input.value)[1];
+    row.querySelector("input + span").textContent = NAMES[input.value][lang] + (input.value === "dec" ? " (d1-3B)" : "");
+    if (input.checked) n += size;
+    bar(row, size);
+  }
+  sum.firstChild.textContent = say(["Together", "Insieme"]); bar(sum, n);
+  const card = CARDS.find((c) => c >= n + 1);  // about 1 GB left for Windows
+  $("verdict").textContent = !n ? say(["Nothing ticked: flows, CSV, HTTP, Browser and Python work without a block on the card.", "Niente spuntato: flussi, CSV, HTTP, Browser e Python funzionano senza blocchi sulla scheda."])
+    : card ? say([`A ${card} GB card should be enough.`, `Dovrebbe bastare una scheda da ${card} GB.`])
+      : say(["More than 32 GB: use them one after the other.", "Più di 32 GB: usali uno dopo l'altro."]);
+}
+function presets() { for (const x of shown.querySelectorAll("input")) x.checked = DO[now].mem.includes(x.value); gauge(); }
+
+function speak(code) {
+  lang = code; document.documentElement.lang = code;
+  document.querySelectorAll("[data-i]").forEach((x) => { x.textContent = (code === "it" ? IT : EN)[x.dataset.i]; });
+  document.querySelectorAll("[data-i-alt]").forEach((x) => { x.alt = (code === "it" ? IT : EN)[x.dataset.iAlt]; });
+  document.querySelectorAll("[data-lang]").forEach((x) => x.setAttribute("aria-pressed", x.dataset.lang === code));
+  [...$("switch").querySelectorAll("label span")].forEach((x, i) => { x.textContent = DO[i][code]; });
+  [...$("cols").children].forEach((col, i) => { col.firstChild.textContent = COLS[i][code === "it" ? 2 : 1]; });
+  for (const id in NAMES) node(id).firstChild.textContent = NAMES[id][code];
+  const heads = [...document.querySelectorAll(".compare thead th")].map((x) => x.textContent);
+  document.querySelectorAll(".compare tbody tr").forEach((r) => r.querySelectorAll("td").forEach((x, i) => { x.dataset.c = heads[i]; }));
+  follow(false); gauge();
+}
+for (const x of document.querySelectorAll("[data-lang]")) x.addEventListener("click", () => { speak(x.dataset.lang); try { localStorage.setItem("lang", lang); } catch { /* private window */ } });
+for (const x of document.querySelectorAll("[name=where]")) x.addEventListener("change", way);
+$("code").hidden = $("code").getAttribute("href").startsWith("__");  // until the repository has its address
+let saved = null;
+try { saved = localStorage.getItem("lang"); } catch { /* private window */ }
+const wanted = new URLSearchParams(location.search).get("lang") || PAGE || saved || navigator.language.slice(0, 2);
+presets(); speak(wanted === "it" ? "it" : "en"); follow(true);
+new ResizeObserver(() => wires(false)).observe($("scheme"));
+</script>
+</body>
+</html>

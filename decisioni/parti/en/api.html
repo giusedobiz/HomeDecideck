@@ -1,0 +1,173 @@
+  <nav aria-label="Sections of the documentation">
+    <a href="#d-intro">How it works</a>
+    <a href="#d-install">Installation</a>
+    <a href="#d-direct">Direct questions</a>
+    <a href="#d-inputs">Types of input</a>
+    <a href="#d-questions">Types of question</a>
+    <a href="#d-templates">Saved modules</a>
+    <a href="#d-flows">Flows</a>
+    <a href="#d-cli">From a terminal</a>
+    <a href="#d-response">Answers</a>
+    <a href="#d-protocol">Protocol</a>
+  </nav>
+  <article>
+    <section id="d-intro">
+      <h2>Client-side API for the decision models</h2>
+      <p>A decision model does not write text: it evaluates an input and answers questions with probabilities. All the
+        questions look at the same input; Cloudflare Clef evaluates them together, the other models one at a time.</p>
+      <p>The library <a id="client-link" href="decision_client.py" download>decision_client.py</a> encrypts everything on
+        your computer: the server exposes no plain-text endpoint and the tunnel sees only encrypted data. If the link does
+        not work, copy the file from the folder of the program on the PC with LM Studio.</p>
+      <p>For an LLM agent or another program the link to the <a id="guide-link" href="llms-guide.md">API guide</a>
+        (<code>/llms-guide.md</code>) is enough: it can be read without a password, the password is given separately.</p>
+      <p>If the program on the PC has the Inception key, <code>dc.models()</code> also lists
+        <code>inception/mercury-decide</code>, a decision model in the cloud: it is used like the others with
+        <code>model="inception/mercury-decide"</code>, the request goes from the PC to Inception with the key saved
+        there. <code>dc.usage()</code> tells how many tokens you have used and how many are left of the credit.</p>
+    </section>
+    <section id="d-install">
+      <h2>Installation</h2>
+      <div class="code"><pre data-tpl="install"></pre></div>
+    </section>
+    <section id="d-direct">
+      <h2>Direct questions</h2>
+      <p>Prompt, questions and options written in the code. <code>ask()</code> uses the native API and supports all the
+        structures; <code>is_true()</code>, <code>choose()</code> and <code>rate()</code> are shortcuts for a single
+        question.</p>
+      <div class="code"><pre data-tpl="basic"></pre></div>
+    </section>
+    <section id="d-inputs">
+      <h2>Types of input</h2>
+      <dl>
+        <dt>text</dt><dd>a string</dd>
+        <dt>JSON</dt><dd>an object or a list, read by the model as JSON</dd>
+        <dt>conversation</dt><dd>a list of messages with role system, user or assistant</dd>
+        <dt>images</dt><dd>one or more files, also without text (empty state)</dd>
+      </dl>
+      <div class="code"><pre data-tpl="inputs"></pre></div>
+    </section>
+    <section id="d-questions">
+      <h2>Types of question</h2>
+      <dl>
+        <dt>predicate</dt><dd>yes/no with the probability that it is true; <code>if_true</code> and <code>if_false</code>
+          are optional and explain what they mean</dd>
+        <dt>choice</dt><dd>from 2 to 255 options, description optional; probability of each one and confidence</dd>
+        <dt>score</dt><dd>from 2 to 10 levels starting from the lowest; score from 0 to n-1, with decimals too</dd>
+      </dl>
+      <div class="code"><pre data-tpl="questions"></pre></div>
+    </section>
+    <section id="d-templates">
+      <h2>Saved modules</h2>
+      <p>A saved module is a fixed input (text, JSON or conversation) with its questions. You create it in the diagram or
+        from the code, then you call it by name passing the values of the variables. With <code>options</code> you change
+        the options of a question for that call only.</p>
+      <p><b>Speed.</b> With a decision model of LM Studio on the PC, the first time a module with at least two questions
+        is evaluated the program tries by itself to split the questions into parallel calls and keeps the fastest way that
+        gives the same answers; <code>optimize_template()</code> makes the full test and returns the table of the tests.
+        The plan is saved in the module, in the key <code>"ottimizzazione"</code> of <code>dc.templates()</code>.</p>
+      <p><b>Shorter prompt.</b> <code>shorten_template()</code> has an LLM write shorter versions of the text,
+        instructions and descriptions of the module and checks them with the decision model on the examples (the variables
+        passed, <code>rows</code>, the CSV files saved on the PC and, if needed, examples written by the LLM). It returns
+        the report: <code>"modifiche"</code> (the changes, each one with <code>"id"</code>, <code>"parti"</code> before
+        and after, <code>"token_tolti"</code>, <code>"diff"</code>, <code>"esito"</code>), <code>"totali"</code> and
+        <code>"note"</code>. Nothing is saved until you call <code>apply_shortening()</code> (all the checked ones, or
+        only some: then the PC makes the final check again) or pass <code>auto=True</code>. The user's text stays in the
+        module, key <code>"prompt_originale"</code>: <code>apply_shortening(name, original=True)</code> puts it back.</p>
+      <div class="code"><pre data-tpl="templates"></pre></div>
+    </section>
+    <section id="d-flows">
+      <h2>Flows: connected modules</h2>
+      <p>A flow connects the modules: the output of one becomes a variable of another, and the conditions decide which
+        branch to run. You build it in the Flows view; the program on the PC checks it (variables without a value, outputs
+        and inputs that do not match, impossible conditions, cycles) and runs it step by step. Independent blocks start
+        together. The HTTP request block calls a web service from the PC: its outputs (<code>status</code>,
+        <code>ok</code>, <code>risposta</code>, that is the response, and the values extracted from the JSON) go to other
+        blocks like those of the modules. The tools Merge, Switch, Transform text and Calculate (merge_node, switch_node,
+        transform_node, calc_node) work on the PC without models; Browser, Loop and Video (browser_node and the nodes
+        written as dictionaries) and the blocks with a model of the PC (Forecast, Depth, PHP analysis, Brain activity) are
+        used in the same way, with their “type”. In the API the inputs and outputs of the blocks keep the names stored in
+        the flows, which are Italian: <code>testo</code> (text), <code>valore</code> (value), <code>vero</code> and
+        <code>falso</code> (true and false), <code>risultato</code> (result), <code>@attiva</code> (activate),
+        <code>@immagini</code> (images); a yes is <code>sì</code>.</p>
+      <div class="code"><pre data-tpl="flows"></pre></div>
+    </section>
+    <section id="d-cli">
+      <h2>From a terminal</h2>
+      <div class="code"><pre data-tpl="cli"></pre></div>
+    </section>
+    <section id="d-response">
+      <h2>Format of the answers</h2>
+      <p><code>ask()</code>, <code>decide()</code> and <code>run()</code> return a dictionary with one entry per
+        question:</p>
+      <div class="code"><pre data-tpl="response"></pre></div>
+      <p>The answers are the same, in the same order, also when the module leaves split into parallel calls. The raw
+        answer of <code>/lmsnet/run</code> and of <code>/v1/systemone</code> (with the name of the module) also has
+        <code>"groups": {"count", "sizes"}</code> (how many calls together and how many questions in each; with
+        <code>"fallback"</code> if a group gave an error and was made again in one call) and, only in the evaluation that
+        has just measured the module, <code>"ottimizzazione"</code> with outcome, calls and gain.</p>
+    </section>
+    <section id="d-protocol">
+      <h2>Protocol, for a client in other languages</h2>
+      <p>Key = PBKDF2-SHA256(password, salt from <code>GET /e2e/info</code>, iterations given there), used with AES-256-GCM.
+        Request: <code>POST /e2e</code> with body base64(12-byte iv followed by the encrypted text of
+        <code>{"ts", "method", "path", "body", "pad"}</code>, AAD <code>lmsnet-req</code>). <code>ts</code> in milliseconds
+        within 5 minutes; every iv is valid only once. An optional <code>"language"</code> (<code>"en"</code> or
+        <code>"it"</code>) chooses the language of the messages.</p>
+      <p>Allowed endpoints: <code>GET /api/v1/models</code>, <code>POST /v1/systemone</code> (native:
+        <code>{"model", "state", "images", "questions": {id: {"type": noul|choice|score, "instructions", "criteria"}}}</code>),
+        <code>POST /v1/decisions</code> (OpenAI compatible), <code>GET /lmsnet/templates</code>,
+        <code>POST /lmsnet/templates</code>, <code>POST /lmsnet/templates/delete</code> with <code>{"name"}</code>,
+        <code>POST /lmsnet/run</code> with <code>{"template", "variables", "options", "images", "model"}</code>,
+        <code>POST /lmsnet/templates/optimize</code> with <code>{"name", "variables", "options", "images", "model"}</code>
+        (module speed: tries the splits of the questions into parallel calls and saves the fastest one; answer made of
+        events, one JSON line per test: <code>start</code>, <code>riferimento</code>, <code>prova</code>,
+        <code>scartata</code>, then <code>done</code> with <code>"piano"</code> and <code>"ottimizzazione"</code>, or
+        <code>error</code>), <code>POST /lmsnet/templates/optimize/set</code> with
+        <code>{"name", "auto", "clear", "model"}</code> (<code>auto</code> false = no automatic measurements,
+        <code>clear</code> true = removes the plans, of all the models or only of <code>model</code>),
+        <code>POST /lmsnet/templates/accorcia</code> with
+        <code>{"name", "model", "modello_llm", "variables", "righe", "images", "auto", "forza", "max_esempi", "csv_cloud"}</code>
+        (shorter prompt; empty <code>model</code> = the one the module runs on, the only one that can be applied;
+        <code>csv_cloud</code> true = in the cloud the CSV files saved on the PC too, never with <code>auto</code>; answer
+        made of events: <code>start</code>, <code>esempi</code>, <code>riferimento</code>, <code>copertura</code>,
+        <code>proposte</code>, <code>scartata</code>, <code>blocco</code>, <code>prova</code>, <code>finale</code>, then
+        <code>done</code> with <code>"rapporto"</code> or <code>error</code>; refused in the System area),
+        <code>POST /lmsnet/templates/accorcia/applica</code> with <code>{"name", "rapporto", "scelte"}</code>,
+        <code>{"name", "originale": true}</code> or <code>{"name", "auto": true|false|null}</code> (events:
+        <code>finale</code> if the check is made again, then <code>done</code> with <code>"modulo"</code>, or
+        <code>error</code>), <code>GET /lmsnet/flows</code>, <code>POST /lmsnet/flows</code>,
+        <code>POST /lmsnet/flows/delete</code>, <code>POST /lmsnet/flows/check</code>, <code>POST /lmsnet/run_flow</code>
+        with <code>{"flow", "inputs", "images", "parallel"}</code> (answer made of events: one JSON line per event; with
+        <code>"eventi": false</code> the outcomes of the blocks arrive only once, in the <code>done</code> event),
+        <code>POST /lmsnet/save_csv</code>, <code>GET /lmsnet/outputs</code>, <code>POST /lmsnet/outputs/read</code> and
+        <code>POST /lmsnet/outputs/delete</code> with <code>{"name"}</code> (the files of the Save results block),
+        <code>GET /lmsnet/usage</code> (tokens used with Inception and credit left:
+        <code>{"inception": {"used_tokens", "remaining_tokens", "credit_tokens", "requests", "exhausted", ...}}</code>,
+        plus <code>"providers"</code> with the same summary for every cloud provider declared in
+        <code>cloud_providers</code>, and <code>"contatore"</code>: tokens of every model, local and cloud, real and
+        estimated kept apart, and energy of the GPU, in <code>"session"</code>, <code>"today"</code>, <code>"month"</code>
+        and <code>"all"</code>, each one with <code>"totals"</code>, <code>"providers"</code> and <code>"models"</code>),
+        <code>POST /lmsnet/history</code> with <code>{"filters", "limit", "before"}</code> (history of the runs: steps,
+        times and tokens, never the texts) and <code>POST /lmsnet/history/clear</code>,
+        <code>GET /lmsnet/model_settings</code> (profiles saved on the PC) and <code>POST /lmsnet/model_settings</code>
+        with <code>{"model", "parallel", "context"}</code> (empty = automatic; if the model is in memory the PC reloads it
+        and replies <code>"reloading": true</code>; for Inception only <code>parallel</code>),
+        <code>POST /lmsnet/plan</code> with <code>{"flow"}</code> (name or draft) or <code>{"template", "model"}</code>:
+        GPU memory of the models used, whether they fit together and how many rows to run together
+        (<code>dc.plan()</code>). In flows the block
+        <code>{"type": "llm", "prompt", "system", "model", "max_tokens", "temperature", "reasoning"}</code> (in Python
+        <code>llm_node()</code>) writes a text with an LLM; outputs <code>testo</code> (the text) and <code>token</code>.
+        The lists show only the models allowed on the PC. With an <code>inception/...</code> model,
+        <code>/v1/systemone</code> and <code>/v1/decisions</code> go to Inception instead of LM Studio, with the same
+        format. The same holds for the other cloud providers declared in <code>config.json</code>
+        (<code>cloud_providers</code>): a model <code>id/model</code> goes to the <code>base_url</code> of that provider
+        with its key — <code>/decisions</code> only if it has declared a <code>decision_model</code> compatible with
+        System One, the chats of the LLM blocks to <code>/chat/completions</code> (OpenAI format). In
+        <code>GET /lmsnet/model_settings</code> the providers also appear in
+        <code>"cloud": {"id": {"model", "parallel"}}</code>.</p>
+      <p>Response: lines base64(iv followed by the encrypted text of type, u32 length, data, padding zeros), AAD
+        <code>lmsnet-res</code> + iv of the request + u32 line index. Types: <code>H</code> header,
+        <code>D</code> data, <code>T</code> times, <code>E</code> end. Complete reference in
+        <code>decision_client.py</code>.</p>
+    </section>
+  </article>

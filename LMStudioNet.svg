@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- HomeDecideck - icona sorgente (design_pyw.md 10.5). Rigenerare il .ico con: python make_icon.py -->
+  <rect x="4" y="4" width="248" height="248" rx="50" fill="#1e4e8c"/>
+  <path d="M 56 144 A 72 72 0 0 1 200 144" fill="none" stroke="#f2f4f0"
+        stroke-width="14" stroke-linecap="round"/>
+  <g stroke="#f2f4f0" stroke-width="8">
+    <line x1="76" y1="144" x2="66" y2="144"/>
+    <line x1="91.2" y1="107.2" x2="84.2" y2="100.2"/>
+    <line x1="128" y1="92" x2="128" y2="82"/>
+    <line x1="164.8" y1="107.2" x2="171.8" y2="100.2"/>
+    <line x1="180" y1="144" x2="190" y2="144"/>
+  </g>
+  <line x1="128" y1="144" x2="161.4" y2="104.2" stroke="#f2f4f0"
+        stroke-width="12" stroke-linecap="round"/>
+  <circle cx="161.4" cy="104.2" r="11" fill="#f2d27a"/>
+  <circle cx="128" cy="144" r="13" fill="#f2f4f0"/>
+  <circle cx="128" cy="144" r="5.5" fill="#1e4e8c"/>
+</svg>

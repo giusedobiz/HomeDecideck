@@ -1,0 +1,924 @@
+  <nav aria-label="Sections of the guide">
+    <a href="#g-pieces">The pieces</a>
+    <a href="#g-steps">Building a flow</a>
+    <a href="#g-wires">What travels on the wires</a>
+    <a href="#g-http">HTTP requests</a>
+    <a href="#g-speed">Speed and models</a>
+    <a href="#g-velocita">Module speed</a>
+    <a href="#g-accorcia">Shorter prompt</a>
+    <a href="#g-genera">Generate with the LLM</a>
+    <a href="#g-cloud">Inception in the cloud</a>
+    <a href="#g-llm">Texts with an LLM</a>
+    <a href="#g-gpu">GPU memory</a>
+    <a href="#g-best">Good practices</a>
+    <a href="#g-examples">Ready-made examples</a>
+    <a href="#g-save">Saving the results</a>
+    <a href="#g-parse">Reading a response</a>
+    <a href="#g-tools">Merge, Switch, Transform, Calculate, Browser</a>
+    <a href="#g-loop-video">Loop and Video: a repeated flow</a>
+    <a href="#g-previsione">Forecast (Timestral)</a>
+    <a href="#g-profondita">Depth of photos</a>
+    <a href="#g-php">PHP analysis</a>
+    <a href="#g-tribe">Brain activity (TRIBE)</a>
+    <a href="#g-voce">Speech (microphone)</a>
+    <a href="#g-chiamata">Call (speech in a loop)</a>
+    <a href="#g-visione">Vision: Mask, Detect, Classify</a>
+    <a href="#g-python">Python: your functions</a>
+    <a href="#g-testo3d">Text to 3D: objects from a sentence</a>
+    <a href="#g-musica">Music: songs from style and lyrics</a>
+    <a href="#g-api">Using it from the API</a>
+    <a href="#g-fix">If something goes wrong</a>
+  </nav>
+  <article>
+    <section id="g-pieces">
+      <h2>Guide: modules and flows</h2>
+      <p>A decision model answers questions with probabilities. A <b>module</b> is a set of questions ready to be
+        reused; a <b>flow</b> connects several modules, so the answer of one becomes the starting data of another.</p>
+      <dl>
+        <dt>Module</dt><dd>a prompt with its questions, saved under a name. You create it in the Modules view.</dd>
+        <dt>{{variable}}</dt><dd>the gap in the prompt that you fill at every run, for example <code>{{message}}</code>.</dd>
+        <dt>Output</dt><dd>the answer to a question of the module: yes/no, a chosen option or a score.</dd>
+        <dt>Input</dt><dd>the fields the flow receives: you type them, or they come from a CSV or from the API.</dd>
+        <dt>Condition</dt><dd>decides whether to run a module, for example "if department = billing".</dd>
+        <dt>Branch</dt><dd>true or false: you connect it to the blue dot at the top left of the module to run.</dd>
+        <dt>HTTP request</dt><dd>calls a web service (GET, POST...) with the variables in the address, in the headers
+          and in the body; the response becomes an output like the others.</dd>
+        <dt>LLM</dt><dd>a language model writes a text (a reply to the customer, a summary) from the prompt with the
+          variables; out come the text and how many tokens it generated.</dd>
+        <dt>Browser</dt><dd>opens a web page in Chrome on the PC, minimized and without your session, and reads its
+          text, the elements you choose or a screenshot.</dd>
+      </dl>
+      <p>The decisions of a module can also be <b>written as text</b>, in the “Decisions as text” box above the
+        questions: <code>department: Which department does it go to?</code> and below it <code>- billing</code>,
+        <code>- technical</code> for a choice, <code>1. low</code>, <code>2. high</code> for a score, nothing (or
+        <code>yes: …</code> / <code>no: …</code>) for a yes/no. The questions are created while you type and the text
+        follows the changes made in the diagram. With Import and Export you carry the decisions (.txt) or the whole module
+        (.json) from one device to another.</p>
+      <p>Move the mouse over a dot, a variable, a “will receive” line or a wire: a card shows where the value comes from,
+        which values it can have and what went through in the last run. On the phone a tap is enough.</p>
+      <p><b>The areas.</b> Below the bar of the views there are the tabs of the areas, as in a browser: every area has its
+        own modules and its own flows, separate from those of the others. <b>Examples</b> holds the ready-made examples of
+        this guide, already saved; <b>General</b> is the usual one, where you were already working. With the <b>+</b> you
+        create a new one, with a double click on the name you rename it, with the × you delete it (its files stay on the PC,
+        in the folder <code>aree/_eliminate</code>). A flow uses only the modules of its own area, while Condition, Merge,
+        Switch, the other tools and the HTTP request are in every area. Do you want to start from a module or a flow of
+        another area? Open it and press <b>Copy to another area</b>: a flow brings along the modules it uses and the body
+        flows of its Loop, Video, Speech and Call blocks.</p>
+    </section>
+
+    <section id="g-steps">
+      <h2>Building a flow</h2>
+      <ol>
+        <li>In <b>Modules</b> create the modules you need. Put a <code>{{variable}}</code> where each piece of data will
+          arrive, including the data that another module will produce (for example <code>{{department}}</code>).</li>
+        <li>In <b>Flows</b> press New and add the modules from the Add to the canvas column. Their variables become fields
+          of the Input, already connected; if a module on the canvas has an output with the same name, the wire starts from
+          there.</li>
+        <li>To pass an answer to another module pull a wire from the output dot (on the right) to the variable (on the
+          left). Every variable receives a single wire. To remove it click the wire (or tap it) and press Remove wire.</li>
+        <li>To choose whether to run a module add a Condition: connect the output to check to <i>value</i>, choose the
+          comparison, then pull the <i>true</i> (or <i>false</i>) branch to the blue dot of the module.</li>
+        <li>Read the check above the canvas. Errors must be corrected before running; warnings explain what will happen,
+          for example a module that will be skipped.</li>
+        <li>Write the values in Run, or upload a CSV with one column per field, and press Run the flow. Save the flow to
+          use it from the API too.</li>
+      </ol>
+      <p>While a flow is working <b>Stop</b> interrupts it at once: the page is free again and shows the blocks already
+        finished. With a CSV the first Stop waits for the rows in progress, the second one (Stop at once) interrupts those
+        too. In the meantime you can open another flow or another area: the run goes on with the flow it started from.</p>
+      <p>If you open something else with unsaved changes the page asks before losing them, and it also asks before saving
+        over a module or a flow that already has that name.</p>
+    </section>
+
+    <section id="g-wires">
+      <h2>What travels on the wires</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Output</th><th>To a variable</th><th>To a condition</th></tr></thead>
+          <tbody>
+            <tr><td>Yes / No</td><td>"sì" (yes) or "no" (yes from 50% up)</td><td>the probability from 0 to 1, with ≥ or &lt;</td></tr>
+            <tr><td>Choice</td><td>the chosen option, for example "billing"</td><td>the option, with = or ≠</td></tr>
+            <tr><td>Score</td><td>the nearest level, for example "high"</td><td>the score from 0 to n-1, with ≥ or &lt;</td></tr>
+            <tr><td>HTTP status</td><td>the code as text, for example "200"</td><td>the number, with ≥, &lt;, = or ≠</td></tr>
+            <tr><td>HTTP ok</td><td>"sì" (yes) or "no"</td><td>yes or no, with = or ≠</td></tr>
+            <tr><td>HTTP response and extracted values</td><td>the text; objects and lists in JSON</td><td>with = or ≠; with ≥ or &lt; if it is a number</td></tr>
+            <tr><td>Field of the Input</td><td>the text typed or read from the CSV</td><td>with = or ≠; with ≥ or &lt; if it is a number</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Example: a score with the levels low, medium, high is worth 0, 1 or 2 (also 1.6). The condition "score ≥ 1" means
+        "at least medium". The words of the program itself (<code>sì</code> for yes, <code>vero</code> and
+        <code>falso</code> for true and false, the names of the outputs of the blocks) are stored in Italian: the page
+        shows them in English, while prompts, CSV files and the API get the Italian word.</p>
+      <p><b>How numbers written in a text are read.</b> A single rule for Condition, Calculate, Switch and Loop. With only
+        one separator, it is the decimal one: 3,5 and 3.5 are three and a half, so <code>1.500</code> is one and a half.
+        With both, the decimals come after the last one: <code>1.500,00</code> and <code>1,500.00</code> are 1500. The same
+        separator repeated divides the thousands: <code>1.500.000</code>. With = and ≠ between two numbers the value counts
+        (200 = 200.0) and in texts upper and lower case are the same. With ≥ and &lt; a text that is not a number (empty,
+        “€ 1500”) always gives <i>false</i>: after the run the block says so.</p>
+    </section>
+
+    <section id="g-http">
+      <h2>HTTP requests</h2>
+      <p>The HTTP request block calls a web service and passes the response to the other blocks. The request leaves from the
+        PC with LM Studio, not from your device, and like the other blocks it runs always or only on a branch.</p>
+      <dl>
+        <dt>Address</dt><dd>with variables too, for example <code>https://api.example.com/customers/{{customer}}</code>.</dd>
+        <dt>Parameters</dt><dd>pairs of name and value added to the address after the <code>?</code>.</dd>
+        <dt>Headers</dt><dd>for example <code>Authorization</code> with <code>Bearer {{key}}</code>. They stay saved in
+          the flow on the PC.</dd>
+        <dt>Body</dt><dd>for POST, PUT and PATCH: JSON (write the variables between quotes, <code>"{{name}}"</code>), text
+          or form.</dd>
+        <dt>Values to extract</dt><dd>a name and a path in the JSON of the response, such as <code>ticket.id</code> or
+          <code>list[0].name</code>: each one becomes an output.</dd>
+      </dl>
+      <p>Outputs that are always there: <b>status</b> (the code, 200 if it went well), <b>ok</b> (yes if the code is from 200
+        to 299) and <b>response</b> (the text). With a condition on ok you decide what to do when the service replies with an
+        error. <b>Try the request</b>, in the block, runs it at once with the values of the Run section.</p>
+      <h3>Special characters</h3>
+      <p>Without instructions the program encodes every variable by itself where needed: percent-encoding in the address,
+        urlencode in the parameters and in the forms, escaping in the JSON body. When the service wants a precise format,
+        write it after the name:</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>You write</th><th>It becomes, with the value <code>è sì/no?</code></th></tr></thead>
+          <tbody>
+            <tr><td><code>{{name|url}}</code></td><td><code>%C3%A8%20s%C3%AC%2Fno%3F</code></td></tr>
+            <tr><td><code>{{name|hex}}</code></td><td><code>c3a82073c3ac2f6e6f3f</code> (UTF-8 bytes in hexadecimal)</td></tr>
+            <tr><td><code>{{name|base64}}</code></td><td><code>w6ggc8OsL25vPw==</code></td></tr>
+            <tr><td><code>{{name|json}}</code></td><td>the text escaped so that it fits inside a JSON string</td></tr>
+            <tr><td><code>{{name|raw}}</code></td><td>the value as it is, with no encoding at all</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Headers accept only ASCII characters without line breaks: for accents or long texts use <code>|url</code> or
+        <code>|base64</code>.</p>
+      <p>For safety the block does not call the PC itself nor the devices of the home network, unless you allow it in the
+        program (Internet access tab). LM Studio is not called from here: for the decision models there are the modules.</p>
+    </section>
+
+    <section id="g-speed">
+      <h2>Speed and models</h2>
+      <p>Blocks that do not depend on one another start together. With a CSV at maximum speed, <b>Rows together</b> sends
+        several rows in parallel: LM Studio evaluates them at the same time in the parallel slots of the model (Parallel
+        requests, in the program on the PC). Automatic uses exactly that number. Up to 20 rows a CSV starts with the
+        animation, one row at a time; beyond that, at maximum speed: you can always choose yourself.</p>
+      <p>Every module can use a different decision model. If the GPU memory is enough they stay loaded together and switching
+        from one to the other costs nothing; if it is not, the program unloads the one used least recently.</p>
+      <p><b>Model settings</b>, below the name of the model in the Modules view: <i>parallel requests</i> (how many
+        evaluations the model makes together) and <i>context</i> (how many input tokens at most). Press Apply: the PC reloads
+        the model in a few seconds and the evaluations that arrive meanwhile wait. Leave them empty: they are
+        <b>automatic</b>, that is the fastest values for that model and that GPU, measured without losing accuracy (with d1
+        32 parallel requests, with Cloudflare Clef 4: more does not make it faster). Write a value only if you want to change
+        one. GPU, unloading after inactivity and the advanced options (flash attention, KV cache, batch) are changed in the
+        program on the PC.</p>
+    </section>
+
+    <section id="g-velocita">
+      <h2>Module speed: questions split into parallel calls</h2>
+      <p><b>Why.</b> A module with a long text and 8 questions on d1-3b can take about 5 seconds, while the same text with a
+        single question takes about 0.3. d1 evaluates the questions one at a time, and with a long text each one costs; LM
+        Studio instead evaluates together, in the parallel slots of the model, the requests that arrive together. So 8 calls
+        of one question sent all together can finish in less than a second instead of 5. It depends on the model and on the
+        GPU, and only a measurement can tell: on an RTX 5090 (October 2026) d1-3b and span-02 read the text once per call and
+        calls made together do not shorten the reading, so the measurement has always kept “one call” (d1-3b, a text of 3,300
+        tokens and 8 questions: 0.21 s in one call, 0.36 s in 2 groups).</p>
+      <p><b>What it does by itself.</b> The first time you evaluate a saved module with at least two questions on a
+        decision model of the PC, the program answers as always and, in the same round, tries a few splits of the
+        questions (only once: that evaluation takes a few seconds more). It keeps the fastest one that gives the same
+        answers, or “one call” if splitting is not worth it, and saves it in the module. From then on it applies wherever
+        the module goes: Evaluate, CSV, API and blocks of the flows (inside Loop and Video too). The answers arrive in the
+        same order and in the same format as before: whoever reads them does not notice the split. In the list of the
+        modules and on the blocks of the flows a badge such as <b>4.5×</b> says that the module is split and how much
+        faster it is.</p>
+      <p><b>Optimize now</b>, in the <i>Module speed</i> box below the diagram, runs the full test with the values of the
+        variables you have written (or the first row of the uploaded CSV) and shows the table. It tries the same input in all
+        these ways: the 8 questions in one call, then 7 + 1 (the longest question alone), 6 + 1 + 1, and so on up to 8 calls
+        of one question; then the balanced splits, such as 4 + 4 or 2 + 2 + 2 + 2, with the questions shared out by length.
+        Every try reports time and accuracy; the fastest ones are repeated three times, so as not to trust a lucky
+        measurement.</p>
+      <p><b>Accuracy first.</b> A split is valid only if it gives the same answers as the single call: for every question the
+        probability can change by at most 0.02 (2 percentage points). If for example “urgency” goes from 0.58 to 0.61, that
+        split is discarded and the table says why. If no split passes, the module stays in one call.</p>
+      <p><b>When it is measured again.</b> The plan is valid for the model and the settings it was measured with. It is
+        made again by itself (or with Optimize now) if you use another model, if you change the parallel requests or the
+        context of the model, if the text becomes more than double or less than half of the measured one, if you change
+        the questions of the module or if the number of images changes. Until it is measured again, the questions leave in
+        a single call.</p>
+      <p><b>The limits.</b> The calls made together do not exceed the parallel requests of the model, and they must fit in
+        its context, which LM Studio divides among the requests in progress: with a context of 32,768 tokens and a text of
+        about 7,000, at most 4 calls fit together. With a larger context (Model settings) more would be possible. The plan
+        is measured with LM Studio free, so the questions are split only when no other evaluation is in progress, on any
+        model (there is only one GPU). With a CSV at maximum speed the rows already fill the slots: every row goes in one
+        call, because splitting would read the text several times and fill the shared context (tested: 10 rows in 1.9 s
+        with the split against 1.2 s without). With rows one at a time the plan applies from the second row. The same
+        holds in flows: module (or LLM) blocks that start together go in one call each, while a module that runs alone
+        uses the plan (tested: 4 modules together 0.65 s splitting the first one against 0.59 s without).</p>
+      <p><b>Tokens in Usage.</b> Every call reads the text again: with 4 calls the input tokens counted in Usage are about 4
+        times those of one. On the PC it costs only a little GPU energy; that is why speed wins.</p>
+      <p><b>Models in the cloud are excluded.</b> Inception and the other cloud providers are never split: they have
+        limits of requests per minute and are paid by the token, so splitting would cost more with no guarantee of
+        speed.</p>
+      <p><b>Cloudflare Clef.</b> Clef already evaluates all the questions together: the first test notices it (splitting does
+        not make it faster) and saves “one call”, so it is not measured again at every evaluation.</p>
+      <p><b>Turning the automatic measurement off.</b> In the Module speed box untick <i>Measure automatically</i>: that
+        module is measured only when you press Optimize now, and the plans already saved stay. <b>Remove optimization</b>
+        removes the plans: the questions go back to a single call, and with the box ticked the next evaluation measures
+        again.</p>
+    </section>
+
+    <section id="g-accorcia">
+      <h2>Shorter prompt: same answers with fewer tokens</h2>
+      <p><b>Why.</b> At every call the decision model reads again the fixed text of the input and all the instructions and
+        descriptions of the questions: every useless word removed is saved at every call. In the cloud (Inception) that means
+        fewer tokens paid and more calls within the limit of tokens per minute; on the PC a little less time and more room in
+        the context, which matters with long texts split into pieces.</p>
+      <p><b>How to use it.</b> Open a saved module and press <b>Shorten prompt</b> in the <i>Shorter prompt</i> box, below
+        the module speed. The check uses the decision model the module runs on (the one chosen in the module, otherwise
+        the default one, as through the API and in the flows), not the menu of Evaluate. While it works you see the steps:
+        examples, reference and one line for each proposal tried, with its outcome. At the end a table shows every change:
+        before and after (crossed out what is removed, underlined what is added), tokens saved, largest difference in the
+        answers and a check box. Untick the ones you do not want and press <b>Apply the chosen changes</b>; <b>Discard</b>
+        leaves the module as it is.</p>
+      <p><b>What is touched and what never is.</b> The fixed text of the input, the instructions of the questions, the
+        texts of yes and no and the descriptions of choices and levels are shortened. Names of the questions, types,
+        values of the choices, labels of the levels, order and <code>{{variables}}</code> never change: the flows that use
+        the module work as before. The program discards by itself the versions that lose a negation (“not”, “never”,
+        “without”...), a quantifier (“only”, “at least”, “all”...), a number, a text between quotes or a quoted value.</p>
+      <p><b>How it checks.</b> Only the answers of the decision model count, never a judgment of the LLM. The examples are
+        the values of Evaluate, the rows of the uploaded CSV, the CSV files saved on the PC with the same columns (not
+        with a decision model in the cloud: they may belong to other modules or other areas) and, if they are few or if an
+        answer never comes out, examples written by the LLM. The text you wrote evaluates the examples twice (even if the
+        module has already been shortened: this way the differences do not add up from one time to the next): the
+        difference between the two is the noise of the model, and the tolerance is 0.02 plus the noise, never above 0.05.
+        A change stays only if on all the examples every answer stays within the tolerance, no decision changes (yes or
+        no, the chosen option, the level) and no threshold of a flow (for example ≥ 0.6) changes side. The average shift
+        over all the examples counts too: a change that moves the answers all in the same direction, or toward
+        uncertainty, does not pass even if the noise of the model hides it example by example. With a model of the PC that
+        does not repeat the same answers every evaluation is the average of several calls, and the examples that failed by
+        little are evaluated again before rejecting the change. At the end all the changes together pass a double check;
+        if you untick some of them, Apply makes it again with the chosen changes only.</p>
+      <p><b>Savings.</b> The totals tell the tokens per call before and after (as the model reads them: the text once plus
+        the questions), the time expected from the calibration of the model, the saving every 1,000 calls and on the CSV
+        of the module, how much the check cost and after how many calls it pays for itself. The saving holds for the
+        decision model of the check: if the module also runs on another one, the report says so.</p>
+      <p><b>Shorten automatically.</b> With the box ticked, when the module changes the program tries it by itself while
+        LM Studio and the page are idle, without loading models, and applies only the changes that pass the final check on
+        at least 8 examples (with fewer the report is left to be applied by hand); the summary and <i>Changed texts</i>
+        tell what it has changed. As soon as you use the page or the API it stops without saving anything and tries again
+        after 10 minutes; if the attempt fails (for example no LLM is loaded) it makes it again after 24 hours; in the
+        cloud it sends few requests together and stays below half of the limit of tokens per minute. After <b>Back to the
+        original</b> it does not shorten the module again until you change its text (or tick the box again).
+        <code>prompt_auto</code> in the configuration of the program turns it on for all the modules, but only on the
+        decision models of the PC: in the cloud it costs, so the box of the module is needed. A copy in another area does
+        not take the box along.</p>
+      <p><b>The original.</b> At the first application the text you had written stays saved in the module: <b>Back to the
+        original</b> puts the shortened texts back as they were whenever you want; those you retouched by hand afterwards
+        stay as you wrote them. If you change names, types, values or variables by hand, the original is no longer valid
+        and is removed; a save that leaves it no more room (module over 256 KB) is refused.</p>
+      <p><b>The LLM.</b> The proposals are written by the LLM chosen in the menu of the box. The default is, in this
+        order, the one given in the program (<code>accorcia_llm</code>, then the default LLM), the first LLM already
+        loaded in LM Studio, mercury-2 of Inception if its key is there. The instructions it receives are the flow
+        <code>accorcia_prompt</code> of the System 🔒 area (the examples: <code>esempi_prova</code>): you can look at them,
+        run them and copy them. On the modules of System there is no shortening: copy the module to another area.</p>
+    </section>
+
+    <section id="g-genera">
+      <h2>Generate with the LLM: modules and flows from a description</h2>
+      <p><b>How to use it.</b> Open the <b>Generate</b> tab (or press <i>Generate</i> in Modules or in Flows). Choose
+        <i>Module</i> or <i>Flow</i>, write in words what it must do, paste an example of the data if you like, choose the
+        area to save in (not System: it is read-only) and the LLM on the PC: the default is flint, the others are those
+        allowed on the page. Press <b>Generate</b>: you see the steps and then a preview. <b>Save in</b> writes to the
+        chosen area (if a module or a flow with that name is already there it asks first), <b>Open in the editor</b> takes
+        you to the area with what was generated and the example already in the test values, <b>Discard</b> throws it away.
+        Above the request there are some example requests to click; in the menu of the areas, <i>+ new area</i> creates
+        one on the fly.</p>
+      <p><b>Try, edit, optimize.</b> In the preview, <i>Try before saving</i> evaluates the module with the chosen
+        decision model on the test values, or runs the flow on its inputs (in the chosen area: the Save results blocks
+        write their row as always), and shows answers and blocks that went well. <i>Edit with the LLM</i> takes what is
+        there and adjusts it as you ask (“add a question about the language”, “save the priority too”), without starting
+        from scratch and with the same name: in a module what you do not ask to change stays identical (the input of a
+        JSON or conversation module is not changed this way, only by hand in the editor). <i>Optimize prompt and
+        questions</i> saves the module (or takes the new modules of the flow) and starts the <a href="#g-accorcia">Shorter
+        prompt</a> in the Modules tab, where you accept or discard the checked changes. The flow is drawn like the maps of
+        this guide; the list of blocks and wires is below.</p>
+      <p><b>A module.</b> The LLM chooses the name, the text of the input with the <code>{{variables}}</code> and the
+        questions (yes/no, choice or level) with options and levels, plus an example. The program repairs badly written
+        names and, if the draft is not right, has it corrected once.</p>
+      <p><b>A flow.</b> The LLM has in front of it the list of the blocks (fields, inputs and outputs of each one), the
+        modules of the area with their outputs and the rules of the wires, and it replies with one action at a time: it
+        creates the missing modules (Create module makes them, several together) or writes blocks and wires. The program
+        checks the flow as the canvas does and sends the errors back to it until it is right (at most three corrections;
+        then it keeps the proposal with the fewest errors and lists them for you). The positions on the canvas are
+        computed by the program. The new modules the flow uses are saved in the area at once, because without them the
+        check and Run would not work: for this reason, with a generated flow, the area can no longer be changed (Discard
+        and generate again in another one).</p>
+      <p><b>What to expect.</b> The LLM runs on the PC: the first time it is loaded (flint takes about 24 GB and the
+        program may unload other models to make room for it). A module is one reply, a flow usually two or three. Always
+        check the preview: you wrote questions and thresholds in words, the LLM translated them.</p>
+    </section>
+
+    <section id="g-cloud">
+      <h2>Models in the cloud: Inception</h2>
+      <p>Besides the decision models of LM Studio you can use <b>Mercury Decide</b> by Inception (inceptionlabs.ai), which
+        runs in the cloud: no GPU and no models to load on the PC, same questions (yes/no, choice, score), same
+        answers.</p>
+      <ol>
+        <li>Create an API key on platform.inceptionlabs.ai, under API Keys.</li>
+        <li>In the program on the PC open the <b>Inception (cloud)</b> tab, paste the key and press Check.</li>
+        <li>Here press Refresh list: <i>Inception mercury-decide (cloud)</i> appears. Choose it as the model of a module
+          or of a block. If in the program you choose Inception as the <b>default engine</b>, all the modules and the
+          blocks without a chosen model use it.</li>
+      </ol>
+      <p>The key stays on the PC: this page and the tunnel never see it. The texts and the images to evaluate, however,
+        leave the PC and reach Inception: for confidential data use a model of LM Studio.</p>
+      <p><b>Usage and credit.</b> At the top, next to the padlock, you see the tokens used and how much is left; move the
+        mouse over it (or tap) for the details: today, last request, last error. Inception does not tell the balance
+        through the API: the program adds up the tokens of every answer and takes them off the credit written in the
+        Inception tab (a new account has 100 million free tokens). If the credit runs out Inception replies with error 402
+        and the indicator turns red. Mercury Decide charges only for the input tokens: keep the prompts of the modules
+        used on many rows short.</p>
+      <p><b>Other cloud providers.</b> Besides Inception you can declare other services in the <code>config.json</code>
+        file of the program, with the key <code>cloud_providers</code>. Every provider is an external API: its models are
+        called <i>id/model</i> and appear in the lists like those of Inception, but only if its key is there (in the field
+        <code>api_key</code>, in the <b>Inception (cloud)</b> tab of the program — “Other cloud providers” section — or in
+        the environment variable with the id in upper case followed by <code>_API_KEY</code>). Without a key the provider
+        does not appear anywhere; a saved module that uses it gives the error “the API key is missing”. If a model
+        downloaded in LM Studio has the same name (<i>openai/gpt-oss-20b</i> with a provider whose id is
+        <code>openai</code>) the one on the PC is always used: for the models of the provider choose another id, e.g.
+        <code>openai-api</code>.</p>
+      <p>If you edit <code>config.json</code> by hand and an error is left (one comma too many is enough), the program
+        does not touch it, keeps a copy <code>config.json.bad-…</code> and writes the line to correct in the Activity.
+        Until you correct it and open the program again, no model is allowed on the page and Internet access does not
+        open.</p>
+      <pre>{
+  "cloud_providers": [
+    { "id": "acme", "label": "Acme",
+      "base_url": "https://api.example.invalid/v1",
+      "api_key": "",
+      "decision_model": "acme-decide",
+      "chat_models": ["acme-chat"],
+      "rate_per_minute": 500, "parallel": 8 }
+  ]
+}</pre>
+      <p><code>base_url</code> already includes the version (for example <code>/v1</code>): the program adds only
+        <code>/chat/completions</code> and <code>/decisions</code>. The <code>chat_models</code> are models compatible
+        with the OpenAI format and serve the <b>LLM</b> blocks of the flows. The <code>decision_model</code> must be
+        declared only if the provider offers a <code>/decisions</code> endpoint compatible with System One, like
+        Inception: only then can its model evaluate modules and module blocks, and can the provider become the <b>default
+        engine</b> (setting <code>decision_engine</code> with the id of the provider, or the buttons in the cloud tab). A
+        chat-only provider that is asked for a decision replies with an explicit error, without falling back on LM Studio.
+        <code>rate_per_minute</code> is the declared limit (it appears in the resource plan; on a 429 the program tries
+        again by itself) and <code>parallel</code> the suggested parallel requests. The usage of tokens is counted per
+        provider, in a file <i>id</i><code>_usage.json</code> next to the program. In <b>Allowed on the page</b> the cloud
+        models are ticked per provider, like those of Inception.</p>
+    </section>
+
+    <section id="g-llm">
+      <h2>Texts with an LLM</h2>
+      <p>The <b>LLM</b> block (Add to the canvas, Tools) has a language model write a text: a reply to the customer, a
+        summary, an email. Write the prompt with the <code>{{variables}}</code> (they become inputs, as in a module) and,
+        if you like, the system instructions; out come <i>text</i> and <i>token</i>. A typical use: the module decides
+        department and urgency, the LLM writes the reply with those values.</p>
+      <p>You choose the model in the block: an LLM downloaded in LM Studio (it loads by itself at the first run) or one of
+        Inception in the cloud. <b>Reasoning</b>: some models (Qwen3, intern-decision) “think” first, hundreds of tokens and
+        seconds more; usually leave it off. If the model runs out of tokens while it is thinking, the block says so. With
+        <b>Try the block</b> you try it alone with the values of the last run or of the Run section.</p>
+      <p>The default LLM also serves the <a href="#g-accorcia">Shorter prompt</a>: it writes the short versions of the
+        texts of a module, which the decision model then checks.</p>
+    </section>
+
+    <section id="g-gpu">
+      <h2>GPU memory and rows together</h2>
+      <p>Below the check of the flow, the <b>GPU memory and parallel requests</b> box lists the models the flow uses: how
+        much memory each one takes (measured the last time it was loaded, otherwise estimated), how many requests it makes
+        together and how many blocks use it. It says whether they all fit in the GPU together (if not, the PC unloads and
+        reloads the models between one block and the next: it works, but more slowly; whoever asks for the model just
+        unloaded waits for it to come back, and does not get an error) and how many rows of a CSV are best run together:
+        the parallel requests of the model divided by the blocks that use it, the smallest among all. “Rows together:
+        automatic” uses exactly that number. In the Modules view the same information is below the model.</p>
+      <p>The owner of the PC can decide which models can be used from here (HomeDecideck, Models tab, Allowed on the
+        page): the others do not appear in the lists and a block that asks for them gives an error.</p>
+      <p>When a second version of a model is downloaded on the PC, LM Studio renames both of them (<i>name</i> becomes
+        <i>name@q4_k_m</i> and <i>name@q8_0</i>): modules and flows saved with the previous name keep using the previous
+        version. The new one is not allowed until the owner ticks it.</p>
+    </section>
+
+    <section id="g-best">
+      <h2>Good practices: faster flows</h2>
+      <p>A flow goes in parallel where it can and in series only where one block has to wait for the other. This is how you
+        build it to go faster:</p>
+      <ol>
+        <li><b>Independent questions in the same module</b>, not in separate modules: they leave in a single request. With d1
+          one question costs about 49 ms, three questions in the same module about 75 ms. In the first example department,
+          urgency, refund and angry are already in a single module. With long texts the program splits the questions of the
+          module into parallel calls by itself (<a href="#g-velocita">Module speed</a>).</li>
+        <li><b>Modules in series only if the second one really uses the answer of the first</b>, that is when it has a
+          <code>{{variable}}</code> that comes from there. Otherwise leave them independent: they start together.</li>
+        <li><b>Use the conditions as a filter.</b> A module behind a branch is skipped when the branch is not taken: if the
+          refunds module is needed only in 25% of the cases, 75% of the rows cost one module instead of two.</li>
+        <li><b>The slow model behind the fast one.</b> First a check with d1 (about 50 ms), then Clef (about 125 ms, only 4
+          requests together) only on the branch that really needs it.</li>
+        <li><b>HTTP requests go in parallel with the modules</b> if they do not depend on them. Put them in series only
+          when they send a result of the module, as in the ticket example.</li>
+      </ol>
+      <p>With a CSV, at maximum speed, Rows together on automatic uses all the slots of the model. Beyond about 16
+        evaluations together (rows × blocks in parallel) the speed no longer grows: only the wait of each one does.
+        Measured with d1: 10,000 requests with one question in about one minute, with three questions in about four.</p>
+    </section>
+
+    <section id="g-examples">
+      <h2>Ready-made examples</h2>
+      <p>Create an example with one click: its modules and the flow are saved, and the flow opens on the canvas with the test
+        values already written. The modules you already have with the same name are not touched.</p>
+      <p>The diagram of every example is drawn from the flow itself, from left to right. Solid wires carry a value and
+        have its name above them; the dashed ones are the <i>true</i> and <i>false</i> branches of a condition and arrive
+        at the blue dot at the top, the one that activates the block. Long wires pass below the blocks.</p>
+      <div id="guide-examples" class="examples"></div>
+    </section>
+
+    <section id="g-save">
+      <h2>Saving the results</h2>
+      <p>The <b>Save results</b> block goes at the end of the flow: at every run that reaches it, it adds a row to a file
+        on the PC, in the <code>risultati</code> folder next to the program. It works with a CSV too: one row of the file
+        for every row that is run.</p>
+      <dl>
+        <dt>Columns</dt><dd>pull a wire from an output to the <b>new column</b> dot: a column with the same name is
+          created, and you can rename it. A column without a wire can have a fixed value.</dd>
+        <dt>Values</dt><dd>as a variable receives them: sì (yes) or no, the chosen option, the name of the level; the text
+          for the HTTP requests and the fields of the Input. The first column, <code>quando</code> (when), has date and
+          time.</dd>
+        <dt>File</dt><dd>without a name it uses the one of the flow. CSV with the semicolon, which Excel opens with the right
+          accents, or JSONL (one JSON object per line). If you change the columns, the new rows go to another file
+          (<code>name_2.csv</code>) instead of mixing with the old ones.</dd>
+        <dt>Only in some cases</dt><dd>bring a true or false branch to the blue dot at the top: the row is saved only on that
+          branch.</dd>
+      </dl>
+      <p>The files are downloaded from the Run section, in <b>Files saved on the PC</b>, or opened on the PC with <b>Open the
+        results</b> in the Models tab of the program. If the file is open in Excel the save fails: close it and try
+        again.</p>
+    </section>
+
+    <section id="g-parse">
+      <h2>Reading a response</h2>
+      <p>The <b>Read the response</b> block takes a text and, if it is a JSON or a key=value list, pulls out the values
+        you need. Usually it receives the <b>response</b> of an HTTP request, but any output or a field of the Input will
+        do. Every value becomes an output to connect to a condition, to a module, to another request or to Save
+        results.</p>
+      <dl>
+        <dt>Text</dt><dd>pull a wire to the text dot; without a wire you can write a fixed text. If there is a single HTTP
+          request on the canvas, the wire from its response is already connected.</dd>
+        <dt>Format</dt><dd><b>automatic</b> reads a JSON (an object <code>{...}</code> or a list <code>[...]</code>),
+          otherwise key=value pairs: <code>a=1&amp;b=2</code> or one pair per line. You can also ask for JSON only or
+          key=value only.</dd>
+        <dt>Fields</dt><dd>a name and a path, such as <code>ticket.id</code>, <code>list[0].name</code> or
+          <code>list[-1]</code> for the last element. With an empty path the whole text that was read comes out.</dd>
+      </dl>
+      <p>Outputs: <b>valid</b> (yes if the text was read), <b>format</b> (json, form or text), then for every field its
+        value and <b>name_exists</b> (stored as <code>name_esiste</code>, as the API and saved flows write it), yes if the path
+        is there. A missing field comes out empty, and a null value counts as missing. Numbers stay numbers, so a
+        condition can use ≥ and &lt;; objects and lists come out in JSON.</p>
+      <p>Example: the service replies <code>{"ticket": {"id": 7, "queue": "billing"}}</code>. With the fields
+        <code>queue</code> = <code>ticket.queue</code> and <code>id</code> = <code>ticket.id</code>, the condition
+        "queue = billing" activates the right module and "id_exists = no" tells you that the ticket was not created.</p>
+      <p>The HTTP request also extracts values from its JSON. In addition this block reads any text, key=value too, and tells
+        whether a value is there.</p>
+    </section>
+
+    <section id="g-tools">
+      <h2>Merge, Switch, Transform text, Calculate, Browser</h2>
+      <p>The first four are tools with no models and no GPU: they run on the PC in an instant and do not weigh on the memory.
+        Browser opens a real web page. Like the other blocks they have the activate dot at the top, the cards when the mouse
+        passes over them and their columns in the CSV of the results.</p>
+      <dl>
+        <dt>Merge</dt><dd>you create its inputs by pulling a wire to the “new input” dot (or with + new input and a fixed
+          value). <b>First available</b> brings together the branches of a condition or of Switch: it passes on the first
+          input, in order, that arrived from a block that was run, and tells which one (outputs value and from); an input
+          with a fixed value is always available and works as a fallback. <b>Text</b> composes a text with the
+          <code>{{variables}}</code>, such as <code>Order {{order}}, department {{department}}</code>. <b>JSON</b> makes
+          an object with one key per input: send it to an HTTP request by writing only <code>{{json}}</code> in the JSON
+          body. Merge runs if at least one input arrives: the skipped branches count as empty in the text and as null in
+          the JSON.</dd>
+        <dt>Switch</dt><dd>one branch for every value, in place of many conditions in a row. When you connect a choice
+          (e.g. department), a yes/no or a level the branches are created by themselves; for a free text you write them.
+          In addition there is always the branch <b>other</b>, for everything else. Upper case, lower case and spaces at
+          the sides do not count, numbers are compared as numbers (200 = 200.0). Only one branch is activated: bring every
+          branch to the activate dot of the blocks to run in that case, and bring the branches back together with
+          Merge.</dd>
+        <dt>Transform text</dt><dd>one operation on the text it receives: <b>extract</b> with a regular expression (e.g.
+          <code>[A-Z]-\d{4}</code> finds A-1042; with a group between parentheses only the group comes out),
+          <b>replace</b>, UPPER CASE, lower case, Title Case, <b>clean</b> spaces and line breaks, <b>cut</b> to the first N
+          characters, <b>conversion table</b> (billing → desk 3). Outputs: text and found (yes/no), to be checked with
+          a condition, for example “if there is no order number”.</dd>
+        <dt>Calculate</dt><dd>a formula with the names of the inputs: <code>+ - * / %</code>, parentheses and
+          <code>min max media somma arrotonda(x, digits) abs</code> (media = average, somma = sum, arrotonda = round), for
+          example <code>urgency * 2 + refund</code>. A yes/no answer of a module is worth its probability (from 0 to 1), a
+          level its position (0 the lowest), yes/no is worth 1 or 0, a text such as 3,5 is worth 3.5; a choice is not a
+          number and the check says so. Output: result, to use with a condition or Switch. If it cannot be calculated
+          (division by zero, a text that is not a number) the block ends in error with the reason and the ones after it
+          are skipped.</dd>
+        <dt>Browser</dt><dd>opens a page in <b>Chrome on the PC</b>, the real one, with the window <b>minimized</b> and a
+          <b>temporary profile</b>: no cookies, passwords or sign-ins of yours, and the folder is deleted at the end.
+          Every row starts from a clean context, like a new incognito window. Write the address, with variables too
+          (<code>https://www.example.com/search?q={{text}}</code>: at the beginning a variable can be the whole address,
+          elsewhere it is encoded), and what to wait for: <b>page loaded</b>, <b>network idle</b> (for the pages that load
+          their data afterwards), <b>an element</b> that appears or a fixed time, within the maximum number of seconds.
+          The <b>actions</b> are done in order: click an element, type in a field, a key (Enter, Tab, arrows...), scroll
+          to the bottom (for the lists that grow) or wait; if a click or Enter opens another page, the block waits until
+          it is loaded. Then it reads: the <b>text</b> of the page, the HTML, the <b>elements</b> chosen with a CSS
+          selector (the text, the value of a field, a link such as <code>href</code>, another attribute, or all the
+          elements as a JSON list), a JS expression and a <b>screenshot</b>, to bring to the images dot of a module whose
+          decision model looks at images. Outputs that are always there: status, ok, title and url. <b>Light page</b> does
+          not download images, fonts and video: faster when the screenshot is not needed. Text and HTML pass up to 1 MB,
+          like the HTTP response. It has the same protection of the home network as the HTTP block: it does not open the
+          PC itself nor the devices at home, unless you allow it. With a CSV Chrome stays open between one row and the
+          next (several pages together, each one isolated) and closes by itself after 2 minutes without pages.
+          <b>Example</b>: address <code>https://www.example.com/search?q={{product}}</code>, wait for “an element”
+          <code>.result</code>, element to read <code>price</code> with the selector <code>.result .price</code>: with a
+          CSV of products, the price output ends up in a column of Save results, one row per product.</dd>
+      </dl>
+      <p>The example <b>example_tools</b> among the ready-made examples uses Merge, Switch, Transform and Calculate.</p>
+    </section>
+
+    <section id="g-loop-video">
+      <h2>Loop and Video: a saved flow, repeated</h2>
+      <p><b>The body.</b> Loop and Video run another saved flow, the <i>body</i>, several times: you choose it by name in
+        the block. The check makes sure that the body exists, that it is not the flow itself, that it has no errors and
+        that the chosen output (<code>id.output</code>, e.g. <code>m1.ready</code>) is there; at most 3 bodies one inside
+        the other. The GPU plan counts the models of the body too. The photos of Run reach the body too.</p>
+      <dl>
+        <dt>Loop</dt>
+        <dd>Repeats the body round after round. The body receives the inputs of the Loop plus <code>precedente</code> (the
+          output of the round before) and <code>giro</code> (the round: 1, 2, 3...): give two input fields of the body
+          exactly these names. It stops with the <i>terminator</i>: <i>json</i> (the body gives a JSON with a field that
+          says enough, e.g. <code>{"status": "ok", "data": ...}</code>) or <i>decision</i> (the answer of a module of the
+          body: yes/no or a value that reaches the threshold, also from a separate output, “Output that decides”).
+          <i>Rounds at most</i> (<code>max_giri</code>) sets a ceiling; with an error the Loop stops or goes on (<i>If a
+          round fails</i>, <code>errori</code>). Every round stays saved in <code>tmp/&lt;loop_id&gt;/iter-NNN</code>.
+          Outputs: data, last, outcome, completed, rounds, folder.</dd>
+        <dt>Video</dt>
+        <dd>Extracts the frames of a file in assets, of an http/HLS address or of a stream (rtsp, rtmp, webcam: the one of
+          the PC only if you allow it in the program, Internet access tab): all, one every N or one every T seconds, up to
+          the number in <i>At most</i> (<code>max_fotogrammi</code>). With a body, every frame runs it once (on the images
+          dot of the modules and on the image inputs of Depth and Brain activity), several at a time (<i>Together</i>,
+          <code>paralleli</code>), results in order. In <i>real time</i> the last frame is always taken and the skipped
+          ones are counted. If the body fails, or you press Stop, the extraction stops at once too; with <i>If a frame
+          fails</i> (<code>errori</code>) on “go on” the other frames go ahead and in the results, in place of the failed
+          one, there is <code>{"errore": "frame 4: ..."}</code>. The source can arrive from a wire on the “source” input
+          (it wins over the written field). Outputs: image (the first frame), results (JSON list: over 1 MB the first ones
+          that fit, all of them in the folder), frames, skipped, failed, folder, outcome.</dd>
+        <dt>The output of the body</dt>
+        <dd>It applies to Loop, Video, Speech and Call. If the chosen output is on a branch that is not taken this time
+          (e.g. “if there is a person, describe them” and the person is not there) it arrives empty, it is not an error. A
+          block in error makes the body fail, unless a Merge in “first available” mode further on goes ahead with another
+          input. Without a choice the first output of the last block that was run comes out, in the order of the flow.
+          With Stop the blocks of the body that have not started yet no longer start.</dd>
+      </dl>
+    </section>
+
+    <section id="g-previsione">
+      <h2>Forecast: the next values of a series with Timestral</h2>
+      <p><b>What it is.</b> The <b>Forecast (Timestral)</b> block predicts how a series of numbers goes on: sales,
+        consumption, prices, temperatures, visits. It uses Timestral, a model for time series that runs on the PC (on the
+        GPU if there is one) and needs no training: it reads the history and predicts. The first use loads it in a few
+        seconds, then a forecast takes tens of milliseconds; after a quarter of an hour without forecasts it is unloaded
+        by itself.</p>
+      <p><b>When it is there.</b> Only if it is allowed on the PC: in HomeDecideck, Models tab &gt; <i>Allowed on the
+        page</i>, <i>Time series forecasts</i> group (with “All” it is already allowed), and if the model is in the folder
+        models/timeseries_forecasting/TIMESTRAL. Then it appears in the palette of the flows and, the first time, the
+        program creates the <b>Time series</b> area with the examples.</p>
+      <p><b>What it receives.</b> On <i>series</i> the numbers: <code>12, 15, 14, 18</code>, one per line, a CSV (the last
+        column with numbers counts; where it is empty there is a gap) or a JSON, for example the response of an HTTP
+        request (<code>[[time, value], ...]</code> or <code>{"prices": [...]}</code>; for rows or objects with several
+        values choose the field in Advanced). At least 8 values are needed; the empty ones are gaps. The
+        <i>covariates</i>, optional, are other series with the same steps that help to predict (promotions, temperature,
+        volume).</p>
+      <p><b>What comes out.</b> <i>forecast</i>, <i>low</i> and <i>high</i> are JSON lists step by step (the median and
+        the chosen band); <i>next</i>, <i>final</i> and <i>last</i> are numbers; <i>change</i> is the difference in %
+        between the last value and the final one (if the last is 0, compared with the average of the series); <i>trend</i>
+        is up, down or stable (within the threshold; stored as <code>sale</code>, <code>scende</code>,
+        <code>stabile</code>); <i>prob_up</i> is the probability that at the end of the horizon the value is above the
+        last one, handy in a condition (≥ 0.7); <i>uncertainty</i> is the width of the band in % of the final value.</p>
+      <p><b>The examples of the Time series area.</b> Two simple ones (forecast to a CSV; alarm if a rise is likely) and
+        five mixed ones: temperatures from Open-Meteo with an LLM that describes them, prices of a cryptocurrency from
+        CoinGecko sorted by trend, consumption with a module that decides whether an intervention is needed, sales with
+        the promotions as a covariate and a module for the reorder, two series compared with Calculate.</p>
+    </section>
+
+    <section id="g-profondita">
+      <h2>Depth: how far away every point of a photo is</h2>
+      <p><b>What it is.</b> The <b>Depth (photo)</b> block estimates in meters the distance of every point of a photo with
+        Depth Anything V2, on the PC (on the GPU if there is one). There are two models: one for <i>indoor</i> (rooms) and
+        one for <i>outdoor</i> (streets, landscapes), in the folder models/depth_estimation/DEPTH; in the block choose the
+        one for the photo. The first use loads the model in a few seconds, then a photo is measured in less than a tenth
+        of a second. They are estimates from a single photo: good for near/far and for comparisons, not like a tape
+        measure.</p>
+      <p><b>When it is there.</b> Like Forecast: only if it is allowed on the PC (Models tab &gt; <i>Allowed on the page</i>,
+        <i>Depth of photos</i> group) and if the models are in models/depth_estimation/DEPTH.</p>
+      <p><b>Where the photo comes from.</b> From the <i>image</i> input: the screenshot of a Browser block, a frame of the
+        Video, the map of another Depth, a file of the assets folder (<code>foto/kitchen.jpg</code>) or an https address.
+        Without a wire it uses the photo uploaded in <b>Run</b>: there <i>Upload photo</i> uses it only for the runs of
+        now (it does not stay anywhere); with <i>save it on the PC</i> it stays in assets/foto, it can be chosen from the
+        list of the saved photos and a block reads it by name. <i>Delete from the PC</i> removes it. The photos of phones
+        held upright reach all the blocks and the models the right way up; the transparent ones are put on a white
+        background.</p>
+      <p><b>What comes out.</b> <i>map</i> is the colored image (red near, blue far) and goes to the images dot of a
+        module, which looks at it that way; <i>near</i>, <i>far</i> and <i>average</i> are meters; <i>at_point</i> is the
+        distance at the chosen point (x, y in percent: 50, 50 is the center); <i>left</i>, <i>center</i> and <i>right</i>
+        are the typical distances of the three thirds, handy for “is there an obstacle ahead?”; <i>grid</i> is an 8×8
+        table in meters. With <i>save</i> in the block the photo, the map and the numbers stay in risultati/profondita
+        (output <i>file</i>).</p>
+      <p><b>The examples of the Depth area.</b> <i>depth_obstacles</i>: a photo uploaded in Run, the distances, the module
+        <i>rate_space</i> (with d1-3b, which sees images) looks at photo and map and says whether there is an obstacle
+        ahead and where there is room. <i>depth_video</i>: a video frame by frame; the Video block takes one frame per
+        second from a file in assets, an address or the webcam (<code>webcam:Name</code>, to be allowed in the program)
+        and runs <i>depth_frame</i> on each one, two together: there Depth measures the frame, the module looks at the map
+        and a JSON measurement comes out; at the end an LLM tells what is in front of the camera and when obstacles
+        appear.</p>
+      <p><b>The GPU memory.</b> Timestral and Depth Anything run inside the program, not in LM Studio. The <i>GPU
+        memory</i> box of the flow counts them together with the models of LM Studio (“in the program”): memory measured
+        on your PC after the first use (estimated before), plus the CUDA context of the program the first time. They are
+        unloaded by themselves after 15 minutes without use and, if a model of LM Studio about to be loaded would not fit,
+        before it: at the next use they are loaded again in a few seconds.</p>
+    </section>
+
+    <section id="g-php">
+      <h2>PHP analysis: the code sifted before the decision model</h2>
+      <p><b>What it is.</b> The <b>PHP analysis</b> block makes a static security analysis of a PHP file on the PC, in
+        Python (PHP is not needed): it reads the code by tokens as PHP does, so the names of functions inside strings and
+        comments do not count, and counts the sensitive functions by category: execution of code or commands (eval, exec,
+        system...), decoding used to hide code (base64_decode, gzinflate...), dynamic calls ($f(...), call_user_func,
+        $$variables), files and network, user input ($_GET, $_POST...) and suspicious signs (error_reporting(0), long
+        base64 strings, chains of chr(), very long lines). Combinations weigh more: execution + decoder + input close
+        together (or in the same short file) is the classic pattern of a webshell; in a large file the same pieces
+        scattered far apart are not.</p>
+      <p><b>The verdict.</b> CLEAN, REVIEW or SUSPICIOUS, with the thresholds chosen in the block (15 and 40). SUSPICIOUS
+        needs a strong sign (an execution, user data in a dynamic call, a webshell pattern): files, network, callbacks and
+        decoding alone reach REVIEW at most. Tested on real files: WordPress comes out CLEAN or REVIEW. It is heuristic: a
+        high score means “it deserves a review by hand”, not “it is malware”, and false positives are normal. It is used
+        to predict what Wordfence or Imunify will flag, it does not replace them.</p>
+      <p><b>Before the decision model.</b> The outputs <i>summary</i> and <i>excerpt</i> go into the variables of a
+        module: the decision model reads the report and only the flagged lines with some context, not the whole file. So a
+        file of thousands of lines costs a few hundred tokens. In the examples of the php area (<i>php_audit_static</i>,
+        with the code pasted in or from a CSV with the columns file_name and code, and <i>php_audit_static_url</i>, with
+        the code downloaded from an address) a CLEAN file does not even go to the module: the verdict is saved and that is
+        all.</p>
+    </section>
+
+    <section id="g-tribe">
+      <h2>Brain activity (TRIBE v2): how the brain reacts to a video</h2>
+      <p><b>What it is.</b> The <b>Brain activity (TRIBE)</b> block uses TRIBE v2 by Meta, on the PC, to predict the
+        activity of the cortex of an <i>average subject</i> watching a video, listening to an audio or seeing a photo
+        (20,484 points per second). It translates it into 18 constructs (attention, valence, salience, language,
+        memorability, persuasion, empathy...), into combined indexes (engagement, impact, efficiency, persuasion_index,
+        social_understanding), into three verdicts (valence, approach, wanting) and into signals per second, in CSV and
+        JSON. The model is in models/brain_encoding/TRIBEV2 with its own Python and runs in a separate process: when the
+        analysis is over the GPU is free again.</p>
+      <p><b>When it is there.</b> Only if it is allowed on the PC (Models tab &gt; <i>Allowed on the page</i>, <i>Brain
+        activity</i> group) and if the folder of the model is there. License of TRIBE v2: CC BY-NC (non-commercial).</p>
+      <p><b>What it receives.</b> On the <i>file</i> input: a file of the assets folder (<code>video/ad.mp4</code>,
+        <code>audio/voice.mp3</code>, <code>foto/poster.jpg</code>), an https address or an image from a wire (a
+        screenshot of the Browser, a frame of the Video). A photo becomes a still video of a few seconds. With the media
+        <i>text</i> the text itself arrives, read aloud by Google's speech synthesis (it needs the Internet: the text
+        leaves the PC). Without a wire it uses the photo uploaded in <b>Run</b>.</p>
+      <p><b>How to read the numbers.</b> Every construct is compared with random groups of regions of the <i>same</i>
+        stimulus, made like it (the same contiguous pieces of cortex): 0 means like the typical cortex, +1 above 84% of
+        the random groups, −1 below. So it works on a single video, without an archive to compare with. For every
+        construct there are also the hook in the first seconds, the peak, the strongest drop (from second to second) and a
+        confidence on that video. The PROXY constructs (negativity, arousal, wanting, memorability, faces, aesthetics,
+        empathy) do not see deep structures such as amygdala and accumbens. They are relative comparisons: they do not
+        tell how much an ad sells.</p>
+      <p><b>What comes out.</b> <i>summary</i> (a few lines to give to a module or to an LLM), <i>weak_points</i> (where
+        the key constructs drop), <i>transcript</i>, <i>signals_csv</i> (one second per row), <i>constructs_csv</i> (one
+        row per construct), <i>json</i> (everything) and, with <i>save</i>, the same files in risultati/tribe (output
+        <i>file</i>).</p>
+      <p><b>Times.</b> About 10 seconds of computing for every second of video on the GPU, plus a minute to load the
+        encoders: a one-minute ad takes about ten minutes; ~15 GB free on the GPU are needed. The same file is not
+        computed again: the second time it comes out of the cache at once. One analysis at a time.</p>
+      <p><b>The examples of the TRIBE area.</b> <i>tribe_signals</i>: a file goes through TRIBE and the signals are saved
+        in CSV and JSON. <i>tribe_ad_judgment</i>: the module <i>tribe_ad_judgment</i> reads the summary and says whether
+        the ad hooks, whether it holds and where to cut. <i>tribe_photo</i>: the photo uploaded in Run judged like a
+        poster.</p>
+    </section>
+    <section id="g-voce">
+      <h2>Speech (microphone): what you say becomes text, while you say it</h2>
+      <p><b>What it is.</b> The <b>Speech (microphone)</b> block uses Voxtral Mini 4B Realtime by Mistral, on the PC, to
+        transcribe speech in real time (Italian, English and other languages). The model is in
+        models/automatic_speech_recognition/VOXTRAL_REALTIME and takes ~9 GB of the GPU while it is loaded.</p>
+      <p><b>When it is there.</b> Only if it is allowed on the PC (Models tab &gt; <i>Allowed on the page</i>, <i>Speech
+        recognition</i>) and if the folder of the model is there. Apache 2.0 license.</p>
+      <p><b>From the microphone.</b> With a Speech block in the flow, the <i>Microphone</i> section appears in <b>Run</b>:
+        press <b>Talk</b>, the browser asks for permission, speak. The text appears while you talk; it stops with
+        <b>Stop</b>, after the seconds of <i>Silence</i> chosen in the block or at the <i>maximum</i>. The microphone
+        works with the page in https (the tunnel) or opened on this PC (127.0.0.1). The audio travels encrypted like
+        everything else.</p>
+      <p><b>From a file.</b> With a file on the <i>audio</i> input (in the assets folder, e.g.
+        <code>audio/meeting.mp3</code> or a video, or an https address of the file, not of a playlist) it transcribes it
+        in full, from a CSV too.</p>
+      <p><b>For every sentence.</b> With a flow in <i>For every sentence run</i>, every complete sentence (ended with . ?
+        !) runs that flow while you are still talking: it receives <code>frase</code> (the sentence) and
+        <code>numero</code> (its number), to be put with these names among its input fields, plus the inputs of the block.
+        Its outputs, one per sentence, come out of <i>results</i>.</p>
+      <p><b>What comes out.</b> <i>text</i> (all of it), <i>sentences</i> (JSON list), <i>n_sentences</i>, <i>words</i>,
+        <i>duration</i> (seconds listened to) and <i>results</i>.</p>
+      <p><b>The examples of the Speech area.</b> <i>speech_dictation</i>: dictate and the text goes to a CSV.
+        <i>speech_summary</i>: an LLM sums up what you said. <i>speech_commands</i>: every sentence goes through the
+        module <i>voice_command</i> (reminder, question, note; urgent or not) while you talk. <i>speech_file</i>: an audio
+        or video file transcribed.</p>
+    </section>
+    <section id="g-musica">
+      <h2>Music: a song from a style and lyrics</h2>
+      <p><b>What it is.</b> The <b>Music</b> block uses YuE2 (m-a-p), on the PC: from a style and lyrics it makes a sung
+        song, 48 kHz stereo, in risultati/musica (.wav or .flac). It is there when <i>Music</i> is allowed on the PC and
+        the model is in models/text_to_audio/YUE2. License of the weights: CC BY-NC 4.0, that is non-commercial use: for
+        other uses read the license of the model.</p>
+      <p><b>Style and lyrics.</b> In the style put genre, voice, instruments, language and tempo (“English pop, female
+        vocal, acoustic guitar, 100 BPM”). The lyrics have the sections in square brackets: <code>[Verse]</code>,
+        <code>[Chorus]</code>… Empty lyrics = instrumental. Lyrics sung in Italian are easy to understand too.</p>
+      <p><b>Duration.</b> It is decided by the score that the model writes before playing: ~1 minute for a verse and a
+        chorus of four lines. With <i>at most</i> it stops there and fades out (<i>truncated</i> = yes). It takes ~0.4 s
+        of computing for every second of song; the first time the model starts up (a few seconds) and stays ready for 15
+        minutes.</p>
+      <p><b>Combinations.</b> The lyrics from an LLM (example <i>music_from_theme</i>); the seed from the round of a Loop
+        to get different versions (<i>music_variants</i>); the <i>music_score</i> of a Music block on the input with the
+        same name of another one for the same melody in another style (<i>music_two_styles</i>); the <i>audio</i> file to
+        the Speech block to hear the words again or to Brain activity for the predicted reaction.</p>
+      <p><b>GPU.</b> The process keeps the model in RAM (~9 GB) and uses the GPU only while it sings (~12 GB, ~6 GB with
+        <i>little memory</i>). At every song, if there is not enough room, it unloads the other models of the program; those
+        of LM Studio no: if there is no room it says so.</p>
+    </section>
+    <section id="g-testo3d">
+      <h2>Text to 3D: a 3D object from a sentence</h2>
+      <p><b>What it is.</b> The <b>Text to 3D</b> block uses TRELLIS-text by Microsoft (MIT license), on the PC: from a
+        sentence it makes a 3D object with its colors (a <code>.glb</code> file, it opens with Blender, with 3D Viewer of
+        Windows or in the browser) and a preview. It is there when <i>Text to 3D</i> is allowed on the PC and the model is
+        in models/text_to_3d/TRELLIS.</p>
+      <p><b>In English.</b> TRELLIS understands only English (“a red wooden chair”, “an old green camping lantern”): a
+        sentence in Italian gives an object that has nothing to do with it. To write in another language put an LLM block
+        that translates before it (the example <i>text3d_any_language</i>). Shape, material and color matter; long
+        sentences are cut.</p>
+      <p><b>Quality and seeds.</b> Low ~4 s (light mesh), medium ~7 s, high ~8 s (denser mesh). The same seed and the same
+        sentence give the same object; by changing the seed (from a wire too, for example the round of a Loop) you get
+        variants.</p>
+      <p><b>GPU.</b> The model runs in a separate process: the first time it starts up (~22 s), then it stays ready and
+        shuts down by itself after 10 minutes without objects, freeing the GPU (~7 GB while on, up to ~15 GB while it
+        makes an object). At every object, if there is not enough room, it unloads the other models of the program; those
+        of LM Studio no: if there is no room it says so.</p>
+      <p><b>What comes out.</b> <i>preview</i> (image: it goes to a module, to Classify, to Mask), <i>glb</i> (the file in
+        risultati/3d), <i>vertices</i>, <i>faces</i>, <i>seconds</i>, <i>seed</i>.</p>
+      <p><b>The examples of the 3D area.</b> <i>text3d_object</i>, <i>text3d_any_language</i> (an LLM that translates),
+        <i>text3d_variants</i> (a Loop with one seed per round), <i>text3d_catalog</i> (Read the response takes the first
+        object of a JSON list).</p>
+    </section>
+    <section id="g-python">
+      <h2>Python: a function of yours becomes a block</h2>
+      <p><b>What it is.</b> The <b>Python</b> block runs a function written in a file of the <code>funzioni</code> folder
+        of the PC (next to the program). Every public function of every file is a block: its <i>parameters</i> are the
+        inputs, its <i>return</i> the outputs. The page chooses the function and connects it, but it cannot write or
+        change the code without approval: the files are edited on the PC (the program reads them again by itself), or from
+        the page with <b>New function</b> or <b>Edit the file</b> in the block, after the <b>password</b> of the code
+        asked for in a box. There is no default password: it is chosen by whoever uses the PC in HomeDecideck (Models tab
+        &gt; Allowed on the page, next to Python functions, or <code>--python-password set</code> from a terminal); until
+        there is one, nothing can be written from the page. The PC checks it; it stays unlocked for 15 minutes; after 5
+        wrong passwords everything is locked for 15 minutes; the previous version of every file stays in
+        <code>funzioni/.versioni</code>. Careful: whoever knows this password can run any code on the PC; do not use the
+        one of the page.</p>
+      <p><b>Inputs.</b> One parameter per input; with a default value (<code>percentage: float = 10</code>) it is
+        optional. The type of the annotation converts the value: <code>int</code>, <code>float</code> number (“3,5” too),
+        <code>bool</code> yes/no, <code>str</code> text, <code>list</code>/<code>dict</code> JSON (“1, 2, 3” too),
+        <code>Image.Image</code> an image (screenshot, cutout…).</p>
+      <p><b>Outputs.</b> A single value comes out on <i>result</i>; <code>-&gt; tuple[float, float]</code> gives
+        <i>risultato_1</i> and <i>risultato_2</i> (result 1 and 2); a <code>TypedDict</code> or <code>NamedTuple</code> of
+        the same file gives one output per field; a <code>return {"a": …, "b": …}</code> with always the same keys gives
+        the outputs a and b. Lists and dicts come out as JSON, images as images, bool as yes/no (they go straight into a
+        Condition).</p>
+      <p><b>Fast and safe.</b> The functions run in separate processes that are already prepared: after the first call
+        they cost only their own time (fractions of a millisecond for a calculation). An error comes back to the block
+        with the line of the file; a function that does not finish is stopped at the time limit (30 s) or with Stop. A
+        changed file is valid at once, even if it is a helper module imported by another one. The block can be taken away
+        from the page in the allowed ones (Python functions). In the folder there are the examples <code>numeri.py</code>,
+        <code>testi.py</code>, <code>immagini.py</code> (numbers, texts, images).</p>
+      <p><b>The examples of the Python area.</b> <i>python_quote</i> (VAT and discount), <i>python_http_statistics</i>
+        (statistics of the numbers that arrived from a request), <i>python_text</i> (key words and counts, with a
+        Condition), <i>python_photo</i> (average color and brightness of the photo, with Classify if it is there).</p>
+    </section>
+    <section id="g-visione">
+      <h2>Vision: removing the background, finding objects, giving a label to a photo</h2>
+      <p><b>What they are.</b> Three blocks that look at a photo, on the PC: <b>Mask</b> removes the background (BiRefNet
+        for objects and people, MODNet for portraits), <b>Detect</b> finds the objects you write in words even if the
+        model has never seen them (OmDet-Turbo fast, LLMDet accurate), <b>Classify</b> tells which written label the photo
+        matches (SigLIP 2, multilingual). They are there when <i>Vision</i> is allowed on the PC (Models tab &gt;
+        <i>Allowed on the page</i>). Licenses: MIT and Apache 2.0.</p>
+      <p><b>The photo.</b> It arrives on <i>image</i>: a screenshot of the Browser, a frame of the Video, the map of
+        Depth, the cutout of another block, a file in assets (<code>foto/shoe.jpg</code>) or an https address. Without a
+        wire they use the photo uploaded in <b>Run</b>.</p>
+      <p><b>The labels.</b> They are written separated by commas (“person, dog, red car”). Detect reads English and
+        translates by itself the common words written in Italian; Classify understands both languages. They can also
+        arrive from a wire on <i>labels</i>, for example from the reply of an LLM.</p>
+      <p><b>How they combine.</b> <i>Detect.cutout</i> (the most certain object) goes to Classify or to Mask;
+        <i>Mask.subject</i> goes to Classify or to a module (images dot); <i>Classify.class</i> and <i>Detect.best</i> are
+        choices among the written labels, so Switch makes one branch of each; <i>found</i> (yes/no) goes to a Condition.
+        Inside the body of a Video they work on every frame.</p>
+      <p><b>Speed.</b> The model is loaded at the first use (a few seconds) and stays ready for 15 minutes: Mask ~0.1 s
+        per photo, Detect and Classify a few hundredths of a second. Classify keeps the labels it has already seen ready:
+        one photo after the other costs only the photo.</p>
+      <p><b>The examples of the Vision area.</b> <i>vision_cutout</i>, <i>vision_count</i> (with Condition),
+        <i>vision_sort_photos</i> (Classify + Switch), <i>vision_car_color</i> (Detect → cutout → Classify),
+        <i>vision_product_card</i> (Mask + Classify + Merge JSON), <i>vision_video_people</i> (Detect on every frame of a
+        Video), <i>vision_web_page</i> (Browser + Classify).</p>
+    </section>
+    <section id="g-chiamata">
+      <h2>Call: a spoken conversation with a flow, in a loop</h2>
+      <p><b>What it is.</b> The <b>Call (speech in a loop)</b> block makes the flow someone you talk to, as in a phone
+        call: you talk, when you pause your turn goes to the flow chosen in <i>Who replies</i>, its reply is read aloud
+        (the speech synthesis of the browser) and the microphone listens again. It uses the same model as the Speech block
+        (Voxtral, on the PC) and it is there when speech is there.</p>
+      <p><b>How to use it.</b> In <b>Run</b>, <i>Microphone</i> section: <b>Call</b>. The conversation appears below, your
+        turns on the right and the replies on the left. While the page is talking the microphone sends silence (no echo).
+        It ends with <b>Hang up</b>, by saying one of the <i>closing words</i> (hang up, end the call...), after the
+        seconds of <i>silence</i> or at the maximum length. <i>Pause</i>: how many seconds of pause close your turn (1.2
+        by default); <i>Greeting</i>: the first sentence, said before you talk.</p>
+      <p><b>Who replies.</b> Any saved flow: it receives <code>frase</code> (what you said in this turn),
+        <code>numero</code> (the turn) and <code>storia</code> (the conversation so far) plus the inputs of the block; its
+        output (the last one, or the one chosen in Advanced) is the reply. An LLM, a module that decides with Switch and
+        Transform that prepare the sentence, an HTTP request to a management system... and every turn can save a row to a
+        CSV.</p>
+      <p><b>What comes out.</b> <i>transcript</i> (You: / Reply: one per line), <i>turns</i> (JSON list), <i>n_turns</i>,
+        <i>duration</i>, <i>last_sentence</i>, <i>last_reply</i>, <i>reason</i> (why it ended). A turn that goes into
+        error does not close the call: the reply says that it did not work.</p>
+      <p><b>The examples of the Speech area.</b> <i>call_assistant</i>: an LLM replies taking the history into account.
+        <i>call_switchboard</i>: the module <i>voice_command</i> understands what you are asking for, Transform chooses
+        the reply and every turn ends up in call_switchboard.csv.</p>
+    </section>
+
+    <section id="g-api">
+      <h2>Using it from the API</h2>
+      <p>A saved flow is run from any program with <code>decision_client.py</code>, always encrypted.</p>
+      <div class="code"><pre data-tpl="guideApi"></pre></div>
+    </section>
+
+    <section id="g-fix">
+      <h2>If something goes wrong</h2>
+      <dl>
+        <dt>receives no value</dt><dd>a variable of the module has no wire: connect an output to it, write a fixed value
+          in the block or add a field with the same name to the Input.</dd>
+        <dt>cannot be</dt><dd>the condition compares with an option that the source module cannot give: choose one from the
+          list.</dd>
+        <dt>is skipped too</dt><dd>a module receives data from a branch that sometimes is not run: connect it to the same
+          branch as well, or it is fine as it is.</dd>
+        <dt>the options repeat</dt><dd>a choice with a <code>{{variable}}</code> among its options becomes the same as
+          another option for some incoming value: rename the option.</dd>
+        <dt>cycle</dt><dd>the wires go back to a module already passed: a flow always goes forward.</dd>
+        <dt>the JSON body is not valid</dt><dd>in the HTTP block the variables of the JSON body go between quotes:
+          <code>{"customer": "{{customer}}"}</code>.</dd>
+        <dt>home network</dt><dd>the HTTP or Browser block is trying to call this PC or a device at home: allow it in the
+          program, Internet access tab, only if you need it. LM Studio and this program stay out of reach in any case: the
+          decision models are used with the modules.</dd>
+        <dt>webcam off for the flows</dt><dd>the Video block asks for the webcam of the PC (<code>webcam:Name</code>),
+          which does not turn on without your consent: anyone with the password of the page would see the room. Allow it
+          in the program, Internet access tab, “Webcam in flows” (from a terminal <code>--webcam</code>).</dd>
+        <dt>Chrome not found</dt><dd>the Browser block uses Google Chrome installed on the PC (or, failing that, Microsoft
+          Edge): install it. If Chrome is there but does not start within 15 seconds, a company policy may have turned off
+          the remote debugging that the program uses to drive it.</dd>
+        <dt>the page did not finish loading</dt><dd>the page of the Browser block is slower than the maximum number of
+          seconds: raise them, choose “page loaded” instead of “network idle” (some pages never stop downloading) or wait
+          only for the element you need.</dd>
+        <dt>characters not allowed</dt><dd>a header contains accents or line breaks: write <code>{{name|url}}</code> or
+          <code>{{name|base64}}</code>.</dd>
+        <dt>text longer than the model</dt><dd>a whole file (for example a source of thousands of lines) does not fit in
+          the context of a decision model (d1-3b reaches 32,768 tokens) or in the physical batch of Cloudflare Clef, which
+          reads the input in one go. The program does not raise context and batch (it would stay slow): it splits the text
+          by itself into small pieces by lines (about 8,000 tokens at most, with a few lines repeated between one piece
+          and the next), evaluates them in parallel and joins the answers: for a yes/no the highest probability counts,
+          for a level the highest one, for a choice the most likely option in one piece. Below Evaluate you find into how
+          many pieces and which lines. It works well for questions such as “is there anywhere...?”. The response of an
+          HTTP request passes whole up to 1 MB.</dd>
+        <dt>the model is busy</dt><dd>Optimize now waits for the other evaluations on the same model to finish (a CSV, a
+          flow, another person): measuring while the model is working for others would give false times. Try again when
+          they are done.</dd>
+        <dt>different answers when splitting</dt><dd>the model changes an answer when you separate the questions (for
+          example “urgency” from 0.58 to 0.61): that split is not safe, so the module stays in one call. It is fine that
+          way: accuracy first.</dd>
+        <dt>no LLM to write the proposals</dt><dd>Shorten prompt does not find an LLM: load an LLM in LM Studio, choose it
+          in the menu of the Shorter prompt box or put the Inception key in the program.</dd>
+        <dt>the model does not always give the same answers</dt><dd>evaluating the same examples twice the decision model
+          gave probabilities that differ by more than 0.05: the accuracy cannot be checked, so nothing is shortened. Try
+          another decision model.</dd>
+        <dt>nothing to shorten that would pay for the check</dt><dd>the texts of the module are already short (estimate
+          below 10 tokens or 3%): the check would cost more than it saves. “Try anyway” does it all the same.</dd>
+        <dt>the module has changed or the report has expired</dt><dd>after Shorten prompt the module was edited, or more
+          than an hour has passed: run Shorten prompt again.</dd>
+        <dt>Shorten prompt is already running on this module</dt><dd>another page, or the API, is already shortening the
+          same module: wait for it to finish and look at its report.</dd>
+        <dt>checked on one model, but the module runs on another</dt><dd>the API asked for a decision model different from
+          the one of the module: the checked answers are not the ones the module will give, so it is not applied. Run
+          Shorten prompt again without choosing the model.</dd>
+        <dt>module too large to also keep the original text</dt><dd>with the edit the module would exceed 256 KB together
+          with the saved original text: go back to the original, or shorten the text.</dd>
+        <dt>Inception: the API key is missing</dt><dd>the module uses Inception but the key is not in the program on the
+          PC: paste it in the Inception (cloud) tab, or choose a model of LM Studio.</dd>
+        <dt>Inception 401 / 402 / 429</dt><dd>401 wrong or revoked key; 402 credit used up or billing not active (Billing on
+          platform.inceptionlabs.ai); 429 too many requests per minute: lower Rows together.</dd>
+      </dl>
+    </section>
+  </article>

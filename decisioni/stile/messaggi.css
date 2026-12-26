@@ -1,0 +1,8 @@
+  /* messages: above the bar of the buttons at the bottom, which stays usable */
+  .status {
+    position: fixed; left: 50%; bottom: 78px; transform: translateX(-50%); z-index: 20; width: max-content;
+    max-width: min(640px, calc(100vw - 32px)); padding: 10px 16px; border-radius: 6px;
+    background: var(--ink); color: var(--paper); font-size: .88rem; box-shadow: var(--e-pop); overflow-wrap: anywhere;
+  }
+  .status:empty { display: none; }
+  .status.error { background: var(--error); color: var(--on-error); }

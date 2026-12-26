@@ -1,0 +1,12 @@
+name: Tried on another card
+description: Everything was tested on an RTX 5090. Tell us how it goes on yours
+labels: [hardware]
+body:
+  - type: input
+    id: card
+    attributes: { label: Graphics card and memory, placeholder: "RTX 4060 Ti, 16 GB" }
+    validations: { required: true }
+  - type: textarea
+    id: blocks
+    attributes: { label: What you tried, description: "Blocks and models, and the times you saw in the History tab", placeholder: "Decide with d1-3B: 90 ms. Speech: first words after 3 s. Text to 3D: not enough memory" }
+    validations: { required: true }

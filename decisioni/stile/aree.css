@@ -1,0 +1,48 @@
+  /* second bar: the areas like browser tabs, each one with its modules and its flows */
+  .areas {
+    position: sticky; top: var(--bar-stick); z-index: 9; height: var(--areas-h);
+    display: flex; align-items: flex-end; gap: 6px; padding: 6px 20px 0;
+    background: var(--rule-soft); border-bottom: 1px solid var(--rule);
+  }
+  .area-tabs {  /* it does not grow: the + stays right after the last tab, as in browsers */
+    display: flex; align-items: flex-end; gap: 2px; flex: 0 1 auto; min-width: 0;
+    overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
+  }
+  .area-tab {
+    display: inline-flex; align-items: center; flex: none; max-width: 220px; padding: 0 4px 1px;
+    border: 1px solid transparent; border-bottom: 0; border-radius: 6px 6px 0 0; color: var(--ink-soft);
+  }
+  .area-tab:hover { background: color-mix(in srgb, var(--paper) 60%, transparent); color: var(--ink); }
+  .area-tab.on { background: var(--paper); color: var(--ink); border-color: var(--rule); margin-bottom: -1px; padding-bottom: 2px; }
+  .area-tab .area-name {
+    border: 0; background: transparent; color: inherit; padding: 5px 8px; font-size: .88rem;
+    max-width: 190px;
+  }
+  .area-tab .area-name:focus-visible, .area-tab .area-x:focus-visible, .area-add:focus-visible { outline-offset: -2px; }
+  .area-tab.on .area-name { font-weight: 600; }
+  .area-tab .area-x { border: 0; background: transparent; color: var(--ink-soft); padding: 2px 6px; font-size: .95rem; line-height: 1.2; }
+  .area-tab .area-x:hover { color: var(--error); background: color-mix(in srgb, var(--error) 12%, transparent); }
+  .area-tab input.area-rename { width: 12ch; padding: 4px 7px; font-size: .88rem; margin: 2px 2px 3px; }
+  .area-add { flex: none; align-self: center; border: 0; background: transparent; color: var(--ink-soft);
+    font-size: 1.15rem; line-height: 1; padding: 5px 10px; }
+  .area-add:hover { color: var(--ink); background: var(--paper); }
+  /* menu “Copy to another area”: list of the destination areas, next to the button */
+  .area-copy-menu {
+    position: fixed; z-index: 30; min-width: 200px; max-width: 300px; padding: 8px;
+    background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--r-2);
+    box-shadow: var(--e-pop); display: flex; flex-direction: column; gap: 2px;
+  }
+  .area-copy-menu .fine { padding: 2px 6px 6px; }
+  .area-copy-menu button { text-align: left; border: 0; background: transparent; padding: 7px 9px; }
+  .area-copy-menu button:hover { background: var(--prussian-soft); }
+  @media (max-width: 760px) {
+    .areas { padding: 6px 12px 0; }
+    .area-tab .area-name { max-width: 130px; }
+  }
+  /* System area 🔒 (sistema.py): a distinct tab, page in read-only mode (no Save, Delete, New) */
+  .area-tab.locked .area-name, .area-lock-note { font-variant-emoji: text; }
+  .area-lock-note { margin: 0; padding: 8px 24px; font-size: .86rem; background: var(--prussian-soft); color: var(--ink);
+    border-bottom: 1px solid var(--rule); }
+  body.area-locked #tpl-save, body.area-locked #tpl-delete, body.area-locked #tpl-new,
+  body.area-locked #flow-save, body.area-locked #flow-delete, body.area-locked #flow-new,
+  body.area-locked .palette-box { display: none !important; }

@@ -1,0 +1,23 @@
+<header class="topbar">
+  <div class="brand"><h1>HomeDecideck</h1><span>for LM Studio</span></div>
+  <nav class="views" id="views" aria-label="View" hidden>
+    <button type="button" data-view="work" aria-pressed="true">Modules</button>
+    <button type="button" data-view="flows" aria-pressed="false">Flows</button>
+    <button type="button" data-view="genera" aria-pressed="false">Generate</button>
+    <button type="button" data-view="history" aria-pressed="false">History</button>
+    <button type="button" data-view="guide" aria-pressed="false">Guide</button>
+    <button type="button" data-view="docs" aria-pressed="false">API</button>
+  </nav>
+  <span id="usage" class="usage" hidden>
+    <span class="usage-bar" aria-hidden="true"><i id="usage-fill"></i></span>
+    <span id="usage-text"></span>
+  </span>
+  <span id="badge" class="lock">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M4 7V5a4 4 0 1 1 8 0v2h1v8H3V7h1Zm1.5 0h5V5a2.5 2.5 0 0 0-5 0v2Z"/></svg>
+    <span id="badge-text">not connected</span>
+  </span>
+  <select id="language" class="language" aria-label="Language" title="Page language: the page loads again and you connect again">
+    <option value="en">EN</option><option value="it">IT</option></select>
+  <button type="button" id="logout" class="quiet" hidden>Log out</button>
+</header>
+

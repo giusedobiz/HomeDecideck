@@ -1,0 +1,11 @@
+name: An idea
+description: A block, a connection or something that would make it easier
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes: { label: What you would like to do, description: "The task, before the solution" }
+    validations: { required: true }
+  - type: textarea
+    id: how
+    attributes: { label: How you do it today }

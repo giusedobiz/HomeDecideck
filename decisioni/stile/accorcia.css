@@ -1,0 +1,63 @@
+  /* shorter prompt (accorcia-moduli.js): panel under the speed of the module. Only the colors of the theme: the dark theme
+     works by itself. Under 640 px the table becomes cards, without horizontal scrolling */
+  .shorten-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .shorten-panel > .fine, .shorten-panel > details { max-width: 860px; }
+  #shorten-summary { font-size: .86rem; color: var(--ink); }
+  .shorten-options { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 22px; }
+  .shorten-llm { flex: 1 1 220px; max-width: 340px; }
+  .shorten-auto { padding-bottom: 6px; }
+  /* System area 🔒: nothing that writes, a note */
+  .shorten-lock { display: none; }
+  body.area-locked .shorten-lock { display: block; }
+  body.area-locked #shorten-run, body.area-locked #shorten-original, body.area-locked #shorten-force,
+  body.area-locked .shorten-options, body.area-locked .shorten-actions { display: none !important; }
+
+  #shorten-bar { width: 100%; max-width: 860px; height: 8px; }
+  #shorten-progress { color: var(--prussian); overflow-wrap: anywhere; }
+  .shorten-steps summary { font-size: .84rem; color: var(--ink-soft); }
+  .shorten-log { margin: 6px 0 0; padding: 6px 10px 6px 30px; max-height: 240px; overflow-y: auto; font-size: .8rem; line-height: 1.45;
+                 border: 1px solid var(--rule); border-radius: 8px; background: var(--sheet); overflow-wrap: anywhere; }
+  .shorten-log li.ok { color: var(--ok); }
+  .shorten-log li.bad { color: var(--error); }
+
+  .shorten-result { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .shorten-result > button { align-self: flex-start; }
+  .shorten-verdict { font-size: .88rem; font-weight: 600; max-width: 860px; }
+  .shorten-wrap { max-height: 560px; }
+  #shorten-table th, #shorten-table td { white-space: normal; max-width: none; overflow: visible; vertical-align: top; }
+  #shorten-table td.shorten-text { min-width: 260px; max-width: 560px; overflow-wrap: anywhere; }
+  #shorten-table td.num { white-space: nowrap; }
+  .shorten-part b { display: block; font-family: var(--font-code); font-size: .78rem; font-weight: 600; overflow-wrap: anywhere; }
+  .shorten-part .fine, #shorten-table td.verdict .fine { display: block; }
+  #shorten-table td.verdict { min-width: 120px; max-width: 240px; }
+  #shorten-table tr.bad td.verdict { color: var(--error); }
+  #shorten-table tr.out td, #shorten-table tr.bad td.shorten-text { color: var(--ink-soft); }
+  #shorten-table td.use input { width: auto; margin: 0; accent-color: var(--prussian); }
+  .shorten-line + .shorten-line { margin-top: 4px; }
+  .shorten-diff del { color: var(--error); text-decoration: line-through; text-decoration-thickness: 1px; }
+  .shorten-diff ins { color: var(--ok); text-decoration: underline; text-underline-offset: 2px; }
+
+  .shorten-totals { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; max-width: 980px; }
+  .shorten-totals > div { min-width: 0; padding: 8px 10px; border: 1px solid var(--rule); border-radius: 8px; background: var(--sheet); }
+  .shorten-totals dt { font-size: var(--fs-small); color: var(--ink-soft); }
+  .shorten-totals dd { margin: 0; font: 600 1rem/1.35 var(--font-gauge); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .shorten-totals dd.fine { font: .76rem/1.4 var(--font-ui); color: var(--ink-soft); }
+  .shorten-notes { margin: 0; padding-left: 18px; max-width: 860px; font-size: .78rem; color: var(--ink-soft); }
+  .shorten-notes li.warn { color: var(--wait); }
+  .shorten-list { margin: 6px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: .8rem;
+                  overflow-wrap: anywhere; }
+  .shorten-list .fine { margin: 0 6px; }
+
+  @container (max-width: 640px) {
+    .shorten-wrap { max-height: none; }  /* as cards: the page scrolls, not the table */
+    #shorten-table thead { display: none; }
+    #shorten-table, #shorten-table tbody, #shorten-table tr, #shorten-table td { display: block; width: 100%; }
+    #shorten-table tr { padding: 8px 10px; border-bottom: 1px solid var(--rule); }
+    #shorten-table td { padding: 2px 0; border: 0; min-width: 0; max-width: none; }
+    #shorten-table td.shorten-text { min-width: 0; max-width: none; }
+    #shorten-table td.num, #shorten-table td.use { display: inline-block; width: auto; margin-right: 16px; }
+    #shorten-table td.num::before, #shorten-table td.use::before, #shorten-table td.verdict::before {
+      content: attr(data-label) " "; color: var(--ink-soft); font-family: var(--font-ui); font-size: var(--fs-small);
+    }
+    #shorten-table td.use { display: inline-flex; align-items: center; gap: 6px; }
+  }

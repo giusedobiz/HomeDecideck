@@ -1,0 +1,254 @@
+<div id="work" class="workspace" hidden>
+  <aside class="rail" aria-label="Saved modules">
+    <div class="rail-head"><h2>Saved modules</h2><div class="rail-actions"><button id="tpl-genera" type="button" class="quiet" title="Generate a module with the LLM (Generate tab)">Generate</button><button id="tpl-new" type="button" class="quiet">New</button></div></div>
+    <ul id="tpl-items" class="tpl-list"></ul>
+    <p id="tpl-empty" class="fine">No saved modules. Build the diagram and press Save module.</p>
+  </aside>
+
+  <main class="flow-area">
+    <div class="flow-head">
+      <h2 id="editor-title">New module</h2>
+      <div class="meta">
+        <label>Name <input id="tpl-name" placeholder="customer_support" spellcheck="false"></label>
+        <label>Description <input id="tpl-desc" placeholder="What it is for (optional)"></label>
+        <label>Decision model for the API <select id="tpl-model"><option value="">the first loaded one</option></select></label>
+      </div>
+    </div>
+
+    <div id="canvas" class="canvas">
+      <svg id="wires" class="wires" aria-hidden="true"></svg>
+
+      <div class="col col-in">
+        <section class="node" id="node-vars" aria-labelledby="h-vars">
+          <header><h3 id="h-vars">Variables</h3></header>
+          <div class="node-body">
+            <div id="vars" class="vars"></div>
+            <p id="vars-empty" class="fine" data-t>Write <code>{{name}}</code> in the input or in the questions: you type the value here, it comes from a CSV column, or you pass it through the API.</p>
+            <div class="csv">
+              <label class="file-btn"><input id="csv-file" type="file" accept=".csv,.tsv,.txt,text/csv" aria-label="Upload a CSV with the variables">Upload CSV</label>
+              <button id="csv-clear" type="button" class="quiet" hidden>Remove CSV</button>
+            </div>
+            <p id="csv-info" class="fine">A CSV with one column per variable: every row becomes an evaluation.</p>
+          </div>
+        </section>
+        <section class="node" id="node-images" aria-labelledby="h-images">
+          <header><h3 id="h-images">Images</h3></header>
+          <div class="node-body">
+            <input id="image" type="file" accept="image/*" multiple aria-label="Add images">
+            <div id="image-list" class="thumbs"></div>
+            <p class="fine">Optional, more than one if you like. They need a decision model with vision.</p>
+          </div>
+        </section>
+      </div>
+
+      <div class="col col-state">
+        <section class="node" id="node-state" aria-labelledby="h-state">
+          <header>
+            <h3 id="h-state">Input</h3>
+            <div class="seg" id="state-format" role="radiogroup" aria-label="Input format">
+              <label><input type="radio" name="state-format" value="text" checked><span>Text</span></label>
+              <label><input type="radio" name="state-format" value="json"><span>JSON</span></label>
+              <label><input type="radio" name="state-format" value="messages"><span>Chat</span></label>
+            </div>
+          </header>
+          <div class="node-body">
+            <textarea id="input-text" rows="8" aria-label="Text to evaluate" placeholder="Message from customer {{customer}}:&#10;{{message}}"></textarea>
+            <div id="json-box" hidden>
+              <textarea id="input-json" rows="10" spellcheck="false" aria-label="JSON to evaluate" placeholder='{"order": "{{order}}", "message": "{{message}}"}'></textarea>
+              <p id="json-check" class="fine"></p>
+            </div>
+            <div id="chat-box" hidden>
+              <div id="messages" class="vars"></div>
+              <button id="add-message" type="button" class="quiet">Add message</button>
+            </div>
+            <p id="state-hint" class="fine"></p>
+          </div>
+        </section>
+      </div>
+
+      <div class="col col-model">
+        <section class="node node-model" id="node-model" aria-labelledby="h-model">
+          <header><h3 id="h-model">Decision model</h3></header>
+          <div class="node-body">
+            <select id="model" aria-label="Decision model"></select>
+            <p id="model-info" class="fine"></p>
+            <p id="model-plan" class="fine" aria-live="polite"></p>
+            <p id="speed-line" class="fine speed-line" hidden></p>
+            <details id="model-settings" class="model-settings" hidden>
+              <summary>Model settings</summary>
+              <div class="ms-fields">
+                <label>Parallel requests <input id="ms-parallel" type="number" min="1" inputmode="numeric"></label>
+                <label>Context (tokens) <input id="ms-context" type="number" min="256" step="256" inputmode="numeric"></label>
+              </div>
+              <p class="fine" data-t><b>Parallel requests</b>: how many evaluations the model makes at the same time (rows of a CSV, blocks
+                of a flow); above a certain number it gets no faster. <b>Context</b>: the most tokens it reads in one
+                evaluation, text, questions and images together; a higher value costs GPU memory.</p>
+              <p id="ms-note" class="fine"></p>
+              <button id="ms-apply" type="button">Apply</button>
+            </details>
+            <button id="evaluate" type="button" class="primary">Evaluate</button>
+            <button id="reload" type="button" class="quiet">Refresh list</button>
+            <p id="stats" class="fine"></p>
+            <div id="batch-box" class="batch" hidden>
+              <button id="batch-run" type="button">Run the CSV</button>
+              <label>Speed
+                <select id="batch-speed"><option value="anim">animated</option><option value="fast">maximum</option></select>
+              </label>
+              <label>Rows together
+                <select id="batch-par" disabled><option value="auto">automatic</option><option value="1">one at a time</option>
+                  <option value="2">2</option><option value="4">4</option><option value="8">8</option></select>
+              </label>
+              <progress id="batch-progress" value="0" max="1" aria-label="CSV progress"></progress>
+              <p id="batch-status" class="fine" aria-live="polite"></p>
+              <button id="batch-stop" type="button" class="quiet" hidden>Stop</button>
+              <button id="batch-goto" type="button" class="quiet" hidden>See the results</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="col col-q">
+        <section class="node node-qtext" id="node-qtext" aria-labelledby="h-qtext">
+          <header>
+            <h3 id="h-qtext">Decisions as text</h3>
+            <div class="qtext-actions">
+              <label class="file-btn">Import<input id="qtext-file" type="file" accept=".txt,.json,.md,text/plain,application/json"
+                aria-label="Import decisions (.txt) or a whole module (.json)"></label>
+              <button id="qtext-export" type="button" class="quiet">Export</button>
+              <button id="qtext-export-json" type="button" class="quiet" title="Input and decisions in one .json file">Export module</button>
+            </div>
+          </header>
+          <div class="node-body">
+            <textarea id="qtext" rows="7" spellcheck="false" aria-describedby="qtext-status"
+              placeholder="angry: Is the customer angry?&#10;&#10;department: Which department does it go to?&#10;  - billing: payments&#10;  - technical&#10;&#10;urgency: How urgent is it?&#10;  1. low&#10;  2. high"></textarea>
+            <p id="qtext-status" class="fine" aria-live="polite"></p>
+            <details class="extra">
+              <summary>How to write them</summary>
+              <p class="fine" data-t>One decision per line: <code>name: question</code> (the name can be left out). Below it, indented:
+                <code>- option</code> for a choice, <code>1. level</code> for a score starting from the lowest,
+                <code>yes: …</code> and <code>no: …</code> to explain the yes/no (with no lines below it is a yes/no).
+                After the colon of an option or a level goes its description, optional. The questions below are
+                created while you type, and this text follows the changes made in the diagram. Import reads a .txt
+                like this or a .json module; Export saves the text, Export module saves input and decisions together.</p>
+            </details>
+          </div>
+        </section>
+        <div id="questions" class="col"></div>
+        <button id="add-question" type="button" class="node node-add">Add question</button>
+      </div>
+    </div>
+
+    <section id="batch-panel" class="batch-panel" hidden aria-labelledby="h-batch">
+      <div class="block-head">
+        <h2 id="h-batch">CSV results</h2>
+        <div>
+          <button id="dl-csv" type="button" class="primary" disabled>Download CSV</button>
+          <button id="dl-json" type="button" disabled>Download JSON</button>
+          <button id="save-pc" type="button" class="quiet" disabled>Save on the PC again</button>
+        </div>
+      </div>
+      <div class="table-wrap"><table id="batch-table"><thead></thead><tbody></tbody></table></div>
+      <p id="batch-more" class="fine"></p>
+      <p id="batch-saved" class="fine"></p>
+    </section>
+
+    <section id="speed-panel" class="speed-panel" aria-labelledby="h-speed" hidden>
+      <div class="block-head">
+        <h2 id="h-speed">Module speed <span id="speed-badge" class="speed-badge" hidden></span></h2>
+        <div>
+          <button id="speed-run" type="button" class="primary">Optimize now</button>
+          <button id="speed-clear" type="button" class="quiet">Remove optimization</button>
+        </div>
+      </div>
+      <p id="speed-summary" class="fine" aria-live="polite"></p>
+      <label class="speed-auto"><input id="speed-auto" type="checkbox" checked>
+        Measure automatically at the first evaluation on a model of the PC</label>
+      <p id="speed-progress" class="fine" aria-live="polite" hidden></p>
+      <div class="table-wrap" hidden><table id="speed-table">
+        <thead><tr><th title="How the questions are split: 7 + 1 = seven in one call and one alone">Split</th>
+          <th class="num" title="Requests sent to the model together">Calls</th>
+          <th class="num" title="Median of the runs: from the first request sent to the last response">Time</th>
+          <th class="num" title="How many times it was timed">Runs</th>
+          <th class="num" title="Largest probability difference from the single call, on every question (0.02 allowed)">Accuracy</th>
+          <th>Outcome</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+      <p id="speed-note" class="fine"></p>
+      <p id="speed-others" class="fine" hidden></p>
+      <details class="extra">
+        <summary>How it works</summary>
+        <p class="fine">With a long text, a decision model such as d1 reads the text once for every question: 8 questions in one
+          call can cost 5 seconds, a single one 0.3. But LM Studio evaluates together the requests that arrive
+          together, so splitting the questions into several parallel calls can finish much sooner. Optimize now tries
+          the same input in every way (8 together, 7 + 1, 6 + 1 + 1... down to one question per call, plus balanced
+          splits such as 4 + 4 or 2 + 2 + 2 + 2), keeps the fastest one that gives the same answers as the single call
+          (largest difference 0.02) and saves it in the module: from then on it applies to Evaluate, CSV, API and
+          flows. The test uses the variable values typed above, or the first row of the uploaded CSV. More details in
+          the Guide, Module speed.</p>
+      </details>
+    </section>
+
+    <section id="shorten-panel" class="shorten-panel" aria-labelledby="h-shorten" hidden>
+      <div class="block-head">
+        <h2 id="h-shorten">Shorter prompt</h2>
+        <div>
+          <button id="shorten-run" type="button" class="primary">Shorten prompt</button>
+          <button id="shorten-original" type="button" class="quiet" hidden>Back to the original</button>
+        </div>
+      </div>
+      <p id="shorten-summary" class="fine" aria-live="polite"></p>
+      <p class="fine shorten-lock">System 🔒: copy the module to another area to shorten it.</p>
+      <div class="shorten-options">
+        <label class="shorten-llm">LLM that writes the proposals <select id="shorten-llm"></select></label>
+        <label class="speed-auto shorten-auto"><input id="shorten-auto" type="checkbox">
+          Shorten automatically when the module changes (verified changes only)</label>
+      </div>
+      <details id="shorten-applied" class="extra" hidden><summary>Changed texts</summary><ul class="shorten-list"></ul></details>
+      <progress id="shorten-bar" value="0" max="1" aria-label="Shorten prompt progress" hidden></progress>
+      <p id="shorten-progress" class="fine" aria-live="polite" hidden></p>
+      <details id="shorten-steps" class="shorten-steps" hidden>
+        <summary id="shorten-steps-title">Steps</summary>
+        <ol id="shorten-log" class="shorten-log"></ol>
+      </details>
+      <div id="shorten-result" class="shorten-result" hidden>
+        <p id="shorten-verdict" class="shorten-verdict"></p>
+        <button id="shorten-force" type="button" hidden>Try anyway</button>
+        <div class="table-wrap shorten-wrap"><table id="shorten-table">
+          <thead><tr><th>Part</th><th>Before → after</th>
+            <th class="num" title="Estimated tokens saved on every call">Tokens</th>
+            <th class="num" title="Largest probability difference in the answers, over all the examples">Difference</th>
+            <th>Outcome</th><th>Use</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+        <button id="shorten-all" type="button" class="quiet" hidden></button>
+        <dl id="shorten-totals" class="shorten-totals"></dl>
+        <ul id="shorten-notes" class="shorten-notes"></ul>
+        <div class="shorten-actions">
+          <button id="shorten-apply" type="button" class="primary">Apply the chosen changes</button>
+          <button id="shorten-discard" type="button" class="quiet">Discard</button>
+          <span id="shorten-choice" class="fine" aria-live="polite"></span>
+        </div>
+      </div>
+      <details class="extra">
+        <summary>How it works</summary>
+        <p class="fine">An LLM writes three shorter versions of every text (light, medium, strong); the program discards the ones
+          that lose a negation, a number, a {{variable}} or a quoted value. Then the decision model evaluates the same
+          examples (the values of Evaluate, the uploaded CSV, the CSV files saved on the PC and, if there are none,
+          examples written by the LLM) with the original and with the short versions: a change stays only if all the
+          answers stay the same (difference of at most 0.02 plus the noise of the model, never above 0.05), and at the
+          end all the changes together pass a double check. Names, types, values and order of the questions never
+          change, so the flows work as before; the original stays in the module. More details in the Guide, Shorter
+          prompt.</p>
+      </details>
+    </section>
+
+    <div class="actions">
+      <button id="tpl-save" type="button">Save module</button>
+      <button id="tpl-delete" type="button" class="danger" hidden>Delete module</button>
+      <button id="tpl-copy-area" type="button" hidden>Copy to another area</button>
+      <span class="fine">Ctrl+Enter to evaluate</span>
+      <button id="example" type="button" class="quiet push">Load example</button>
+    </div>
+  </main>
+</div>
+

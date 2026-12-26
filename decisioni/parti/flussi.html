@@ -1,0 +1,104 @@
+<div id="flows-view" class="workspace" hidden>
+  <aside class="rail" aria-label="Saved flows and blocks">
+    <div class="rail-head"><h2>Saved flows</h2><div class="rail-actions"><button id="flow-genera" type="button" class="quiet" title="Generate a flow with the LLM (Generate tab)">Generate</button><button id="flow-new" type="button" class="quiet">New</button></div></div>
+    <ul id="flow-items" class="tpl-list"></ul>
+    <p id="flow-empty" class="fine">No saved flows. Add modules to the canvas, connect them and press Save flow.</p>
+    <div class="palette-box">
+      <div class="rail-head"><h2>Add to the canvas</h2></div>
+      <ul id="palette" class="tpl-list"></ul>
+      <p class="fine">The modules are the ones saved in the Modules view, in this area. The tools are in every area.</p>
+    </div>
+  </aside>
+
+  <main class="flow-area">
+    <div class="flow-head">
+      <h2 id="flow-title">New flow</h2>
+      <div class="meta">
+        <label>Name <input id="flow-name" placeholder="routing" spellcheck="false"></label>
+        <label>Description <input id="flow-desc" placeholder="What it is for (optional)"></label>
+      </div>
+      <div class="run-actions">
+        <button id="flow-run-top" type="button" class="primary">Run</button>
+        <button id="flow-stop-top" type="button" hidden>Stop</button>
+        <button id="flow-sorting" type="button" hidden>Show the routing</button>
+        <span class="fine">Runs with the values of the Run section below the canvas.</span>
+      </div>
+    </div>
+    <div id="flow-check" class="check" aria-live="polite"></div>
+
+    <div id="board-wrap" class="board-wrap" tabindex="0" aria-label="Flow canvas">
+      <span class="board-hint" id="board-hint">Drag the background to move the canvas, a block by its header. Pull a wire from an output dot (right) to an input dot (left). Click (or tap) a wire to remove it.<button id="board-hint-x" type="button" class="quiet" aria-label="Hide the hint" title="Hide">×</button></span>
+      <div id="board" class="board"><svg id="board-wires" class="board-wires" aria-hidden="true"></svg>
+        <p class="board-empty"><b>Start here</b>Choose a block from “Add to the canvas”, or open a saved flow. A module connects by itself to the fields of the Input.</p></div>
+    </div>
+
+    <div class="flow-under">
+    <section class="run" aria-labelledby="h-run">
+      <h2 id="h-run">Run</h2>
+      <div id="run-fields" class="run-fields vars"></div>
+      <p id="run-empty" class="fine">Add fields to the Input block to pass values to the flow.</p>
+      <div id="run-foto" class="run-foto" hidden>
+        <span class="fine">Photo for the run:</span>
+        <label class="file-btn"><input id="f-foto-file" type="file" accept="image/*" aria-label="Upload a photo for the run">Upload photo</label>
+        <select id="f-foto-salvate" aria-label="Photos saved on the PC"></select>
+        <label class="foto-salva"><input id="f-foto-salva" type="checkbox"> save it on the PC (assets/foto)</label>
+        <img id="f-foto-anteprima" class="foto-anteprima" hidden alt="">
+        <span id="f-foto-nome" class="fine"></span>
+        <button id="f-foto-togli" type="button" class="quiet" hidden>Remove</button>
+        <button id="f-foto-elimina" type="button" class="quiet" hidden>Delete from the PC</button>
+      </div>
+      <div id="run-voce" class="run-voce" hidden>
+        <span class="fine">Microphone:</span>
+        <button id="f-voce-ferma" type="button" hidden>Stop</button>
+        <span class="voce-livello" aria-hidden="true"><span id="f-voce-livello"></span></span>
+        <span id="f-voce-nota" class="fine" aria-live="polite"></span>
+        <p id="f-voce-testo" class="voce-testo" aria-live="polite"></p>
+        <div id="f-voce-turni" class="voce-turni" aria-live="polite" hidden></div>
+      </div>
+      <div class="run-actions">
+        <button id="flow-run" type="button" class="primary">Run the flow</button>
+        <button id="flow-stop" type="button" hidden>Stop the flow</button>
+        <label class="file-btn"><input id="f-csv-file" type="file" accept=".csv,.tsv,.txt,text/csv" aria-label="Upload a CSV with the input fields">Upload CSV</label>
+        <button id="f-batch-run" type="button" hidden>Run the CSV</button>
+        <select id="f-batch-speed" aria-label="Speed" hidden><option value="anim">animated</option><option value="fast">maximum</option></select>
+        <select id="f-batch-par" aria-label="Rows run together" hidden disabled><option value="auto">rows together: automatic</option>
+          <option value="1">one row at a time</option><option value="2">2 rows together</option><option value="4">4 rows together</option>
+          <option value="8">8 rows together</option></select>
+        <button id="f-batch-stop" type="button" class="quiet" hidden>Stop</button>
+        <progress id="f-batch-progress" value="0" max="1" hidden aria-label="CSV progress"></progress>
+      </div>
+      <p id="f-csv-info" class="fine"></p>
+      <p id="flow-stats" class="fine" aria-live="polite"></p>
+      <details id="f-outputs" class="out-files">
+        <summary>Files saved on the PC</summary>
+        <p class="fine">Every run that reaches a Save results block adds a row to its file, in the risultati folder next to the
+          program. <button id="f-outputs-refresh" type="button" class="quiet">Refresh</button></p>
+        <ul id="f-outputs-list"></ul>
+        <p id="f-outputs-note" class="fine" aria-live="polite"></p>
+      </details>
+    </section>
+    <div id="flow-plan" class="plan" aria-live="polite" hidden></div>
+    </div>
+
+    <section id="f-batch-panel" class="batch-panel" hidden aria-labelledby="h-fbatch">
+      <div class="block-head">
+        <h2 id="h-fbatch">CSV results</h2>
+        <div>
+          <button id="f-dl-csv" type="button" class="primary" disabled>Download CSV</button>
+          <button id="f-dl-json" type="button" disabled>Download JSON</button>
+        </div>
+      </div>
+      <div class="table-wrap"><table id="f-batch-table"><thead></thead><tbody></tbody></table></div>
+      <p id="f-batch-more" class="fine"></p>
+      <p id="f-batch-saved" class="fine"></p>
+    </section>
+
+    <div class="actions">
+      <button id="flow-save" type="button">Save flow</button>
+      <button id="flow-delete" type="button" class="danger" hidden>Delete flow</button>
+      <button id="flow-copy-area" type="button" hidden>Copy to another area</button>
+      <span class="fine">The flow is checked while you build it.</span>
+    </div>
+  </main>
+</div>
+
