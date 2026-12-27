@@ -1,11 +1,11 @@
   /* the modals of the Python block: password and code editor (python-codice.js) */
-  .py-dialogo { width: min(860px, calc(100vw - 32px)); max-height: calc(100vh - 32px); border: 1px solid var(--rule);
-                border-radius: 10px; background: var(--sheet); color: var(--ink); padding: 18px 20px; }
-  .py-dialogo::backdrop { background: rgba(0, 0, 0, .45); }
-  .py-dialogo h3 { margin: 0 0 8px; font-size: 1.05rem; }
+  .py-dialogo { width: min(860px, calc(100vw - 32px)); max-height: calc(100vh - 32px); border: 0;
+                border-radius: var(--r-2); box-shadow: var(--pop); background: var(--card); color: var(--ink); padding: 22px 24px; }
+  .py-dialogo::backdrop { background: rgba(10, 11, 14, .6); }
+  .py-dialogo h3 { margin: 0 0 8px; font-size: 1.125rem; }
   .py-dialogo input { width: 100%; margin: 6px 0; }
-  .py-codice { width: 100%; font-family: var(--font-code); font-size: .84rem; line-height: 1.45; tab-size: 4;
+  .py-codice { width: 100%; font-family: var(--font-code); font-weight: 350; font-size: .84rem; line-height: 1.45; tab-size: 4;
                white-space: pre; resize: vertical; }
   .py-azioni { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
   .py-errore:empty { display: none; }
-  .py-errore.ok { color: var(--ok); }
+  .py-errore.ok { color: var(--accent); }

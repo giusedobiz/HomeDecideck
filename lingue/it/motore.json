@@ -279,7 +279,7 @@
  "the threshold": "la soglia",
  "the value": "il valore",
  "the value is empty, not a number": "il valore è vuoto, non un numero",
- "the webcam of this PC is off for the flows: to use it turn on \"Webcam in flows\" in the program, Internet access tab": "la webcam di questo PC è spenta per i flussi: per usarla accendi «Webcam nei flussi» nel programma, scheda Accesso da Internet",
+ "the webcam of this PC is off for the flows: to use it turn it on in the program, Internet tab, \"Those who get in\"": "la webcam di questo PC è spenta per i flussi: per usarla accendila nel programma, scheda Internet, «Chi entra»",
  "the {key} CSV is missing": "CSV di {key} mancante",
  "too many files {files} with different columns: empty the risultati folder": "troppi file {files} con colonne diverse: svuota la cartella risultati",
  "too many pages open together: no free tab within {s} s": "troppe pagine aperte insieme: nessuna scheda libera entro {s} s",

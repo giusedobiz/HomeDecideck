@@ -1,5 +1,11 @@
 <div align="center">
 
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/film/hero-en-still.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/film/hero-en-dark.webp">
+  <img src="docs/images/film/hero-en-light.webp" width="100%" alt="The program as a small 3D diagram: models come down on the graphics card, the cables light up, the home network, the Internet and a cloud turn on, and a request goes from the globe to the card and back">
+</picture>
+
 # HomeDecideck
 
 **Automations with the AI models on your own PC, that you can use from anywhere.**
@@ -10,9 +16,7 @@ A free, self-hosted, no-code canvas for local LLMs and decision models in LM Stu
 ![Platform: Windows 11](https://img.shields.io/badge/platform-Windows%2011-1e4e8c)
 ![Python 3.14](https://img.shields.io/badge/python-3.14-1e4e8c)
 
-**[See on one page what it does](https://giusedobiz.github.io/HomeDecideck/)** · [Quick start](#quick-start) · [What you can build](#what-you-can-build) · [Models and numbers](#models-used-and-tested) · [Security](#security) · [Italiano](README.it.md)
-
-![A flow at work: it finds the car in a photo, cuts it out, names its color, decides if it is ready and saves a row](docs/images/demo.gif)
+**[See on one page what it does](https://giusedobiz.github.io/HomeDecideck/)** · [Quick start](#quick-start) · [See it work](#see-it-work) · [What you can build](#what-you-can-build) · [Models and numbers](#models-used-and-tested) · [Security](#security) · [Italiano](README.it.md)
 
 </div>
 
@@ -20,6 +24,97 @@ A free, self-hosted, no-code canvas for local LLMs and decision models in LM Stu
 > Unofficial project. It is not affiliated with, endorsed by or sponsored by LM Studio. It drives LM Studio from the outside, through its command line tool and its local server.
 
 **Tested hardware.** Everything here was developed and tested on **one Windows 11 PC with an NVIDIA GeForce RTX 5090 (32 GB)**. No other graphics card has been tried. [Machine, models and measured numbers](#tested-hardware-and-performance).
+
+## Quick start
+
+You need **Windows 11**, **Python 3.14** with Tkinter (included in the python.org installer) and **[LM Studio](https://lmstudio.ai)** opened at least once, so that its `lms` command exists, with at least one decision model downloaded in it. Tested with LM Studio 0.4.32.
+
+```powershell
+git clone https://github.com/giusedobiz/HomeDecideck
+cd HomeDecideck
+py -m pip install -r requirements.txt
+py LMStudioNet.pyw
+```
+
+1. The first start builds the web page, creates `config.json` with a random password, and starts LM Studio's server **on this PC only**. Nothing is opened to the network until you ask.
+2. In the **Models** tab, choose a model and load it. Empty settings are automatic.
+3. In the **Internet** tab, choose a tunnel and start it. Open the address, or scan the QR code with your phone, and enter the password: they are in **Overview**. On your home network you can turn on the local page instead, in the **Home network** tab: no tunnel involved.
+
+Without a window: `py LMStudioNet.pyw --help`, for example `py LMStudioNet.pyw --public --tunnel cloudflare`.
+
+## See it work
+
+Seven drawings that move, with example data: people, prices and percentages are made up, the blocks are the ones of the program. The real page is in [A closer look](#a-closer-look).
+
+### Read a message, decide, act
+
+A decision model answers with probabilities, not with text, so a rule can use them: here the refund is due, and a language model drafts the reply.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/film/text-en-still.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/film/text-en-dark.webp">
+  <img src="docs/images/film/text-en-light.webp" width="100%" alt="A message about a double charge gets three answers, refund 97 percent, team billing, urgency high; then a reply is written and a row is saved">
+</picture>
+
+### Look at a photo
+
+Detect finds the objects you name in words, Mask cuts one out, Classify picks a label, and a decision says if it is ready.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/film/photo-en-still.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/film/photo-en-dark.webp">
+  <img src="docs/images/film/photo-en-light.webp" width="100%" alt="A toy street where a car, a van and a person are found; the car is cut out, its color is blue and it is ready to be listed">
+</picture>
+
+### Talk, and hear the answer
+
+Speech writes while you are still talking; at the pause a decision picks one of the sentences you prepared, and the browser reads it aloud.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/film/voice-en-still.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/film/voice-en-dark.webp">
+  <img src="docs/images/film/voice-en-light.webp" width="100%" alt="A microphone, the words appearing while they are spoken, the decision reminder 95 percent and the reply read aloud">
+</picture>
+
+### Go through a whole file
+
+Load a CSV: every row runs through the flow, several at a time, and you download the same file with the answers.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/film/csv-en-still.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/film/csv-en-dark.webp">
+  <img src="docs/images/film/csv-en-light.webp" width="100%" alt="A table of customer messages that fills up with refund, team and urgency, several rows at a time">
+</picture>
+
+### See what comes next
+
+Forecast gives the next values of a series with their uncertainty; a switch takes the branch: up, stable or down.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/film/forecast-en-still.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/film/forecast-en-dark.webp">
+  <img src="docs/images/film/forecast-en-light.webp" width="100%" alt="Three years of prices, the next twelve months with their band, and the branch up chosen">
+</picture>
+
+### Use it from your phone
+
+Scan the code in the window, write, and the answer comes from your own PC. The tunnel in between sees only encrypted data.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/film/phone-en-still.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/film/phone-en-dark.webp">
+  <img src="docs/images/film/phone-en-light.webp" width="100%" alt="A phone scans a code, sends a question about a suspicious message through an encrypted tunnel and gets the answer from the PC at home">
+</picture>
+
+### Make a jingle and a 3D object
+
+One line becomes an ad, a sung jingle and an object you can turn.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/film/idea-en-still.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/film/idea-en-dark.webp">
+  <img src="docs/images/film/idea-en-light.webp" width="100%" alt="An ad written word by word, a sound wave that plays and a blue toy car that turns">
+</picture>
 
 ## What you can build
 
@@ -47,17 +142,17 @@ Every row is a block. Connect blocks on a canvas and what comes out of one goes 
 
 \* **Optional, local only.** These models are not included in this repository and run only on your own PC. You download each one from its original authors, under the authors' own terms: the links are in [Models used and tested](#models-used-and-tested), sources and licences in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-![Detect, Mask and Classify working on a photo, then a decision](docs/images/04-vision.png)
+![Detect, Mask and Classify working on a photo, then a decision](docs/images/04-vision.webp)
 
 **From a voice note to an ad, a jingle and a 3D model.** Speech writes down what you say, a language model writes the ad, Music sings it, Text to 3D makes the object.
 
-![Speech, a language model, Music and Text to 3D in one flow](docs/images/07-voice-music-3d.png)
+![Speech, a language model, Music and Text to 3D in one flow](docs/images/07-voice-music-3d.webp)
 
 | Depth: how far is it? | Forecast: when to sell? |
 |:---:|:---:|
-| ![A depth map, a condition on the distance and a row saved](docs/images/05-depth.png) | ![A price series, its forecast with the uncertainty band, and a switch on the trend](docs/images/06-forecast.png) |
+| ![A depth map, a condition on the distance and a row saved](docs/images/05-depth.webp) | ![A price series, its forecast with the uncertainty band, and a switch on the trend](docs/images/06-forecast.webp) |
 
-The pictures use example data and drawings; the interface is the real one.
+These pictures are the real page, with example data and drawn photos.
 
 ### Three examples that ship with the program
 
@@ -80,33 +175,41 @@ Two frames are processed at a time; frames with an obstacle are saved in a CSV. 
 
 ## A closer look
 
+**At work.** A flow that finds the car in a photo, cuts it out, names its color, decides if it is ready and saves a row. The block at work has a brass edge, and a wire turns blue once a value has gone through it.
+
+![A flow at work: it finds the car in a photo, cuts it out, names its color, decides if it is ready and saves a row](docs/images/demo.webp)
+
+**The window on the PC.** It says who can get in, loads and unloads the models, and holds the code to scan from the phone. The diagram is the one at the top of this page.
+
+![The window of the program, with the diagram, the models in memory and the code for the phone](docs/images/13-window.webp)
+
 **All together.** A photo, a voice note and past prices go in; an ad, a jingle, a 3D model and a row of a CSV file come out.
 
-![One flow that takes a photo, a voice note and past prices, and makes an ad, a jingle, a 3D model and a row in a CSV file](docs/images/00-hero.png)
+![One flow that takes a photo, a voice note and past prices, and makes an ad, a jingle, a 3D model and a row in a CSV file](docs/images/00-hero.webp)
 
 **Flows.** Independent blocks run in parallel, and every wire shows the value that went through it.
 
-![The flow editor with the result of each block](docs/images/01-flow-editor.png)
+![The flow editor with the result of each block](docs/images/01-flow-editor.webp)
 
 **Modules.** Write the input once with `{{variables}}`, add the questions, reuse it everywhere. The program can measure whether splitting the questions into parallel calls is faster, and keeps a split only if the answers stay the same.
 
-![The module editor with questions, probabilities and answers](docs/images/02-module-editor.png)
+![The module editor with questions, probabilities and answers](docs/images/02-module-editor.webp)
 
 **Generate.** Describe what you need in words: a language model on your PC drafts the module or the whole flow, the program checks it, and you try it before saving.
 
-![A module drafted from a description, with its questions and a trial answer](docs/images/09-generate.png)
+![A module drafted from a description, with its questions and a trial answer](docs/images/09-generate.webp)
 
 **CSV.** Load a file, map its columns, run a module or a flow on every row, download the results.
 
-![Results of a CSV run, one row per line](docs/images/03-csv-results.png)
+![Results of a CSV run, one row per line](docs/images/03-csv-results.webp)
 
 **History and consumption.** Every run is recorded on the PC: duration, steps, models, tokens, errors. The desktop window also counts tokens per model and measures the energy used by the GPU.
 
-![The history with the steps of a run](docs/images/08-history.png)
+![The history with the steps of a run](docs/images/08-history.webp)
 
 | Dark theme | Phone | Phone, dark |
 |:---:|:---:|:---:|
-| <img src="docs/images/10-dark-flow.png" alt="A flow in the dark theme" height="300"> | <img src="docs/images/11-phone-module.png" alt="A module on a phone" height="300"> | <img src="docs/images/12-phone-flow-dark.png" alt="A flow on a phone, dark theme" height="300"> |
+| <img src="docs/images/10-dark-flow.webp" alt="A flow in the dark theme" height="300"> | <img src="docs/images/11-phone-module.webp" alt="A module on a phone" height="300"> | <img src="docs/images/12-phone-flow-dark.webp" alt="A flow on a phone, dark theme" height="300"> |
 
 ## How it works
 
@@ -136,28 +239,13 @@ flowchart LR
 
 The web page is a single file, `decisioni.html`, built from the pieces in `decisioni/`. The desktop window decides what the page may use.
 
-## Quick start
-
-You need **Windows 11**, **Python 3.14** with Tkinter (included in the python.org installer) and **[LM Studio](https://lmstudio.ai)** opened at least once, so that its `lms` command exists, with at least one decision model downloaded in it. Tested with LM Studio 0.4.32.
-
-```powershell
-git clone https://github.com/giusedobiz/HomeDecideck
-cd HomeDecideck
-py -m pip install -r requirements.txt
-py LMStudioNet.pyw
-```
-
-1. The first start builds the web page, creates `config.json` with a random password, and starts LM Studio's server **on this PC only**. Nothing is opened to the network until you ask.
-2. In the **Models** tab, choose a model and load it. Empty settings are automatic.
-3. In the **Internet access** tab, choose a tunnel and start it. Open the address, or scan the QR code with your phone, and enter the password shown there. On your home network you can turn on the local page instead, in the **Server and home network** tab: no tunnel involved.
-
-Without a window: `py LMStudioNet.pyw --help`, for example `py LMStudioNet.pyw --public --tunnel cloudflare`.
+## From outside and from your code
 
 | Tunnel | Account | Address |
 |---|---|---|
 | cloudflared | none | new at every start; needs port 7844 |
 | ngrok | free account | can stay the same with a fixed domain |
-| zrok | free account | new at every start |
+| zrok | free account, 5 GB in 24 hours | new at every start |
 
 The tunnel program is downloaded the first time you use it. `ngrok` and `cloudflared` are accepted only if Windows verifies the digital signature of their company; `zrok` only if it matches the checksum published with its release; `ffmpeg`, used by video and audio blocks, only if it matches a checksum written in the source.
 
@@ -227,6 +315,10 @@ Two controlled measurements from development, on the same PC: with d1-3B and sho
 ## Security
 
 **How the encryption works.** Your password becomes a key with PBKDF2-SHA256 (600,000 rounds, random salt). Requests and replies use AES-256-GCM. A request is accepted only within 5 minutes of its time stamp, and only once. Replies are padded, so the tunnel does not see their exact length. The generated password is random; if you choose your own, use at least 12 random characters, because whoever records the traffic can try to guess it offline.
+
+![The access screen: it asks for the address and the password; beside it, this device, a padlock on the cable and the program on the PC](docs/images/14-access.webp)
+
+The first thing whoever opens the address sees: the password stays on the device, and what goes through the tunnel is already encrypted.
 
 **What it does not protect from.**
 

@@ -1,10 +1,10 @@
   /* Microphone section of Run (Speech block, flussi-voce.js) */
   .run-voce { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 8px 0; }
-  .voce-livello { display: inline-block; width: 90px; height: 8px; border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; }
-  .voce-livello > span { display: block; height: 100%; width: 0; background: var(--ok); transition: width 80ms linear; }
+  .voce-livello { display: inline-block; width: 90px; height: 8px; border-radius: 4px; background: var(--track); overflow: hidden; }
+  .voce-livello > span { display: block; height: 100%; width: 0; background: var(--groove-on); transition: width 80ms linear; }
   .voce-testo { flex-basis: 100%; margin: 0; min-height: 1.4em; white-space: pre-wrap; overflow-wrap: anywhere; }
   /* Call: the conversation, your turns on the right and the replies on the left */
   .voce-turni { flex-basis: 100%; max-height: 260px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
-  .voce-turni p { margin: 0; padding: 6px 10px; border-radius: 10px; max-width: 80%; overflow-wrap: anywhere; }
-  .voce-tu { align-self: flex-end; background: var(--prussian-soft); }
-  .voce-risposta { align-self: flex-start; border: 1px solid var(--rule); background: var(--sheet); }
+  .voce-turni p { margin: 0; padding: 8px 13px; border-radius: var(--r-3); max-width: 80%; overflow-wrap: anywhere; }
+  .voce-tu { align-self: flex-end; background: var(--accent-soft); }
+  .voce-risposta { align-self: flex-start; background: var(--soft); }

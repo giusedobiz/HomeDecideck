@@ -75,7 +75,7 @@ async function loadModels() {
   modulePlanKey = "";  // models loaded or unloaded: the memory (measured or estimated) must be computed again
   showModelInfo();
   if (!models.length) setStatus(t("No decision model: download one from the LM Studio app on the PC, or enter the Inception key " +
-                                  "in the program (Inception tab)."), true);
+                                  "in the program (Cloud tab)."), true);
   renderDocs();
   refreshUsage();
 }

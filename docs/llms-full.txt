@@ -4,12 +4,61 @@
 
 A free, self-hosted, no-code canvas for local LLMs and decision models in LM Studio, with vision, speech, music, 3D and forecasts.<br>Draw a flow, run it on your graphics card, start it from your phone: end-to-end encrypted.
 
-**[See on one page what it does](https://giusedobiz.github.io/HomeDecideck/)** · [Quick start](#quick-start) · [What you can build](#what-you-can-build) · [Models and numbers](#models-used-and-tested) · [Security](#security) · [Italiano](README.it.md)
+**[See on one page what it does](https://giusedobiz.github.io/HomeDecideck/)** · [Quick start](#quick-start) · [See it work](#see-it-work) · [What you can build](#what-you-can-build) · [Models and numbers](#models-used-and-tested) · [Security](#security) · [Italiano](README.it.md)
 
 > [!NOTE]
 > Unofficial project. It is not affiliated with, endorsed by or sponsored by LM Studio. It drives LM Studio from the outside, through its command line tool and its local server.
 
 **Tested hardware.** Everything here was developed and tested on **one Windows 11 PC with an NVIDIA GeForce RTX 5090 (32 GB)**. No other graphics card has been tried. [Machine, models and measured numbers](#tested-hardware-and-performance).
+
+## Quick start
+
+You need **Windows 11**, **Python 3.14** with Tkinter (included in the python.org installer) and **[LM Studio](https://lmstudio.ai)** opened at least once, so that its `lms` command exists, with at least one decision model downloaded in it. Tested with LM Studio 0.4.32.
+
+```powershell
+git clone https://github.com/giusedobiz/HomeDecideck
+cd HomeDecideck
+py -m pip install -r requirements.txt
+py LMStudioNet.pyw
+```
+
+1. The first start builds the web page, creates `config.json` with a random password, and starts LM Studio's server **on this PC only**. Nothing is opened to the network until you ask.
+2. In the **Models** tab, choose a model and load it. Empty settings are automatic.
+3. In the **Internet** tab, choose a tunnel and start it. Open the address, or scan the QR code with your phone, and enter the password: they are in **Overview**. On your home network you can turn on the local page instead, in the **Home network** tab: no tunnel involved.
+
+Without a window: `py LMStudioNet.pyw --help`, for example `py LMStudioNet.pyw --public --tunnel cloudflare`.
+
+## See it work
+
+Seven drawings that move, with example data: people, prices and percentages are made up, the blocks are the ones of the program. The real page is in [A closer look](#a-closer-look).
+
+### Read a message, decide, act
+
+A decision model answers with probabilities, not with text, so a rule can use them: here the refund is due, and a language model drafts the reply.
+
+### Look at a photo
+
+Detect finds the objects you name in words, Mask cuts one out, Classify picks a label, and a decision says if it is ready.
+
+### Talk, and hear the answer
+
+Speech writes while you are still talking; at the pause a decision picks one of the sentences you prepared, and the browser reads it aloud.
+
+### Go through a whole file
+
+Load a CSV: every row runs through the flow, several at a time, and you download the same file with the answers.
+
+### See what comes next
+
+Forecast gives the next values of a series with their uncertainty; a switch takes the branch: up, stable or down.
+
+### Use it from your phone
+
+Scan the code in the window, write, and the answer comes from your own PC. The tunnel in between sees only encrypted data.
+
+### Make a jingle and a 3D object
+
+One line becomes an ad, a sung jingle and an object you can turn.
 
 ## What you can build
 
@@ -41,9 +90,9 @@ Every row is a block. Connect blocks on a canvas and what comes out of one goes 
 
 | Depth: how far is it? | Forecast: when to sell? |
 |:---:|:---:|
-| ![A depth map, a condition on the distance and a row saved](docs/images/05-depth.png) | ![A price series, its forecast with the uncertainty band, and a switch on the trend](docs/images/06-forecast.png) |
+| ![A depth map, a condition on the distance and a row saved](docs/images/05-depth.webp) | ![A price series, its forecast with the uncertainty band, and a switch on the trend](docs/images/06-forecast.webp) |
 
-The pictures use example data and drawings; the interface is the real one.
+These pictures are the real page, with example data and drawn photos.
 
 ### Three examples that ship with the program
 
@@ -66,6 +115,10 @@ Two frames are processed at a time; frames with an obstacle are saved in a CSV. 
 
 ## A closer look
 
+**At work.** A flow that finds the car in a photo, cuts it out, names its color, decides if it is ready and saves a row. The block at work has a brass edge, and a wire turns blue once a value has gone through it.
+
+**The window on the PC.** It says who can get in, loads and unloads the models, and holds the code to scan from the phone. The diagram is the one at the top of this page.
+
 **All together.** A photo, a voice note and past prices go in; an ad, a jingle, a 3D model and a row of a CSV file come out.
 
 **Flows.** Independent blocks run in parallel, and every wire shows the value that went through it.
@@ -80,7 +133,7 @@ Two frames are processed at a time; frames with an obstacle are saved in a CSV. 
 
 | Dark theme | Phone | Phone, dark |
 |:---:|:---:|:---:|
-| <img src="docs/images/10-dark-flow.png" alt="A flow in the dark theme" height="300"> | <img src="docs/images/11-phone-module.png" alt="A module on a phone" height="300"> | <img src="docs/images/12-phone-flow-dark.png" alt="A flow on a phone, dark theme" height="300"> |
+| <img src="docs/images/10-dark-flow.webp" alt="A flow in the dark theme" height="300"> | <img src="docs/images/11-phone-module.webp" alt="A module on a phone" height="300"> | <img src="docs/images/12-phone-flow-dark.webp" alt="A flow on a phone, dark theme" height="300"> |
 
 ## How it works
 
@@ -110,28 +163,13 @@ flowchart LR
 
 The web page is a single file, `decisioni.html`, built from the pieces in `decisioni/`. The desktop window decides what the page may use.
 
-## Quick start
-
-You need **Windows 11**, **Python 3.14** with Tkinter (included in the python.org installer) and **[LM Studio](https://lmstudio.ai)** opened at least once, so that its `lms` command exists, with at least one decision model downloaded in it. Tested with LM Studio 0.4.32.
-
-```powershell
-git clone https://github.com/giusedobiz/HomeDecideck
-cd HomeDecideck
-py -m pip install -r requirements.txt
-py LMStudioNet.pyw
-```
-
-1. The first start builds the web page, creates `config.json` with a random password, and starts LM Studio's server **on this PC only**. Nothing is opened to the network until you ask.
-2. In the **Models** tab, choose a model and load it. Empty settings are automatic.
-3. In the **Internet access** tab, choose a tunnel and start it. Open the address, or scan the QR code with your phone, and enter the password shown there. On your home network you can turn on the local page instead, in the **Server and home network** tab: no tunnel involved.
-
-Without a window: `py LMStudioNet.pyw --help`, for example `py LMStudioNet.pyw --public --tunnel cloudflare`.
+## From outside and from your code
 
 | Tunnel | Account | Address |
 |---|---|---|
 | cloudflared | none | new at every start; needs port 7844 |
 | ngrok | free account | can stay the same with a fixed domain |
-| zrok | free account | new at every start |
+| zrok | free account, 5 GB in 24 hours | new at every start |
 
 The tunnel program is downloaded the first time you use it. `ngrok` and `cloudflared` are accepted only if Windows verifies the digital signature of their company; `zrok` only if it matches the checksum published with its release; `ffmpeg`, used by video and audio blocks, only if it matches a checksum written in the source.
 
@@ -201,6 +239,8 @@ Two controlled measurements from development, on the same PC: with d1-3B and sho
 ## Security
 
 **How the encryption works.** Your password becomes a key with PBKDF2-SHA256 (600,000 rounds, random salt). Requests and replies use AES-256-GCM. A request is accepted only within 5 minutes of its time stamp, and only once. Replies are padded, so the tunnel does not see their exact length. The generated password is random; if you choose your own, use at least 12 random characters, because whoever records the traffic can try to guess it offline.
+
+The first thing whoever opens the address sees: the password stays on the device, and what goes through the tunnel is already encrypted.
 
 **What it does not protect from.**
 

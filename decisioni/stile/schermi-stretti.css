@@ -4,17 +4,19 @@
     .col-state, .col-model { position: static; }
   }
   @container (max-width: 600px) {
-    .canvas { grid-template-columns: minmax(0, 1fr); gap: 26px; padding: 16px 10px 18px 26px; }
+    .canvas { grid-template-columns: minmax(0, 1fr); gap: 22px; padding: 2px 2px 18px 20px; }
     .meta, #flows-view .meta { grid-template-columns: 1fr; }
     .run-fields { grid-template-columns: 1fr; }
   }
-  @media (max-width: 1180px) { .topbar { gap: 12px; padding: 0 16px; } .brand span { display: none; } .views button { padding: 5px 10px; } }
+  @media (max-width: 1180px) { .topbar { gap: 12px; padding: 0 16px; } .brand span { display: none; } .views button { padding: 7px 11px; } }
   @media (max-width: 900px) {  /* usage and lock without words: a tap on the usage says them */
     #usage-text, #badge.on #badge-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     .topbar { gap: 8px; }
-    .topbar button.quiet, .views button { padding-inline: 7px; }
-    .brand h1 { font-size: 1.1rem; }
+    .topbar button.quiet, .views button { padding-inline: 8px; }
+    .brand h1 { font-size: 1rem; }
     .lock.on { flex: none; }
+    .docs { grid-template-columns: 180px minmax(0, 1fr); gap: 24px; padding-inline: 20px; }
+    .docs article { padding: 28px 28px 40px; }
   }
 
   /* phone: at the top only the views and the areas stay (the name scrolls away), the lists become strips to scroll
@@ -24,35 +26,37 @@
     .topbar { display: grid; grid-template-columns: minmax(0, 1fr) repeat(4, auto); gap: 0 8px; padding: 0 12px; }
     .topbar:has(> .views[hidden]) { grid-template-columns: minmax(0, 1fr) auto auto; min-height: 50px; }
     .topbar > * { min-height: 40px; }
-    .brand { align-items: center; margin-right: 0; }  /* as wide as its cell: a title that does not fit is cut, never over the rest */
-    .brand h1 { font-size: 1.05rem; }
-    .views { order: 9; grid-column: 1 / -1; min-height: 0; margin: 0 0 6px; overflow-x: auto; scrollbar-width: none; }
-    .views button { flex: 1 0 auto; padding: 0 5px; min-height: 36px; }
-    .usage { border: 0; padding: 0; }
-    .lock.on svg { width: 18px; height: 18px; }
-    .workspace { display: block; }
-    .rail { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--rule); padding: 12px 0 10px; }
+    .brand { margin-right: 0; }  /* as wide as its cell: a title that does not fit is cut, never over the rest */
+    .views { order: 9; grid-column: 1 / -1; min-height: 0; margin: 0 -4px 6px; gap: 0; overflow-x: auto; scrollbar-width: none; }
+    .views button { flex: 1 0 auto; padding: 0 7px; min-height: 36px; font-size: .8125rem; }
+    .lock.on svg { width: 17px; height: 17px; }
+    .workspace { display: block; min-height: 0; }
+    .rail { position: static; width: auto; padding: 14px 0 6px; }
     .rail-head, .rail > .fine, .palette-box > .fine { padding: 0 16px; }
-    .palette-box { flex: none; padding-top: 10px; }
-    #tpl-items, #flow-items, #palette { flex: none; flex-direction: row; gap: 8px; max-height: none; padding: 2px 16px 6px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 16px; }
-    .tpl-list li { flex: 0 0 min(200px, 62vw); scroll-snap-align: start; }
+    .palette-box { flex: none; padding-top: 6px; border-top: 0; }
+    #tpl-items, #flow-items, #palette { flex: none; flex-direction: row; gap: 10px; max-height: none; padding: 3px 16px 12px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 16px; scrollbar-width: none; }
+    .tpl-list li { flex: 0 0 min(210px, 62vw); scroll-snap-align: start; }
     .tpl-list li.pal-section { flex: none; align-self: center; max-width: 5.5em; padding: 0 4px; }
-    .tpl-list li button { height: 100%; border: 1px solid var(--rule); background: var(--sheet); }
-    .tpl-list li button[aria-current="true"] { border-color: var(--prussian); background: var(--prussian-soft); }
-    #palette button { align-content: start; }
+    .tpl-list li button { height: 100%; padding: 11px 14px; justify-content: flex-start; background: var(--card); border-radius: var(--r-3); box-shadow: var(--shade); }
+    .tpl-list li button[aria-current="true"] { background: var(--accent-soft); box-shadow: inset 0 0 0 1.5px var(--accent); }
+    #palette button { align-content: start; padding: 11px 14px; }
     .flow-area { padding: 14px 16px 0; }
-    .flow-head > h2 { font-size: 1.3rem; }
+    .flow-head > h2, .history-head h2, .gen-form > h2, .gen-risultato > h2, .login h2, .docs article > section:first-child > h2 { font-size: 1.375rem; }
     .meta { flex-basis: 100%; }
+    .flow-head .run-actions { flex: 1 1 100%; }
+    .flow-head .run-actions button.primary { flex: 1; min-height: 44px; }
     .flow-head .run-actions .fine { display: none; }
+    .batch-panel, .speed-panel, .shorten-panel, .run, .plan { padding: 18px; }
     .board-wrap { margin: 0 -16px; border-radius: 0; height: min(62vh, 560px); }
-    .actions { margin: 0 -16px; padding: 8px 16px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    .actions { margin-inline: -16px; padding: 8px 16px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
     .actions > * { flex: none; }
     .actions > .fine { display: none; }  /* keyboard shortcuts and notes: not needed with a finger */
-    .status { bottom: 72px; }
-    .docs { grid-template-columns: minmax(0, 1fr); padding: 16px 16px 60px; gap: 18px; }
-    .docs nav { position: static; flex-direction: row; gap: 6px; margin: 0 -16px; padding: 0 16px 4px; overflow-x: auto; max-height: none; }
-    .docs nav a { flex: none; padding: 10px 12px; border: 1px solid var(--rule); background: var(--sheet); }
+    .docs { grid-template-columns: minmax(0, 1fr); padding: 14px 0 0; gap: 12px; }
+    .docs nav { position: static; flex-direction: row; gap: 8px; padding: 0 16px 6px; overflow-x: auto; max-height: none; scrollbar-width: none; }
+    .docs nav a { flex: none; padding: 11px 15px; border-radius: 999px; background: var(--soft); color: var(--ink); }
+    .docs article { padding: 24px 18px 60px; border-radius: var(--r-2) var(--r-2) 0 0; }
+    .docs article > section:first-child::before, #docs article > section:first-child::before { float: none; display: block; width: 100%; max-width: 360px; margin: -6px auto 10px; }
     .docs dl { grid-template-columns: minmax(0, 1fr); gap: 2px; }
     .docs dd { margin-bottom: 8px; }
-    .area-lock-note { padding: 8px 16px; }
+    .area-lock-note { padding: 10px 16px; }
   }

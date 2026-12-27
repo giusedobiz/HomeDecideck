@@ -1,24 +1,23 @@
-  /* speed of the module: questions split into parallel calls (velocita-moduli.js). Only the colors of the theme:
+  /* speed of the module: questions split into parallel calls (velocita-moduli.js). Only the colours of colori.css:
      the dark theme works by itself */
   .speed-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; }
-  .speed-line .speed-link { padding: 0; border: 0; background: none; color: var(--prussian); font-size: inherit;
+  .speed-line .speed-link { padding: 0; border-radius: 3px; background: none; color: var(--accent); font-size: inherit;
                             text-decoration: underline; text-underline-offset: 2px; }
   .speed-badge {
-    display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 999px; vertical-align: 1px;
-    font: 600 .75rem/1.6 var(--font-gauge); font-variant-numeric: tabular-nums; letter-spacing: .01em;
-    color: var(--prussian); background: var(--prussian-soft); white-space: nowrap; word-break: normal;
+    display: inline-block; margin-left: 6px; padding: 1px 9px; border-radius: 7px; vertical-align: 1px;
+    font: 600 .75rem/1.6 var(--font-ui); font-variant-numeric: tabular-nums; letter-spacing: 0;
+    color: var(--accent); background: var(--accent-soft); white-space: nowrap; word-break: normal;
   }
-  .speed-badge.muted { color: var(--ink-soft); background: var(--rule-soft); }
+  .speed-badge.muted { color: var(--muted); background: var(--soft); }
   h2 .speed-badge { white-space: normal; font-size: .76rem; margin-left: 8px; }
   .fnode-head .speed-chip { margin-left: 0; flex-shrink: 0; cursor: help; }
 
   .speed-panel > .fine { max-width: 860px; }
   #speed-summary { font-size: .86rem; color: var(--ink); }
-  .speed-auto { flex-direction: row; align-items: center; gap: 8px; font-size: .84rem; color: var(--ink); width: fit-content; }
-  .speed-auto input { width: auto; margin: 0; accent-color: var(--prussian); }
-  #speed-progress { color: var(--prussian); }
+  .speed-auto { flex-direction: row; align-items: center; gap: 11px; font-size: .8125rem; color: var(--ink); width: fit-content; }
+  #speed-progress { color: var(--accent); }
   #speed-table td.verdict { white-space: normal; min-width: 160px; max-width: 380px; }
-  #speed-table tr.best td { background: var(--prussian-soft); font-weight: 600; }
+  #speed-table tr.best td { background: var(--accent-soft); font-weight: 600; }
   #speed-table tr.bad td { color: var(--error); }
-  #speed-table tr.out td, #speed-table tr.wait td { color: var(--ink-soft); }
-  #speed-table tr.best td.verdict { color: var(--ok); }
+  #speed-table tr.out td, #speed-table tr.wait td { color: var(--muted); }
+  #speed-table tr.best td.verdict { color: var(--accent); }

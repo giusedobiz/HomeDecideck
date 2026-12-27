@@ -1,0 +1,6 @@
+  /* the objects of the diagram of the window (figure/): one in the views where a person reads or begins, none where a person works,
+     never under words. Every picture is written once in the page */
+  .login-map::before, #docs article > section:first-child::before { background: url(@file figure/accesso.webp) center / contain no-repeat; }
+  #guide article > section:first-child::before { background: url(@file figure/diagramma.webp) center / contain no-repeat; }
+  .gen-vuoto::before { background: url(@file figure/programma.webp) center / contain no-repeat; }
+  .history-head::after { background: url(@file figure/scheda.webp) center / contain no-repeat; }

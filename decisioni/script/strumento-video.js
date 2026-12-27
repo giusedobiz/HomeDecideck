@@ -22,7 +22,7 @@ const VIDEO_AIUTO = [
   t("If the chosen output is on a branch that is not taken for that frame, its result is empty. If instead the flow ends " +
     "with an error, the block stops; with “go on” (in Advanced) the other frames go on."),
   t("Without a flow only the first frame comes out, on the output image: connect it to the images dot of a module."),
-  t("The webcam of the PC turns on only if it is allowed in the program, Internet access tab (“Webcam in flows”)."),
+  t("The webcam of the PC turns on only if it is allowed in the program, Internet tab (“Those who get in”)."),
   t("Streams and webcam: if the model is slower than the frames the last one is always kept and the skipped ones are " +
     "counted, without piling up delay. No frame of a file is lost."),
 ];

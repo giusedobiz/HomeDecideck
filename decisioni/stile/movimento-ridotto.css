@@ -1,5 +1,6 @@
   /* a list and not «*»: a rule on every element slows down the drawing of large flows */
   @media (prefers-reduced-motion: reduce) {
-    .scale .fill, .needle, .dist .bar span, .wires path, .vars textarea, .usage-bar i, .voce-livello > span, .table-wrap tr.fresh td { transition: none; }
-    .wires path.flow, .node-model.thinking, .board-wires path.flow, .fnode.running { animation: none; }
+    .scale .fill, .ruler::after, .needle, .dist .bar span, .wires path, .vars textarea, .usage-bar i, .voce-livello > span, .table-wrap tr.fresh td,
+    :is(.speed-auto, .history-check, .foto-salva) input[type="checkbox"]::before { transition: none; }
+    .wires path.flow, .node-model.thinking, .board-wires path.flow + .hit, .fnode.running { animation: none; }
   }

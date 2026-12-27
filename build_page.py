@@ -7,7 +7,9 @@ and opened from there. Change the pieces, then build it again:
     python build_page.py --check   checks that decisioni.html matches the pieces (exits with 1 if not)
 
 In a piece, a line  <!-- @include parti/x.html -->,  /* @include stile/x.css */  or
-// @include script/x.js  is replaced by the content of that file (path inside decisioni/)."""
+// @include script/x.js  is replaced by the content of that file (path inside decisioni/).
+In a style,  url(@file figure/x.webp)  becomes the picture itself: the page has nothing to ask for."""
+import base64
 import json
 import re
 import sys
@@ -21,6 +23,7 @@ OUT = ROOT / "decisioni.html"
 LANGUAGES = ROOT / "lingue"
 CATALOGUE_RE = re.compile(r"^[ \t]*//[ \t]*@catalogue[ \t]+(\w+)[ \t]*\n", re.M)
 WORDS_RE = re.compile(r"^[ \t]*//[ \t]*@words[ \t]+(\w+)[ \t]*\n", re.M)
+FILE_RE = re.compile(r"url\(@file[ \t]+(\S+?)\)")
 INCLUDE_RE = re.compile(r"^[ \t]*(?:<!--|/\*|//)[ \t]*@include[ \t]+(\S+?)[ \t]*(?:-->|\*/)?[ \t]*\n", re.M)
 
 
@@ -31,13 +34,20 @@ def expand(path, chain=()):
     if "\r" in text:
         raise SystemExit(t("{file}: use LF line endings, not CRLF", file=path))
 
-    def one(m):
+    def piece(m):
         part = (SRC / m.group(1)).resolve()
         if SRC.resolve() not in part.parents or not part.is_file():
             raise SystemExit(t("{file}: piece not found {piece}", file=path.name, piece=m.group(1)))
-        content = expand(part, (*chain, path))
+        return part
+
+    def one(m):
+        content = expand(piece(m), (*chain, path))
         return content if content.endswith("\n") else content + "\n"
-    return INCLUDE_RE.sub(one, text)
+
+    def picture(m):
+        part = piece(m)
+        return f"url(data:image/{part.suffix[1:]};base64,{base64.b64encode(part.read_bytes()).decode()})"
+    return INCLUDE_RE.sub(one, FILE_RE.sub(picture, text))
 
 
 def catalogues(m):

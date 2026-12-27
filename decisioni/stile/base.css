@@ -1,138 +1,43 @@
-  /* Blueprint: work is done on light sheets, the flows are drawn on Prussian blue paper with white lines. One accent only,
-     the blue of the window; numbers in Bahnschrift, DIN style; amber only on the blue: focus, wires at work */
+  /* letters and measures: Segoe UI Variable, the letters of the window; titles in its Display cut, code only for what is code */
   :root {
-    --paper: #f2f4f0; --sheet: #fbfcfa; --ink: #1c2530; --ink-soft: #56616c;
-    --rule: #c9d1cb; --rule-soft: #e2e7e2; --rule-strong: #858f88;  /* strong: outline of the fields, 3:1 */
-    --prussian: #1e4e8c; --prussian-soft: #d9e3f0; --prussian-deep: #163e72; --on-prussian: #ffffff;
-    --error: #b3261e; --on-error: #ffffff; --ok: #2e6b45; --wait: #8a5a00;
-    /* header (like the window's one) and canvas of the flows */
-    --head: #1e4e8c; --head-text: #dce5f1; --head-ok: #a8dcb8; --head-line: rgba(255, 255, 255, .26);
-    --board: #1c406f; --board-text: #dce8f7; --board-soft: #b4cbe8; --board-line: #86a9d6; --board-live: #ffffff;
-    --board-sel: #ffab9d; --amber: #f2d27a;
-    --carta-blu: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='110' stroke='%23fff'%3E%3Cpath stroke-opacity='.055' d='M0 22.5h110m0 22H0m0 22h110m0 22H0M22.5 0v110m22 0V0m22 0v110m22 0V0'/%3E%3Cpath stroke-opacity='.12' d='M0 .5h110M.5 0v110'/%3E%3C/svg%3E") var(--board);
-    /* families of the blocks: logic, text, outside world, photos sound and video */
-    --k-logic: #74532e; --k-text: #3d5a1e; --k-world: #17695e; --k-media: #93392b; --k-tint: 17%;
     --font-ui: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
-    --font-gauge: Bahnschrift, "DIN Alternate", "Barlow Semi Condensed", "Roboto Condensed", "Segoe UI", sans-serif;
-    --font-code: "Cascadia Mono", Consolas, ui-monospace, monospace;
+    --font-gauge: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;  /* titles and numbers */
+    --font-code: "Cascadia Mono", Consolas, ui-monospace, monospace;  /* used at weight 350: at 400 it looks bold beside Segoe */
     --fs-small: .75rem;  /* 12 px: nothing smaller */
-    --r-1: 4px; --r-2: 8px;  /* controls; sheets and canvases */
-    --e-1: 0 1px 2px rgba(0, 0, 0, .08); --e-2: 0 8px 24px rgba(0, 0, 0, .22); --e-pop: 0 10px 30px rgba(0, 0, 0, .2);
-    --focus: var(--prussian);
-    --bar-h: 57px; --bar-stick: 57px; --areas-h: 41px;  /* header (and how much of it stays at the top) and bar of the areas */
+    --r-1: 10px; --r-2: 18px; --r-3: 14px;  /* fields and rows; cards; tables and panes inside a card */
+    --bar-h: 57px; --bar-stick: 57px; --areas-h: 43px;  /* header (and how much of it stays at the top) and bar of the areas */
     --tops: calc(var(--bar-stick) + var(--areas-h));
     /* words written by the style */
     --w-warning: "Warning"; --w-error: "Error";
-    color-scheme: light; accent-color: var(--prussian);
   }
   :root:lang(it) { --w-warning: "Avviso"; --w-error: "Errore"; }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --paper: #12171b; --sheet: #192026; --ink: #e3e8ec; --ink-soft: #9aa6b1;
-      --rule: #34404a; --rule-soft: #242d34; --rule-strong: #6a7986;
-      --prussian: #8db1ea; --prussian-soft: #213450; --prussian-deep: #a9c4ef; --on-prussian: #0d1620;
-      --error: #f2a49c; --on-error: #2a0d0a; --ok: #8ccb9f; --wait: #e3b45e;
-      --head: #17345c;
-      --board: #0e2038; --board-line: #6e93c4; --board-soft: #a9c0dd;
-      --k-logic: #dcb27c; --k-text: #a9d47c; --k-world: #6cc7b8; --k-media: #eb9e88; --k-tint: 20%;
-      color-scheme: dark;
-    }
-  }
   * { box-sizing: border-box; }
   html, body { margin: 0; }
   /* header and bar of the areas stay at the top: what is brought into view (focus, anchors, a dot of the canvas) goes below them */
   html { scroll-padding-top: var(--tops); }
-  body { background: var(--paper); color: var(--ink); font: 15px/1.5 var(--font-ui); }
-  h1, h2, h3 { font-family: var(--font-gauge); font-weight: 600; letter-spacing: .005em; line-height: 1.25; margin: 0; }
-  h1 { font-size: 1.3rem; }
-  h2 { font-size: 1.2rem; }
-  h3 { font-size: 1rem; }
-  .flow-head > h2, .history-head h2, .gen-form > h2, .gen-risultato > h2 { font-size: 1.5rem; line-height: 1.2; overflow-wrap: anywhere; }
+  body { background: var(--ground); color: var(--ink); font: 14px/1.5 var(--font-ui); }
+  h1, h2, h3 { font-family: var(--font-gauge); font-weight: 600; line-height: 1.3; margin: 0; }
+  h1 { font-size: 1.0625rem; }
+  h2 { font-size: 1.125rem; letter-spacing: -.003em; }
+  h3 { font-size: .9375rem; }
+  /* the title of a view */
+  .flow-head > h2, .history-head h2, .gen-form > h2, .gen-risultato > h2 { font-size: 1.625rem; line-height: 1.25; letter-spacing: -.008em; overflow-wrap: anywhere; }
   p { margin: 0; }
-  a { color: var(--prussian); }
-  code { font: max(.86em, var(--fs-small)) var(--font-code); }
-  summary { cursor: pointer; }
+  a { color: var(--accent); text-underline-offset: 2px; }
+  code { font: 350 max(.86em, var(--fs-small)) var(--font-code); }
   /* numbers: digits of equal width; texts that stay on one line: cut with … */
-  td.num, .reading .num, .dist .pct, .mini span:last-child, .ms-fields input, .history-totals, #speed-progress, #shorten-progress { font-family: var(--font-gauge); font-variant-numeric: tabular-nums; }
+  td.num, .reading .num, .dist .pct, .mini span:last-child, .ms-fields input, .history-totals, #speed-progress, #shorten-progress { font-variant-numeric: tabular-nums; }
   .area-name, .fnode-head strong, .gate-info, .mini span:first-child, .dist .label, .campo-nome, .campo-aiuto, #usage-text, #badge-text, .brand h1 {
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
-  ::selection { background: color-mix(in srgb, var(--prussian) 28%, transparent); }
-  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  ::selection { background: color-mix(in srgb, var(--accent) 24%, transparent); }
+  :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
   [hidden] { display: none !important; }
-
-  /* controls */
-  label { display: flex; flex-direction: column; gap: 4px; font-size: .82rem; color: var(--ink-soft); }
-  input, select, textarea {
-    font: inherit; font-size: .92rem; color: var(--ink); background: var(--sheet);
-    border: 1px solid var(--rule-strong); border-radius: var(--r-1); padding: 7px 9px; width: 100%;
-  }
-  input[type="checkbox"], input[type="radio"] { accent-color: var(--prussian); }
-  textarea { resize: vertical; line-height: 1.5; }
-  ::placeholder { color: color-mix(in srgb, var(--ink-soft) 86%, var(--sheet)); opacity: 1; }
-  input:hover, select:hover, textarea:hover { border-color: var(--ink-soft); }
-  input:disabled, select:disabled { color: var(--ink-soft); background: var(--rule-soft); }
-  button, .file-btn, ::file-selector-button {
-    font: inherit; font-size: .9rem; border-radius: var(--r-1); padding: 7px 13px; cursor: pointer;
-    border: 1px solid var(--rule-strong); background: var(--sheet); color: var(--ink);
-  }
-  button:hover, .file-btn:hover { border-color: var(--ink); background: color-mix(in srgb, var(--ink) 5%, var(--sheet)); }
-  button:active { background: color-mix(in srgb, var(--ink) 11%, var(--sheet)); }
-  button.primary { background: var(--prussian); border-color: var(--prussian); color: var(--on-prussian); font-weight: 600; }
-  button.primary:hover, button.primary:active { background: var(--prussian-deep); border-color: var(--prussian-deep); }
-  /* one filled action per view (Evaluate, Run, Generate): the other important ones only have the outline */
-  .speed-panel button.primary, .shorten-panel button.primary, .batch-panel button.primary, .run button.primary {
-    background: var(--sheet); color: var(--prussian);
-  }
-  .speed-panel button.primary:enabled:hover, .shorten-panel button.primary:enabled:hover, .batch-panel button.primary:enabled:hover, .run button.primary:enabled:hover { background: var(--prussian-soft); }
-  button.danger { color: var(--error); }
-  button.danger:hover { border-color: var(--error); background: color-mix(in srgb, var(--error) 8%, var(--sheet)); }
-  button.quiet { border-color: transparent; background: transparent; color: var(--ink-soft); }
-  button.quiet:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 8%, transparent); }
-  button:disabled, button.primary:disabled { cursor: default; color: var(--ink-soft); border-color: var(--rule); background: var(--rule-soft); font-weight: 400; }
-  button.quiet:disabled { border-color: transparent; background: transparent; opacity: .7; }
-  input[type="file"] { padding: 5px; }
-  ::file-selector-button { padding: 3px 10px; margin-right: 8px; font-size: .82rem; }
-  .fine { font-size: .78rem; color: var(--ink-soft); overflow-wrap: anywhere; }
+  .fine { font-size: .78rem; color: var(--muted); overflow-wrap: anywhere; }
   .fine.bad { color: var(--error); }
-
-  /* top bar: the title block, blue like the header of the window; the mark is the program's icon */
-  .topbar {
-    --focus: var(--amber);
-    position: sticky; top: calc(var(--bar-stick) - var(--bar-h)); z-index: 10; min-height: var(--bar-h);
-    display: flex; align-items: center; gap: 18px; padding: 0 20px; white-space: nowrap;
-    background: var(--head); color: var(--head-text);
-  }
-  /* always on one line: the bars below count on its height */
-  .usage, .lock, .brand h1 { min-width: 0; }
-  .usage { flex-shrink: 99999; }  /* it is the first to shrink */
-  .brand { display: flex; align-items: baseline; gap: 10px; margin-right: auto; min-width: 0; }
-  .brand::before {
-    content: ""; align-self: center; width: 30px; height: 24px; flex: none;
-    background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='44 58 168 100' fill='none' stroke='%23f2f4f0' stroke-width='14' stroke-linecap='round'%3E%3Cpath d='M56 144a72 72 0 0 1 144 0M128 144l33-40'/%3E%3Ccircle cx='161' cy='104' r='12' fill='%23f2d27a' stroke='none'/%3E%3Ccircle cx='128' cy='144' r='13' fill='%23f2f4f0' stroke='none'/%3E%3C/svg%3E");
-  }
-  .brand h1 { color: #fff; }
-  .brand span { font-size: .86rem; }
-  .views { display: flex; gap: 2px; border: 1px solid var(--head-line); border-radius: var(--r-1); padding: 2px; }
-  .views button { border: 0; border-radius: 3px; background: transparent; color: var(--head-text); padding: 5px 13px; }
-  .views button:hover { background: rgba(255, 255, 255, .14); }
-  .views button[aria-pressed="true"] { background: var(--sheet); color: var(--prussian); font-weight: 600; }
-  .topbar button.quiet { color: var(--head-text); }
-  .topbar button.quiet:hover { color: #fff; background: rgba(255, 255, 255, .14); }
-  .lock { display: inline-flex; align-items: center; gap: 6px; font-size: .84rem; }
-  .lock svg { width: 14px; height: 14px; }
-  .lock.on { color: var(--head-ok); }
-  /* language of the page, on the login screen too: as narrow as its two letters */
-  .language { width: auto; flex: none; padding: 4px 5px; font-size: .84rem; color: var(--head-text); background: transparent; border-color: var(--head-line); }
-  .language:hover { border-color: var(--head-text); }
-  .language option { color: var(--ink); background: var(--sheet); }
-  /* tokens used with Inception (cloud) and how much of the credit is left: the bar gets shorter little by little */
-  .usage {
-    display: inline-flex; align-items: center; gap: 7px; font-size: .8rem; cursor: help;
-    border: 1px solid var(--head-line); border-radius: 999px; padding: 2px 10px; font-variant-numeric: tabular-nums;
-  }
-  .usage-bar { width: 44px; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .22); overflow: hidden; }
-  .usage-bar i { display: block; height: 100%; width: 0; background: var(--head-ok); transition: width .4s ease; }
-  .usage.low .usage-bar i { background: var(--amber); }
-  .usage.bad { color: #ffc9c0; border-color: #ffc9c0; }
-  .usage.bad .usage-bar i { background: #ffc9c0; }
+  /* what folds: the arrow of the window */
+  summary { cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 10px 1px 2px; border: solid currentColor; border-width: 0 1.6px 1.6px 0;
+    transform: rotate(-45deg); }
+  details[open] > summary::before { transform: translateY(-2px) rotate(45deg); }

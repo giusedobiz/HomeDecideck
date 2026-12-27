@@ -172,7 +172,7 @@
  "No decision model downloaded in LM Studio: download one from the LM Studio app on the PC.": "Nessun decision model scaricato in LM Studio: scaricane uno dall'app LM Studio sul PC.",
  "No decision model downloaded.": "Nessun decision model scaricato.",
  "No decision model to check the answers.": "Nessun decision model per verificare le risposte.",
- "No decision model: download one from the LM Studio app on the PC, or enter the Inception key in the program (Inception tab).": "Nessun decision model: scaricane uno dall'app LM Studio sul PC, oppure inserisci la chiave di Inception nel programma (scheda Inception).",
+ "No decision model: download one from the LM Studio app on the PC, or enter the Inception key in the program (Cloud tab).": "Nessun decision model: scaricane uno dall'app LM Studio sul PC, oppure inserisci la chiave di Inception nel programma (scheda Cloud).",
  "Not applied: {error}.": "Non applicate: {error}.",
  "Not measured yet on {model}. ": "Non ancora misurato su {model}. ",
  "Not saved on the PC: {error}": "Non salvati sul PC: {error}",

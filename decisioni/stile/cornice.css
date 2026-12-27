@@ -1,54 +1,63 @@
-  /* frame of the Modules and Flows views: column of the saved ones on the left (it stays in view and scrolls by itself), work on the right */
-  .workspace { display: grid; grid-template-columns: 244px minmax(0, 1fr); min-height: calc(100vh - var(--tops)); }
-  .rail { position: sticky; top: var(--tops); align-self: start; height: calc(100vh - var(--tops)); min-width: 0;
-    border-right: 1px solid var(--rule); padding: 16px 10px 10px; display: flex; flex-direction: column; gap: 8px; }
-  .rail-head { display: flex; align-items: center; justify-content: space-between; gap: 4px 8px; padding: 0 6px; flex-wrap: wrap; }
-  .rail-head h2 { font-size: 1rem; }
-  .rail-head button { padding: 4px 7px; font-size: .84rem; }
-  .rail-actions { display: flex; gap: 2px; }
-  .tpl-list { list-style: none; margin: 0; padding: 2px; display: flex; flex-direction: column; gap: 2px; min-height: 0; overflow-y: auto;
-    scrollbar-width: thin; }
+  /* frame of the Modules and Flows views: on the left the column of the saved ones, the dark side of the frame like the bar of the
+     window (it stays in view and scrolls by itself); on the right the work, cards on a light ground */
+  .workspace { --rail: 252px; display: grid; grid-template-columns: var(--rail) minmax(0, 1fr); min-height: calc(100vh - var(--tops)); }
+  .workspace > main { grid-column: 2; }
+  .rail { position: fixed; left: 0; top: var(--tops); bottom: 0; width: var(--rail); min-width: 0; z-index: 1;
+    padding: 16px 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+  .rail-head { display: flex; align-items: center; justify-content: space-between; gap: 4px 8px; padding: 0 2px 0 10px; flex-wrap: wrap; }
+  .rail-head h2 { font: 600 .9375rem/1.4 var(--font-ui); letter-spacing: 0; }
+  .rail-head button { padding: 4px 7px; font-size: .8125rem; border-radius: 8px; }
+  .rail-actions { display: flex; gap: 0; }
+  .tpl-list { list-style: none; margin: 0; padding: 2px 0; display: flex; flex-direction: column; gap: 2px; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
   #tpl-items { flex: 0 1 auto; }
   #flow-items { flex: 0 1 auto; max-height: 38%; }  /* the blocks to add always stay in view */
-  .palette-box { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 6px; padding-top: 12px; border-top: 1px solid var(--rule); }
+  .palette-box { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 6px; padding-top: 14px; border-top: 1px solid var(--hair); }
   #palette { flex: 1 1 auto; }
   .tpl-list li { flex: none; min-width: 0; }
-  .tpl-list button { width: 100%; text-align: left; border: 0; background: transparent; padding: 7px 8px; display: flex; flex-direction: column; gap: 1px; }
-  .tpl-list button:hover { background: var(--rule-soft); }
-  .tpl-list button[aria-current="true"] { background: var(--prussian-soft); }
-  .tpl-list .tpl-name { font-weight: 600; font-size: .9rem; line-height: 1.35; overflow-wrap: anywhere; }
-  .tpl-list .tpl-desc { font-size: .77rem; line-height: 1.4; color: var(--ink-soft);
+  .tpl-list button { width: 100%; text-align: left; border-radius: var(--r-1); background: transparent; padding: 7px 10px 8px; display: flex; flex-direction: column; gap: 1px; }
+  .tpl-list button:hover { background: var(--hover); }
+  .tpl-list button[aria-current="true"] { background: var(--accent-soft); }
+  .tpl-list .tpl-name { font-weight: 600; font-size: .875rem; line-height: 1.4; overflow-wrap: anywhere; }
+  .tpl-list .tpl-desc { font-size: .75rem; line-height: 1.4; color: var(--muted);
     display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
   .tpl-list button[aria-current="true"] .tpl-desc { -webkit-line-clamp: unset; line-clamp: unset; }  /* the open one: whole */
-  .rail > .fine, .palette-box > .fine { padding: 0 6px; }
+  .rail > .fine, .palette-box > .fine { padding: 0 10px; }
   .rail :focus-visible { outline-offset: -2px; }
+  @media (min-width: 761px) {  /* on a phone the column becomes strips on the light ground */
+    /* the notes of the System area are beside the column, not above it */
+    body:has(> :is(#work, #flows-view):not([hidden])) > .area-lock-note { margin-left: 252px; }
+    body:has(> :is(#work, #flows-view):not([hidden])) > .taratura { margin-left: 284px; }
+    .rail { --ink: var(--pale); --muted: var(--pale-muted); --hover: var(--frame-over); --soft: var(--frame-over); --accent-soft: var(--frame-on); --accent: var(--pale-on);
+      --hair: var(--frame-line); --ring: var(--pale-ring); background: var(--frame); color: var(--ink); scrollbar-color: #4a4e56 transparent; }
+    .tpl-list button[aria-current="true"] { box-shadow: var(--frame-rim); }
+  }
   @media (max-height: 640px) {  /* low window: the whole column scrolls */
     .rail { overflow-y: auto; }
     .tpl-list, .palette-box, #palette { max-height: none !important; overflow: visible; flex: none; }
   }
 
-  .flow-area { container-type: inline-size; padding: 18px 24px 0; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-  .flow-head { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 16px; }
+  .flow-area { container-type: inline-size; padding: 24px 32px 0; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+  .flow-head { display: flex; flex-wrap: wrap; align-items: end; gap: 12px 16px; }
   .flow-head > h2 { flex: 1 1 100%; }
-  .meta { flex: 1 1 480px; display: grid; grid-template-columns: minmax(150px, 1fr) minmax(150px, 1.5fr) minmax(150px, 1fr); gap: 10px; max-width: 900px; }
+  .meta { flex: 1 1 480px; display: grid; grid-template-columns: minmax(150px, 1fr) minmax(150px, 1.5fr) minmax(150px, 1fr); gap: 12px; max-width: 940px; }
   #flows-view .meta { grid-template-columns: minmax(150px, 1fr) minmax(150px, 1.8fr); }
 
-  /* under the editor: results, speed, shorter prompt */
-  .batch-panel, .speed-panel, .shorten-panel { display: flex; flex-direction: column; gap: 10px; padding-top: 18px; border-top: 1px solid var(--rule); }
+  /* under the editor: results, speed, shorter prompt, each one a card */
+  .batch-panel, .speed-panel, .shorten-panel { display: flex; flex-direction: column; gap: 12px; padding: 20px 24px 22px; background: var(--card); border-radius: var(--r-2); box-shadow: var(--shade); }
   .block-head { display: flex; align-items: center; justify-content: space-between; gap: 8px 10px; flex-wrap: wrap; }
   .block-head > div { display: flex; gap: 8px; flex-wrap: wrap; }
-  .table-wrap { max-height: 420px; overflow: auto; border: 1px solid var(--rule); border-radius: var(--r-2); background: var(--sheet); }
-  .table-wrap table { border-collapse: collapse; width: 100%; font-size: .81rem; }
-  .table-wrap th, .table-wrap td { padding: 6px 10px; border-bottom: 1px solid var(--rule-soft); text-align: left; vertical-align: baseline;
+  .table-wrap { max-height: 420px; overflow: auto; border: 1px solid var(--hair); border-radius: var(--r-3); background: var(--card); scrollbar-width: thin; }
+  .table-wrap table { border-collapse: collapse; width: 100%; font-size: .8125rem; }
+  .table-wrap th, .table-wrap td { padding: 9px 14px; border-bottom: 1px solid var(--hair); text-align: left; vertical-align: baseline;
     white-space: nowrap; max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
   .table-wrap tr:last-child > td { border-bottom: 0; }
-  .table-wrap th { position: sticky; top: 0; z-index: 1; background: var(--rule-soft); font-family: var(--font-gauge); font-weight: 600; }
+  .table-wrap th { position: sticky; top: 0; z-index: 1; background: var(--card); color: var(--muted); font-size: .75rem; font-weight: 400; }
   .table-wrap td.err { color: var(--error); }
-  .table-wrap tr.fresh td { background: var(--prussian-soft); transition: background 1.2s; }
+  .table-wrap tr.fresh td { background: var(--accent-soft); transition: background 1.2s; }
 
   .actions {
-    position: sticky; bottom: 0; z-index: 5; margin: 0 -24px; padding: 10px 24px 12px;
+    position: sticky; bottom: 0; z-index: 5; margin: auto -32px 0; padding: 11px 32px;
     display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
-    background: var(--paper); border-top: 1px solid var(--rule);  /* filled: no buttons showing through from below */
+    background: var(--card); border-top: 1px solid var(--hair);  /* filled: no buttons showing through from below */
   }
   .actions .push { margin-left: auto; }

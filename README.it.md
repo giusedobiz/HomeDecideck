@@ -1,5 +1,11 @@
 <div align="center">
 
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/film/hero-it-still.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/film/hero-it-dark.webp">
+  <img src="docs/images/film/hero-it-light.webp" width="100%" alt="Il programma come un piccolo diagramma in 3D: i modelli scendono sulla scheda grafica, i cavi si accendono, si accendono la rete di casa, Internet e un cloud, e una richiesta va dal mappamondo alla scheda e torna">
+</picture>
+
 # HomeDecideck
 
 **Automazioni con i modelli AI del tuo PC, da usare ovunque.**
@@ -10,9 +16,7 @@ Una tela libera e senza codice per LLM locali e decision model in LM Studio, con
 ![Piattaforma: Windows 11](https://img.shields.io/badge/piattaforma-Windows%2011-1e4e8c)
 ![Python 3.14](https://img.shields.io/badge/python-3.14-1e4e8c)
 
-**[In una pagina, che cosa fa](https://giusedobiz.github.io/HomeDecideck/it/)** · [Per cominciare](#per-cominciare) · [Che cosa ci puoi fare](#che-cosa-ci-puoi-fare) · [Modelli e numeri](#modelli-usati-e-provati) · [Sicurezza](#sicurezza) · [English](README.md)
-
-![Un flusso al lavoro: trova l'auto in una foto, la ritaglia, ne dice il colore, decide se è pronta e salva una riga](docs/images/demo.gif)
+**[In una pagina, che cosa fa](https://giusedobiz.github.io/HomeDecideck/it/)** · [Per cominciare](#per-cominciare) · [Guardalo al lavoro](#guardalo-al-lavoro) · [Che cosa ci puoi fare](#che-cosa-ci-puoi-fare) · [Modelli e numeri](#modelli-usati-e-provati) · [Sicurezza](#sicurezza) · [English](README.md)
 
 </div>
 
@@ -20,6 +24,97 @@ Una tela libera e senza codice per LLM locali e decision model in LM Studio, con
 > Progetto non ufficiale. Non è affiliato a LM Studio, né approvato o sponsorizzato. Usa LM Studio dall'esterno, con il suo comando da terminale e il suo server locale.
 
 **Hardware di prova.** Tutto è stato sviluppato e provato su **un solo PC con Windows 11 e una NVIDIA GeForce RTX 5090 (32 GB)**. Nessun'altra scheda grafica è stata provata. [Macchina, modelli e numeri misurati](#hardware-di-prova-e-prestazioni).
+
+## Per cominciare
+
+Servono **Windows 11**, **Python 3.14** con Tkinter (compreso nell'installazione di python.org) e **[LM Studio](https://lmstudio.ai)** aperto almeno una volta, perché ci sia il suo comando `lms`, con almeno un decision model scaricato. Provato con LM Studio 0.4.32.
+
+```powershell
+git clone https://github.com/giusedobiz/HomeDecideck
+cd HomeDecideck
+py -m pip install -r requirements.txt
+py LMStudioNet.pyw
+```
+
+1. Il primo avvio compone la pagina, crea `config.json` con una password casuale e accende il server di LM Studio **solo su questo PC**. Niente è aperto alla rete finché non lo chiedi tu.
+2. Nella scheda **Modelli** scegli un modello e caricalo. I campi vuoti sono automatici.
+3. Nella scheda **Internet** scegli un tunnel e avvialo. Apri l'indirizzo, o inquadra il QR col telefono, e scrivi la password: sono in **Panoramica**. A casa puoi accendere invece la pagina locale, nella scheda **Rete di casa**: senza tunnel.
+
+Senza finestra: `py LMStudioNet.pyw --help`, per esempio `py LMStudioNet.pyw --public --tunnel cloudflare`.
+
+## Guardalo al lavoro
+
+Sette disegni che si muovono, con dati d'esempio: persone, prezzi e percentuali sono inventati, i blocchi sono quelli del programma. La pagina vera è in [Più da vicino](#più-da-vicino).
+
+### Leggere un messaggio, decidere, agire
+
+Un decision model risponde con probabilità, non con un testo, e una regola le può usare: qui il rimborso spetta, e un modello linguistico prepara la risposta.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/film/text-it-still.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/film/text-it-dark.webp">
+  <img src="docs/images/film/text-it-light.webp" width="100%" alt="Un messaggio su un doppio addebito riceve tre risposte, rimborso 97 per cento, squadra fatturazione, molto urgente; poi viene scritta una risposta e salvata una riga">
+</picture>
+
+### Guardare una foto
+
+Rileva trova gli oggetti che scrivi a parole, Maschera ne scontorna uno, Classifica sceglie un'etichetta, e una decisione dice se è pronto.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/film/photo-it-still.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/film/photo-it-dark.webp">
+  <img src="docs/images/film/photo-it-light.webp" width="100%" alt="Una strada in miniatura dove vengono trovati un'auto, un furgone e una persona; l'auto viene scontornata, è blu e si può mettere in vendita">
+</picture>
+
+### Parlare e sentire la risposta
+
+Voce scrive mentre stai ancora parlando; alla pausa una decisione sceglie una delle frasi che hai preparato, e il browser la legge ad alta voce.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/film/voice-it-still.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/film/voice-it-dark.webp">
+  <img src="docs/images/film/voice-it-light.webp" width="100%" alt="Un microfono, le parole che compaiono mentre vengono dette, la decisione promemoria 95 per cento e la risposta letta ad alta voce">
+</picture>
+
+### Passare un file intero
+
+Carichi un CSV: ogni riga passa nel flusso, più righe insieme, e scarichi lo stesso file con le risposte.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/film/csv-it-still.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/film/csv-it-dark.webp">
+  <img src="docs/images/film/csv-it-light.webp" width="100%" alt="Una tabella di messaggi di clienti che si riempie con rimborso, squadra e urgenza, più righe insieme">
+</picture>
+
+### Vedere che cosa viene dopo
+
+Previsione dà i prossimi valori di una serie con la loro incertezza; uno smistamento prende il ramo: sale, stabile o scende.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/film/forecast-it-still.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/film/forecast-it-dark.webp">
+  <img src="docs/images/film/forecast-it-light.webp" width="100%" alt="Tre anni di prezzi, i prossimi dodici mesi con la loro banda, e il ramo sale scelto">
+</picture>
+
+### Usarlo dal telefono
+
+Inquadri il codice nella finestra, scrivi, e la risposta arriva dal tuo PC. Il tunnel in mezzo vede solo dati cifrati.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/film/phone-it-still.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/film/phone-it-dark.webp">
+  <img src="docs/images/film/phone-it-light.webp" width="100%" alt="Un telefono inquadra un codice, manda una domanda su un messaggio sospetto in un tunnel cifrato e riceve la risposta dal PC di casa">
+</picture>
+
+### Fare un jingle e un oggetto 3D
+
+Una riga diventa un annuncio, un jingle cantato e un oggetto da girare.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/film/idea-it-still.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/film/idea-it-dark.webp">
+  <img src="docs/images/film/idea-it-light.webp" width="100%" alt="Un annuncio scritto parola per parola, un'onda sonora che suona e un'auto giocattolo blu che gira">
+</picture>
 
 ## Che cosa ci puoi fare
 
@@ -47,17 +142,17 @@ Ogni riga è un blocco. Colleghi i blocchi su una tela: quello che esce da uno e
 
 \* **Facoltativi, solo in locale.** Questi modelli non sono inclusi in questo repository e girano solo sul tuo PC. Ognuno li scarica dagli autori originali, alle condizioni degli autori: i collegamenti sono in [Modelli usati e provati](#modelli-usati-e-provati), fonti e licenze in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-![Rileva, Maschera e Classifica al lavoro su una foto, poi una decisione](docs/images/04-vision.png)
+![Rileva, Maschera e Classifica al lavoro su una foto, poi una decisione](docs/images/04-vision-it.webp)
 
 **Da una nota vocale a un annuncio, un jingle e un modello 3D.** Voce scrive quello che dici, un modello linguistico scrive l'annuncio, Musica lo canta, Testo→3D crea l'oggetto.
 
-![Voce, un modello linguistico, Musica e Testo→3D in un solo flusso](docs/images/07-voice-music-3d.png)
+![Voce, un modello linguistico, Musica e Testo→3D in un solo flusso](docs/images/07-voice-music-3d-it.webp)
 
 | Profondità: quanto è lontano? | Previsione: quando vendere? |
 |:---:|:---:|
-| ![Una mappa di profondità, una condizione sulla distanza e una riga salvata](docs/images/05-depth.png) | ![Una serie di prezzi, la previsione con la banda di incertezza e uno smistamento sulla tendenza](docs/images/06-forecast.png) |
+| ![Una mappa di profondità, una condizione sulla distanza e una riga salvata](docs/images/05-depth-it.webp) | ![Una serie di prezzi, la previsione con la banda di incertezza e uno smistamento sulla tendenza](docs/images/06-forecast-it.webp) |
 
-Le immagini usano dati d'esempio e disegni, con l'interfaccia vera, qui in inglese.
+Queste immagini sono la pagina vera, con dati d'esempio e foto disegnate.
 
 ### Tre esempi già dentro il programma
 
@@ -80,33 +175,41 @@ Due fotogrammi alla volta; quelli con un ostacolo finiscono in un CSV. *(`depth_
 
 ## Più da vicino
 
+**Al lavoro.** Un flusso che trova l'auto in una foto, la ritaglia, ne dice il colore, decide se è pronta e salva una riga. Il blocco che lavora ha il bordo color ottone, e un filo diventa blu quando ci è passato un valore.
+
+![Un flusso al lavoro: trova l'auto in una foto, la ritaglia, ne dice il colore, decide se è pronta e salva una riga](docs/images/demo-it.webp)
+
+**La finestra sul PC.** Dice chi può entrare, carica e libera i modelli, e ha il codice da inquadrare col telefono. Il diagramma è quello in cima a questa pagina.
+
+![La finestra del programma, con il diagramma, i modelli in memoria e il codice per il telefono](docs/images/13-window-it.webp)
+
 **Tutto insieme.** Entrano una foto, una nota vocale e i prezzi passati; escono un annuncio, un jingle, un modello 3D e una riga di CSV.
 
-![Un flusso che da una foto, una nota vocale e i prezzi passati ricava un annuncio, un jingle, un modello 3D e una riga di CSV](docs/images/00-hero.png)
+![Un flusso che da una foto, una nota vocale e i prezzi passati ricava un annuncio, un jingle, un modello 3D e una riga di CSV](docs/images/00-hero-it.webp)
 
 **Flussi.** I blocchi indipendenti girano in parallelo e ogni filo mostra il valore che ci è passato.
 
-![L'editor dei flussi con il risultato di ogni blocco](docs/images/01-flow-editor.png)
+![L'editor dei flussi con il risultato di ogni blocco](docs/images/01-flow-editor-it.webp)
 
 **Moduli.** Scrivi l'input una volta con le `{{variabili}}`, aggiungi le domande, lo riusi ovunque. Il programma può misurare se conviene dividere le domande in chiamate parallele, e tiene una divisione solo se le risposte restano le stesse.
 
-![L'editor dei moduli con domande, probabilità e risposte](docs/images/02-module-editor.png)
+![L'editor dei moduli con domande, probabilità e risposte](docs/images/02-module-editor-it.webp)
 
 **Genera.** Descrivi a parole che cosa ti serve: un modello linguistico del tuo PC prepara il modulo o il flusso intero, il programma lo controlla e tu lo provi prima di salvarlo.
 
-![Un modulo nato da una descrizione, con le domande e una risposta di prova](docs/images/09-generate.png)
+![Un modulo nato da una descrizione, con le domande e una risposta di prova](docs/images/09-generate-it.webp)
 
 **CSV.** Carichi un file, colleghi le colonne, esegui un modulo o un flusso su ogni riga, scarichi i risultati.
 
-![I risultati di un CSV, una riga per volta](docs/images/03-csv-results.png)
+![I risultati di un CSV, una riga per volta](docs/images/03-csv-results-it.webp)
 
 **Storico e consumi.** Ogni esecuzione resta registrata sul PC: durata, passi, modelli, token, errori. La finestra conta anche i token per modello e misura l'energia usata dalla GPU.
 
-![Lo storico con i passi di un'esecuzione](docs/images/08-history.png)
+![Lo storico con i passi di un'esecuzione](docs/images/08-history-it.webp)
 
 | Tema scuro | Telefono | Telefono, scuro |
 |:---:|:---:|:---:|
-| <img src="docs/images/10-dark-flow.png" alt="Un flusso nel tema scuro" height="300"> | <img src="docs/images/11-phone-module.png" alt="Un modulo sul telefono" height="300"> | <img src="docs/images/12-phone-flow-dark.png" alt="Un flusso sul telefono, tema scuro" height="300"> |
+| <img src="docs/images/10-dark-flow-it.webp" alt="Un flusso nel tema scuro" height="300"> | <img src="docs/images/11-phone-module-it.webp" alt="Un modulo sul telefono" height="300"> | <img src="docs/images/12-phone-flow-dark-it.webp" alt="Un flusso sul telefono, tema scuro" height="300"> |
 
 ## Come funziona
 
@@ -136,28 +239,13 @@ flowchart LR
 
 La pagina è un file solo, `decisioni.html`, composto dai pezzi della cartella `decisioni/`. Che cosa può usare lo decide la finestra sul PC.
 
-## Per cominciare
-
-Servono **Windows 11**, **Python 3.14** con Tkinter (compreso nell'installazione di python.org) e **[LM Studio](https://lmstudio.ai)** aperto almeno una volta, perché ci sia il suo comando `lms`, con almeno un decision model scaricato. Provato con LM Studio 0.4.32.
-
-```powershell
-git clone https://github.com/giusedobiz/HomeDecideck
-cd HomeDecideck
-py -m pip install -r requirements.txt
-py LMStudioNet.pyw
-```
-
-1. Il primo avvio compone la pagina, crea `config.json` con una password casuale e accende il server di LM Studio **solo su questo PC**. Niente è aperto alla rete finché non lo chiedi tu.
-2. Nella scheda **Modelli** scegli un modello e caricalo. I campi vuoti sono automatici.
-3. Nella scheda **Accesso da Internet** scegli un tunnel e avvialo. Apri l'indirizzo, o inquadra il QR col telefono, e scrivi la password che vedi lì. A casa puoi accendere invece la pagina locale, nella scheda **Server e rete di casa**: senza tunnel.
-
-Senza finestra: `py LMStudioNet.pyw --help`, per esempio `py LMStudioNet.pyw --public --tunnel cloudflare`.
+## Da fuori e dal tuo codice
 
 | Tunnel | Account | Indirizzo |
 |---|---|---|
 | cloudflared | nessuno | nuovo a ogni avvio; serve la porta 7844 |
 | ngrok | gratuito | può restare lo stesso con un dominio fisso |
-| zrok | gratuito | nuovo a ogni avvio |
+| zrok | gratuito, 5 GB in 24 ore | nuovo a ogni avvio |
 
 Il programma del tunnel si scarica la prima volta che lo usi. `ngrok` e `cloudflared` si accettano solo se Windows verifica la firma digitale della loro azienda; `zrok` solo se corrisponde all'impronta pubblicata con la sua versione; `ffmpeg`, usato dai blocchi video e audio, solo se corrisponde a un'impronta scritta nei sorgenti.
 
@@ -227,6 +315,10 @@ Due misure controllate fatte durante lo sviluppo, sullo stesso PC: con d1-3B e t
 ## Sicurezza
 
 **Come funziona la cifratura.** La password diventa una chiave con PBKDF2-SHA256 (600.000 giri, sale casuale). Richieste e risposte usano AES-256-GCM. Una richiesta vale solo entro 5 minuti dall'ora che porta scritta, e una volta sola. Le risposte sono arrotondate, così il tunnel non ne vede la lunghezza esatta. La password generata è casuale; se ne scegli una tu, usa almeno 12 caratteri casuali, perché chi registra il traffico può provare a indovinarla con calma.
+
+![La schermata di accesso: chiede l'indirizzo e la password; accanto, questo dispositivo, un lucchetto sul cavo e il programma sul PC](docs/images/14-access-it.webp)
+
+La prima cosa che vede chi apre l'indirizzo: la password resta sul dispositivo, e quello che passa dal tunnel è già cifrato.
 
 **Da che cosa non protegge.**
 

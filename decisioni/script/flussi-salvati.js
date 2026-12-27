@@ -38,7 +38,7 @@ function renderPalette() {
                                                                                            tn("{n} output##palette", "{n} outputs##palette", tpl.questions.length)])];
   let section = null;
   for (const [type, template, name, desc] of entries) {
-    // first the standard tools, then the saved modules: the color tells them apart too (like on the canvas)
+    // first the standard tools, then the saved modules; every kind has its drawing, the same as on the canvas (icone.css)
     const kind = type === "module" ? "module" : "tool";
     if (kind !== section) {
       section = kind;

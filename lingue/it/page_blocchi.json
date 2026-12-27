@@ -330,7 +330,7 @@
  "The sentence can also arrive from a wire on “text”; the seed from a wire on “seed” (the round of a Loop: one variant per round).": "La frase può arrivare anche da un filo su «testo»; il seme da un filo su «seme» (il giro di un Loop: una variante a giro).",
  "The value “{value}” is already there.": "Il valore «{value}» c'è già.",
  "The visible part, 1280 × 800.": "La parte visibile, 1280 × 800.",
- "The webcam of the PC turns on only if it is allowed in the program, Internet access tab (“Webcam in flows”).": "La webcam del PC si accende solo se è consentita nel programma, scheda Accesso da Internet («Webcam nei flussi»).",
+ "The webcam of the PC turns on only if it is allowed in the program, Internet tab (“Those who get in”).": "La webcam del PC si accende solo se è consentita nel programma, scheda Internet («Chi entra»).",
  "The {model} model is not in models/image_segmentation/MASCHERA.": "Il modello {model} non c'è in models/image_segmentation/MASCHERA.",
  "The {model} model is not in models/zero_shot_image_classification/CLASSIFICA.": "Il modello {model} non c'è in models/zero_shot_image_classification/CLASSIFICA.",
  "The {model} model is not in models/zero_shot_object_detection/RILEVA.": "Il modello {model} non c'è in models/zero_shot_object_detection/RILEVA.",

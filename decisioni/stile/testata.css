@@ -1,0 +1,36 @@
+  /* header: the top of the frame, near-black like the bar and the column of the window; the mark is the icon of the program */
+  .topbar {
+    --ring: var(--pale-ring);
+    position: sticky; top: calc(var(--bar-stick) - var(--bar-h)); z-index: 10; min-height: var(--bar-h);
+    display: flex; align-items: center; gap: 18px; padding: 0 22px; white-space: nowrap;
+    background: var(--frame); color: var(--pale-muted);
+  }
+  /* always on one line: the bars below count on its height */
+  .usage, .lock, .brand h1 { min-width: 0; }
+  .usage { flex-shrink: 99999; }  /* it is the first to shrink */
+  .brand { display: flex; align-items: center; gap: 11px; margin-right: auto; min-width: 0; }
+  .brand::before {
+    content: ""; align-self: center; width: 28px; height: 20px; flex: none;
+    background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='44 58 168 100' fill='none' stroke='%23f2f3f5' stroke-width='14' stroke-linecap='round'%3E%3Cpath d='M56 144a72 72 0 0 1 144 0M128 144l33-40'/%3E%3Ccircle cx='161' cy='104' r='13' fill='%23e0a63a' stroke='none'/%3E%3Ccircle cx='128' cy='144' r='13' fill='%23f2f3f5' stroke='none'/%3E%3C/svg%3E");
+  }
+  .brand h1 { color: var(--pale); }
+  .brand span { font-size: .8125rem; }
+  .views { display: flex; gap: 2px; }
+  .views button { border-radius: var(--r-1); background: transparent; color: var(--pale); padding: 7px 13px; font-weight: 600; }
+  .views button:hover { background: var(--frame-over); }
+  .views button[aria-pressed="true"] { background: var(--frame-on); box-shadow: var(--frame-rim); }
+  .topbar button.quiet { color: var(--pale-muted); }
+  .topbar button.quiet:hover { color: var(--pale); background: var(--frame-over); }
+  .lock { display: inline-flex; align-items: center; gap: 6px; font-size: .8125rem; }
+  .lock svg { width: 14px; height: 14px; }
+  .lock.on { color: var(--pale-on); }
+  /* language of the page, on the login screen too: as narrow as its two letters */
+  .language { width: auto; flex: none; padding: 5px 24px 5px 10px; font-size: .8125rem; color: var(--pale); background: transparent right 9px center / 10px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23989ea8' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 2l4 4 4-4'/%3E%3C/svg%3E"); border-color: rgba(255, 255, 255, .2); }
+  .language:hover { border-color: var(--pale-muted); }
+  /* tokens used with Inception (cloud) and how much of the credit is left: the bar gets shorter little by little */
+  .usage { display: inline-flex; align-items: center; gap: 9px; font-size: .8125rem; cursor: help; font-variant-numeric: tabular-nums; }
+  .usage-bar { width: 48px; height: 5px; flex: none; border-radius: 3px; background: rgba(255, 255, 255, .18); overflow: hidden; }
+  .usage-bar i { display: block; height: 100%; width: 0; border-radius: 3px; background: var(--pale-on); transition: width .4s ease; }
+  .usage.low .usage-bar i { background: var(--brass); }
+  .usage.bad { color: #ff9e92; }
+  .usage.bad .usage-bar i { background: #ff9e92; }

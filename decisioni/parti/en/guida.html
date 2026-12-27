@@ -154,7 +154,7 @@
       <p>Headers accept only ASCII characters without line breaks: for accents or long texts use <code>|url</code> or
         <code>|base64</code>.</p>
       <p>For safety the block does not call the PC itself nor the devices of the home network, unless you allow it in the
-        program (Internet access tab). LM Studio is not called from here: for the decision models there are the modules.</p>
+        program (Internet tab). LM Studio is not called from here: for the decision models there are the modules.</p>
     </section>
 
     <section id="g-speed">
@@ -558,7 +558,7 @@
           Outputs: data, last, outcome, completed, rounds, folder.</dd>
         <dt>Video</dt>
         <dd>Extracts the frames of a file in assets, of an http/HLS address or of a stream (rtsp, rtmp, webcam: the one of
-          the PC only if you allow it in the program, Internet access tab): all, one every N or one every T seconds, up to
+          the PC only if you allow it in the program, Internet tab): all, one every N or one every T seconds, up to
           the number in <i>At most</i> (<code>max_fotogrammi</code>). With a body, every frame runs it once (on the images
           dot of the modules and on the image inputs of Depth and Brain activity), several at a time (<i>Together</i>,
           <code>paralleli</code>), results in order. In <i>real time</i> the last frame is always taken and the skipped
@@ -872,11 +872,11 @@
         <dt>the JSON body is not valid</dt><dd>in the HTTP block the variables of the JSON body go between quotes:
           <code>{"customer": "{{customer}}"}</code>.</dd>
         <dt>home network</dt><dd>the HTTP or Browser block is trying to call this PC or a device at home: allow it in the
-          program, Internet access tab, only if you need it. LM Studio and this program stay out of reach in any case: the
+          program, Internet tab, only if you need it. LM Studio and this program stay out of reach in any case: the
           decision models are used with the modules.</dd>
         <dt>webcam off for the flows</dt><dd>the Video block asks for the webcam of the PC (<code>webcam:Name</code>),
           which does not turn on without your consent: anyone with the password of the page would see the room. Allow it
-          in the program, Internet access tab, “Webcam in flows” (from a terminal <code>--webcam</code>).</dd>
+          in the program, Internet tab, “Those who get in” (from a terminal <code>--webcam</code>).</dd>
         <dt>Chrome not found</dt><dd>the Browser block uses Google Chrome installed on the PC (or, failing that, Microsoft
           Edge): install it. If Chrome is there but does not start within 15 seconds, a company policy may have turned off
           the remote debugging that the program uses to drive it.</dd>

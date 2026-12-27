@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- **A new window.** The views are on the left, each with its state. The first one is a 3D diagram of what is going on: the graphics card with the models in memory, the cloud services, the program, your home network, the Internet. What is on is blue, and home and Internet have their switch beside them.
+- **Models from the first view.** The models of LM Studio are listed there with their size, and each is loaded or unloaded from its row. What is in memory is read from LM Studio while you use the window.
+- The code to scan from the phone is in the first view too, with or without the password in it.
+- **When Internet access does not start, or closes on its own, the window says so**, with the reason or where to read it.
+- **More than one zrok account.** Up to ten, each in a folder of its own; you choose by hand which one is in use, and the program never changes it by itself. If zrok has blocked the account because it is over the limit of its plan, the program says so and stops; it opens with Cloudflare instead only if you ticked it.
+- **A new look for the web page**, the one of the window, light and dark. Kinds of blocks are told apart by a drawing instead of a colour. A wire is gray at rest, brass while something goes through it, blue once it has carried a value. The access screen shows where your data is encrypted and where it is opened.
+- Scrolling over a list in the window no longer changes its value.
+- A new README and a new site, with moving examples.
+
 ## 1.0.0, 26 December 2026
 
 First public version.

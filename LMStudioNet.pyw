@@ -31,7 +31,6 @@ import tarfile
 import threading
 import time
 import tkinter as tk
-import tkinter.font as tkfont
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -41,7 +40,7 @@ from collections import deque
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from tkinter import messagebox, scrolledtext, ttk
+from tkinter import messagebox, ttk
 
 APP_DIR = Path(sys.executable).parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parent
 if not getattr(sys, "frozen", False) and str(APP_DIR) not in sys.path:
@@ -98,6 +97,11 @@ import cloud_rete  # noqa: E402  cloud APIs: connections kept open, parallel req
 import contesi  # noqa: E402  a downloaded model named like a cloud provider stays on the PC
 import configurazione  # noqa: E402  config.json: never overwritten if damaged, window and terminal together
 import interruzione  # noqa: E402  page closed or Stop: the running calls to LM Studio are interrupted
+import conti_zrok  # noqa: E402  the zrok accounts, each in its own folder: the owner chooses which one to use
+from finestra import (attivita, casa, cloud, consentiti, diagramma, internet, modelli, navigazione, panoramica, parti,  # noqa: E402  the window
+                      preferenze, qr, stile)
+from finestra.stato import Stato  # noqa: E402  what is on, in words
+from finestra.tela import Tela  # noqa: E402  the canvas the views are drawn on
 import corpo_http  # noqa: E402  the body of a request before the password: real lengths, memory with a ceiling
 import lingua  # noqa: E402  program language: English in the code, the others in lingue/
 from lingua import t, tn, N_  # noqa: E402
@@ -107,6 +111,7 @@ import registro_rifiuti  # noqa: E402  refused requests in the log: short lines,
 import lms_rete  # noqa: E402  connection to LM Studio: opened without the 12-15 ms of a connect with a timeout
 import scheda_consumi  # noqa: E402  the program's Usage tab
 import finestra_password_python  # noqa: E402  box for the password of the Python functions
+import finestra_zrok  # noqa: E402  box of the zrok accounts in the Internet tab
 import firme  # noqa: E402  digital signature of the downloaded programs
 CONFIG_FILE = APP_DIR / "config.json"
 ZROK_SHARES_FILE = APP_DIR / "zrok_shares.json"  # zrok shares created and not yet deleted (recovery after a crash)
@@ -153,13 +158,8 @@ INCEPTION_PARALLEL_MAX = 64
 LOG_MAX_LINES = 2000
 LOG_RIGA_MAX = 1000  # characters: a very long line (paths, headers of others) blocks the Activity box
 UI_GIRO_MAX, UI_GIRO_S = 400, 0.03  # work of the window per round: the rest at the next round, meanwhile it answers clicks
-# window colors: the same as the decision page (Prussian blue on gray-green paper)
-PRUSSIAN, PRUSSIAN_SOFT = "#1e4e8c", "#d9e3f0"
-PAPER, SHEET, INK, MUTED, RULE = "#f2f4f0", "#fbfcfa", "#1c2530", "#56616c", "#c9d1cb"
-QR_SMALL, QR_BIG = 168, 380  # side of the QR code in the Internet tab and in the large window
 VRAM_MARGIN_MIB = 768        # margin on LM Studio's estimate before keeping more models in the GPU
 ESTIMATE_RE = re.compile(r"Estimated GPU Memory:\s*([\d.,]+)\s*([GM])i?B", re.I)
-HEAD_TEXT, HEAD_ON, HEAD_OFF, HEAD_WAIT = "#dce5f1", "#8ccb9f", "#9aa6b1", "#f2d27a"
 # Inception (inceptionlabs.ai): decision model in the cloud, same System One format as LM Studio on /v1/decisions
 INCEPTION_API = "https://api.inceptionlabs.ai"
 INCEPTION_BILLING_URL = "https://platform.inceptionlabs.ai/dashboard/billing"
@@ -183,10 +183,10 @@ def find_lms():
     return str(candidate) if candidate.is_file() else None
 
 
-def run_cmd(args, timeout=120):
+def run_cmd(args, timeout=120, env=None):
     """Runs a command without a console window. Returns (code, clean output)."""
     try:
-        proc = subprocess.run(args, capture_output=True, stdin=subprocess.DEVNULL,
+        proc = subprocess.run(args, capture_output=True, stdin=subprocess.DEVNULL, env=env,
                               creationflags=NO_WINDOW, timeout=timeout)
     except subprocess.TimeoutExpired:
         return -1, "timeout"
@@ -343,6 +343,15 @@ def gpu_memory():
     rows = [[int(p) for p in line.split(",")] for line in out.splitlines()
             if re.fullmatch(r"\s*\d+\s*,\s*\d+\s*,\s*\d+\s*", line)]
     return tuple(sum(col) for col in zip(*rows)) if rows else None
+
+
+def gpu_now():
+    """(GB in use, GB in all) for the window, None without an NVIDIA GPU: from the driver, or from nvidia-smi."""
+    memory = CONTATORE.gpu_memory()
+    if memory is None:
+        found = gpu_memory()
+        memory = (found[1], found[0]) if found else None
+    return (memory[0] / 1024, memory[1] / 1024) if memory else None
 
 
 def _parse_gpu_power_csv(out):
@@ -820,7 +829,8 @@ def apply_profile(cfg, key, changes):
 def load_config():
     cfg = {"port": 1234, "bind": BIND_ALL, "model": "", "llm_model": "",
            "model_settings": {}, "multi_model": True, "http_local": False, "webcam": False, "qr_password": True,
-           "tunnel_provider": "auto", "ngrok_authtoken": "", "ngrok_domain": "", "zrok_token": "", "reset_on_close": True,
+           "tunnel_provider": "auto", "ngrok_authtoken": "", "ngrok_domain": "", "zrok_token": "", "zrok_accounts": [], "zrok_account": "",
+           "zrok_fallback": False, "reset_on_close": True,
            "decision_engine": "lmstudio", "inception_api_key": "", "inception_model": INCEPTION_DEFAULT_MODEL,
            "inception_credit": INCEPTION_FREE_CREDIT, "inception_parallel": INCEPTION_PARALLEL,
            "e2e_password": secrets.token_urlsafe(12), "e2e_serve_page": True,
@@ -1983,7 +1993,7 @@ def cloud_request(cfg, provider, method, path, body=None, timeout=120, on_retry=
         raise ValueError(t("unknown cloud provider: {name}", name=provider))
     key = provider_key(cfg, p)
     if not key:
-        where = t("Inception tab") if p["id"] == "inception" else t("Inception (cloud) tab, Other cloud providers")
+        where = t("Cloud tab")
         # the errors of a provider start with its name: the page must not add "LM Studio" in front of them
         raise ValueError(t("{provider}: the API key is missing (enter it in the program on the PC, {where})",
                            provider=p["label"], where=where))
@@ -6192,7 +6202,9 @@ class Controller:
         self.tunnel_provider = None
         self.public_url = ""
         self.zrok_exe = None
-        self.zrok_share = None    # token of the active zrok share
+        self.zrok_share = None    # active zrok share, as conti_zrok.voce writes it
+        self.zrok_conto = ""      # zrok account in use (conti_zrok)
+        self.tunnel_error = ""    # why the last start opened nothing, for the window
         self._zrok_lock = threading.Lock()
 
     # ---------- zrok shares: they must be deleted by hand, closing the process is not enough
@@ -6210,10 +6222,11 @@ class Controller:
             except OSError:
                 pass
 
-    def _zrok_delete(self, token):
-        code, out = run_cmd([self.zrok_exe, "delete", "share", token], timeout=30)
+    def _zrok_delete(self, scritta):
+        conto, token = conti_zrok.separa(scritta)
+        code, out = run_cmd([self.zrok_exe, "delete", "share", token], 30, conti_zrok.ambiente(conto))
         if code == 0 or "not found" in out.lower():
-            self._zrok_track(token, add=False)
+            self._zrok_track(scritta, add=False)
             self.log(t("zrok: share {token} deleted.", token=token))
         else:
             self.log(t("zrok: cannot delete share {token} (new attempt at the next start).", token=token))
@@ -6518,10 +6531,10 @@ class Controller:
             self.on_config()
             self.log(t("Port {port} is the one of LM Studio: the home page moves to {page} and stays there (address and "
                        "QR no longer change at every start). If you had created the firewall rule, create it again from "
-                       "the Server tab.", port=port, page=page))
+                       "the Home network tab.", port=port, page=page))
         if page != before:
             self.log(t("Decisions page in the home network on port {page} (encrypted end to end): the addresses are in "
-                       "the Server and home network tab.", page=page))
+                       "the Home network tab.", page=page))
         return page
 
     def update_lan_page_e2e(self, e2e):
@@ -6818,6 +6831,32 @@ class Controller:
             self._ready.clear()
             self.lms_run("unload", "--all")
 
+    def unload_model(self, name):
+        """Takes one model out of memory, after its running evaluations."""
+        with self._model_lock:
+            self._drain([name])
+            self._ready.clear()
+            self._rest_ttl.pop(name, None)
+            self.lms_run("unload", name)
+
+    def models_in_memory(self):
+        """{model: {"id", "context", "parallel"}} according to the server of LM Studio, None if it does not answer. For the window."""
+        host, port = self._indirizzo or (BIND_LOCAL, self.get_config().get("port", 1234))
+        conn = lms_rete.Connessione(host, port, timeout=3)
+        try:
+            conn.request("GET", "/api/v1/models")
+            data = json.loads(conn.getresponse().read())
+        except (OSError, http.client.HTTPException, ValueError):
+            return None
+        finally:
+            conn.close()
+        out = {}
+        for m in (data.get("models") or [] if isinstance(data, dict) else []):
+            for inst in m.get("loaded_instances") or [] if isinstance(m, dict) else []:
+                config = inst.get("config") or {}
+                out[m.get("key")] = {"id": inst.get("id") or m.get("key"), "context": config.get("context_length"), "parallel": config.get("parallel")}
+        return out
+
     def loaded_of(self, kind="decision"):
         """Loaded models of one kind ("decision" or "llm"), according to 'lms ps'."""
         _, out = self.lms_run("ps", "--json", quiet=True)
@@ -6940,17 +6979,19 @@ class Controller:
                 raise ValueError(t("cannot load {target}", target=target))
             return target
 
-    def start_public(self, e2e, fallback_port=1234, provider="auto", ngrok_token="", ngrok_domain="", zrok_token=""):
+    def start_public(self, e2e, fallback_port=1234, provider="auto", ngrok_token="", ngrok_domain="", zrok_token="", zrok_account="",
+                     zrok_fallback=False):
         """Public access, always encrypted end to end. e2e = {"password", "salt", "serve_page"}. «Stop» or closing
         during the start cancels it (stop_public): neither a tunnel nor an address is left."""
         if self.tunnel and self.tunnel.poll() is None:
             self.log(t("Public access already active."))
             return
+        self.tunnel_error, self.zrok_conto = "", zrok_account
         with self._tunnel_lock:
             self.tunnel = None  # if there was one, it died on its own
             annullato = self._avvio = threading.Event()
         try:
-            self._start_public(annullato, e2e, fallback_port, provider, ngrok_token, ngrok_domain, zrok_token)
+            self._start_public(annullato, e2e, fallback_port, provider, ngrok_token, ngrok_domain, zrok_token, zrok_fallback)
         except AvvioAnnullato:
             self.log(t("Internet access: start canceled."))
         finally:
@@ -6969,7 +7010,7 @@ class Controller:
             proxy.shutdown()
             proxy.server_close()
 
-    def _start_public(self, annullato, e2e, fallback_port, provider, ngrok_token, ngrok_domain, zrok_token):
+    def _start_public(self, annullato, e2e, fallback_port, provider, ngrok_token, ngrok_domain, zrok_token, zrok_fallback):
         def avanti():  # after every slow step: Stop may have arrived meanwhile
             if annullato.is_set():
                 raise AvvioAnnullato
@@ -6981,7 +7022,7 @@ class Controller:
         cfg = self.get_config()
         engine_provider = provider_by_id(cfg, cfg.get("decision_engine"))
         if engine_provider and not provider_key(cfg, engine_provider):
-            self.log(t("Warning: default engine {engine} but the API key is missing (Inception (cloud) tab).",
+            self.log(t("Warning: default engine {engine} but the API key is missing (Cloud tab).",
                        engine=engine_provider['label']))
         running, port, addrs = self.server_state(fallback_port)
         provider = resolve_provider(provider, get_ipv4_interfaces() if provider == "auto" else [], self.log)
@@ -7028,17 +7069,26 @@ class Controller:
             exe = self.zrok_exe = find_exe("zrok2") or download_zrok(self.log)
             avanti()
             self.cleanup_zrok()  # shares left by a forced closing
-            _, status = run_cmd([exe, "status"], timeout=30)
+            env = conti_zrok.ambiente(self.zrok_conto)
+            stato = conti_zrok.stato(run_cmd, exe, self.zrok_conto)
             avanti()
-            if "zrok2 enable" in status:  # environment not yet enabled on this PC
+            if stato == "nuovo":  # it: value; account not yet enabled on this PC
                 if not zrok_token:
-                    self.log(t("zrok: paste the token of your account (myzrok.io) in the 'zrok token' field and start "
-                               "again."))
+                    self.log(t("zrok: paste the key of your account (myzrok.io) in the Internet tab and start again."))
                     return
-                code, out = run_cmd([exe, "enable", zrok_token, "--headless", "-d", "LMStudioNet"], timeout=120)
+                code, out = run_cmd([exe, "enable", zrok_token, "--headless", "-d", "LMStudioNet"], 120, env)
                 self.log(t("zrok enable (code {code}): {output}", code=code, output=out.splitlines()[-1] if out else ''))
+            elif stato == "bloccato":  # it: value; it would stay without an address, and without saying why
+                motivo = t("zrok has blocked this account: it is over the limit of its plan (free: 5 GB in 24 hours). It frees up when the "
+                           "traffic goes down.")
+                if not zrok_fallback:
+                    self.tunnel_error = motivo + " " + t("Internet access was not opened.")
+                    self.log(self.tunnel_error)
+                    return
+                self.log(motivo + " " + t("As you chose, it opens with Cloudflare."))
+                provider, env = "cloudflare", None
             cmd = [exe, "share", "public", local, "--headless"]
-        else:
+        if provider == "cloudflare":
             exe = find_exe("cloudflared") or download_exe("cloudflared", CLOUDFLARED_URL, self.log)
             cmd = [exe, "tunnel", "--no-autoupdate", "--protocol", "http2", "--url", local]
         with self._tunnel_lock:  # Stop arrives before (no process) or after (it finds it in self.tunnel and closes it)
@@ -7097,10 +7147,10 @@ class Controller:
                 with self._tunnel_lock:
                     acceso, proxy = self.tunnel is proc, self.proxy
                     if acceso:
-                        self.public_url = pending
-                        if provider == "zrok":
-                            self.zrok_share = self._zrok_token(pending)
+                        if provider == "zrok":  # noted before the address is given out: it is deleted even after a bad end
+                            self.zrok_share = self._zrok_voce(pending)
                             self._zrok_track(self.zrok_share, add=True)
+                        self.public_url = pending
                         self.on_public_url(pending)
                 if not acceso:  # Stop arrived just now
                     self._zrok_tardi(pending if provider == "zrok" else "")
@@ -7113,27 +7163,28 @@ class Controller:
                 last_error = error
                 self.log(f"[tunnel] {error}")
                 if "ERR_NGROK_4018" in error:
-                    self.log(t("ngrok: paste the authtoken (dashboard.ngrok.com > Your Authtoken) in the field and start "
-                               "again."))
+                    self.tunnel_error = t("ngrok: paste the authtoken (dashboard.ngrok.com > Your Authtoken) in the field and start "
+                                          "again.")
+                    self.log(self.tunnel_error)
                 if ":7844" in error and not hinted:
                     hinted = True
-                    self.log(t("Your network blocks port 7844, used by Cloudflare: choose 'ngrok' as the service (it uses "
-                               "port 443, which gets through almost everywhere)."))
+                    self.tunnel_error = t("Your network blocks port 7844, used by Cloudflare: choose 'ngrok' as the service (it uses "
+                                          "port 443, which gets through almost everywhere).")
+                    self.log(self.tunnel_error)
         with self._tunnel_lock:
             if self.tunnel is proc:  # died on its own (not stopped by hand nor replaced)
                 self.public_url = ""
                 self.on_public_url("")
         self.log(t("Public tunnel closed."))
 
-    @staticmethod
-    def _zrok_token(url):
-        return url.split("//", 1)[1].split(".", 1)[0]
+    def _zrok_voce(self, url):
+        return conti_zrok.voce(self.zrok_conto, url.split("//", 1)[1].split(".", 1)[0])
 
     def _zrok_tardi(self, url):
         """A zrok share created a moment before Stop and read only after: this one is deleted too."""
         if url:
-            self._zrok_track(self._zrok_token(url), add=True)
-            self._zrok_delete(self._zrok_token(url))
+            self._zrok_track(self._zrok_voce(url), add=True)
+            self._zrok_delete(self._zrok_voce(url))
 
     def stop_public(self, wait=False):
         """Closes tunnel and proxy, even while they are starting. The zrok share is deleted in the background
@@ -7152,7 +7203,7 @@ class Controller:
         if wait and tunnel and lettore:
             lettore.join(5)  # the last lines: there may be a zrok share just created, to be deleted
         if share:
-            self.log(t("zrok: closing share {share} (the public link stops existing)...", share=share))
+            self.log(t("zrok: closing share {share} (the public link stops existing)...", share=conti_zrok.separa(share)[1]))
             if wait:
                 self._zrok_delete(share)
             else:
@@ -7160,71 +7211,6 @@ class Controller:
 
 
 # ---------------------------------------------------------------- window
-# what each load setting does: in the "What do they do?" legend and when the mouse is over the field
-SETTING_HELP = {
-    "context": (N_("Context (tokens)"),
-                N_("How many tokens the model keeps in memory, shared by the running evaluations: text, questions and "
-                   "images together. Automatic: 32768 (or the maximum of the model), so even many long requests fit "
-                   "together; it costs little memory.")),
-    "gpu": (N_("GPU"),
-                N_("How much of the model is in the video card: max all of it (faster), off none (processor only, much "
-                   "slower), 0.5 half. Automatic: LM Studio decides (all of it, if it fits). If you write it, the model "
-                   "loads with 'lms load' and the batches stay those of LM Studio.")),
-    "parallel": (N_("Parallel requests"),
-                N_("How many evaluations the model does at the same time: the rows of a CSV and the blocks of a flow go "
-                   "together. Automatic: 32 for small models (d1 from 44 to about 100 requests per second), 4 for large "
-                   "ones (Clef: more does not speed it up, it only makes the wait longer).")),
-    "ttl": (N_("Unload after (s of inactivity)"),
-                N_("If the model receives no evaluations for these seconds it is taken out of memory and frees the GPU; "
-                   "at the next evaluation it loads again on its own (a few seconds of waiting). Empty: it stays loaded, "
-                   "faster.")),
-    "flash_attention": (N_("Flash attention"),
-                N_("An optimized way to compute the attention of the model: faster and with less memory, same answers. "
-                   "Automatic: on (LM Studio decides); set no only if a model gives errors.")),
-    "kv_gpu": (N_("KV cache in the GPU"),
-                N_("The KV cache is the working memory where the model keeps the context it has already read. Automatic: "
-                   "in the GPU, faster and at full precision. no: in the RAM of the PC, it frees video memory but slows "
-                   "down.")),
-    "eval_batch": (N_("Evaluation batch"),
-                N_("How many tokens of the input the model processes in one step. Automatic: same as the context (with d1 "
-                   "about +28% speed compared with 4096); it costs no memory.")),
-    "physical_batch": (N_("Physical batch"),
-                N_("How many tokens reach the GPU in one go. Some models, such as Cloudflare Clef, read each input all at "
-                   "once: with LM Studio's 512 they refuse texts longer than 512 tokens. Automatic: 8192 (texts up to "
-                   "8192 tokens, 1-2 GB more memory).")),
-}
-
-
-class Tooltip:
-    """Explanation that appears when the mouse stays on a widget (Tk has none of its own)."""
-
-    def __init__(self, widget, text, delay=450):
-        self.widget, self.text, self.delay, self.tip, self.job = widget, text, delay, None, None
-        widget.bind("<Enter>", self._schedule, add="+")
-        widget.bind("<Leave>", self._hide, add="+")
-        widget.bind("<ButtonPress>", self._hide, add="+")
-
-    def _schedule(self, _event=None):
-        self._hide()
-        self.job = self.widget.after(self.delay, self._show)
-
-    def _show(self):
-        self.job = None
-        self.tip = tk.Toplevel(self.widget)
-        self.tip.wm_overrideredirect(True)
-        self.tip.wm_geometry(f"+{self.widget.winfo_rootx() + 12}+{self.widget.winfo_rooty() + self.widget.winfo_height() + 6}")
-        tk.Label(self.tip, text=self.text, justify="left", wraplength=360, bg=SHEET, fg=INK, relief="solid",
-                 borderwidth=1, padx=8, pady=6, font=("Segoe UI", 9)).pack()
-
-    def _hide(self, _event=None):
-        if self.job:
-            self.widget.after_cancel(self.job)
-            self.job = None
-        if self.tip:
-            self.tip.destroy()
-            self.tip = None
-
-
 def new_install():
     """No saved configuration (not even a backup copy)."""
     return not any(CONFIG_FILE.parent.glob("config*.json*"))
@@ -7269,6 +7255,19 @@ def setting_stored(value):
     return next((saved for saved, word in YES_NO.items() if value == t(word)), value)
 
 
+class Nomi:
+    """The names of this file for the modules of the window, which cannot import it."""
+
+    def __getattr__(self, name):
+        try:
+            return globals()[name]
+        except KeyError:
+            raise AttributeError(name) from None
+
+
+LOOK_EVERY_S = 4  # seconds between two readings of what is in memory, while the window is looked at
+
+
 class App:
     chosen_model = None  # model chosen by the owner in the list: only this changes the saved default
 
@@ -7277,6 +7276,7 @@ class App:
         self.cfg, first = start_config()
         if first:  # LM Studio has no password: on its own only from this PC. The home page, encrypted, works all the same
             self.cfg["bind"] = BIND_LOCAL
+        self.programma, self.stato = Nomi(), Stato()
         self.ui_queue = queue.Queue()
         self.ctl = Controller(self.log, self._show_public_url, lambda: self.cfg)
         CONTATORE.ensure_started(self.cfg)  # energy of the GPU and saving of the usage data
@@ -7291,14 +7291,23 @@ class App:
         self.closing = False
         self.window_language = None  # set by change_language: the language the window was built in
 
+        self._quiet = 0  # rounds of _drain_queue without work
+        self._looked, self._stopped = 0.0, False  # last reading of what is in memory; Internet access closed by hand
+        self.recent = deque(maxlen=40)  # (time, line, is it an error?) of Activity, for the first view
+
         root.title("HomeDecideck")
-        root.minsize(820, 640)
-        root.geometry(f"980x720+{max(0, (root.winfo_screenwidth() - 980) // 2)}"
-                      f"+{max(0, (root.winfo_screenheight() - 720) // 2)}")
-        root.configure(bg=PAPER)
+        with contextlib.suppress(tk.TclError):
+            root.iconbitmap(default=str(resource_path("LMStudioNet.ico")))
+        stile.prepara(root)
+        width, height = (min(stile.px(n), room - stile.px(margin)) for n, room, margin in (
+            (1120, root.winfo_screenwidth(), 20), (780, root.winfo_screenheight(), 90)))
+        root.minsize(min(stile.px(940), width), min(stile.px(540), height))
+        root.geometry(f"{width}x{height}+{max(0, (root.winfo_screenwidth() - width) // 2)}"
+                      f"+{max(0, (root.winfo_screenheight() - height) // 2 - stile.px(20))}")
         root.protocol("WM_DELETE_WINDOW", self.on_close)
         self._build_ui()
         root.after(100, self._drain_queue)
+        root.after(1000 * LOOK_EVERY_S, self._keep_looking)
         if self.cfg.get("_problema"):
             self.log(self.cfg["_problema"])
         cleared = self.cfg.pop("_auto_cleared", None)
@@ -7317,170 +7326,106 @@ class App:
         else:
             self.task(self._startup)
 
-    # ---------- layout: header with the state, three tabs, activity at the bottom
+    # ---------- layout: the views on the left with their state, one shown at a time, the last activity at the bottom (finestra/)
     def _build_ui(self):
-        families = set(tkfont.families(self.root))
-        display = "Bahnschrift" if "Bahnschrift" in families else "Segoe UI Semibold"
-        mono = "Cascadia Mono" if "Cascadia Mono" in families else "Consolas"
-        for name in ("TkDefaultFont", "TkTextFont", "TkMenuFont"):
-            tkfont.nametofont(name).configure(family="Segoe UI", size=10)
-        style = ttk.Style(self.root)
-        try:
-            style.theme_use("clam")  # theme that can be redrawn from the tokens (design_pyw.md §3 and §5.5)
-        except tk.TclError:
-            pass
-        style.configure(".", font=("Segoe UI", 10), background=PAPER, foreground=INK)
-        style.configure("TFrame", background=PAPER)
-        style.configure("TLabel", background=PAPER, foreground=INK, font=("Segoe UI", 10))
-        style.configure("Section.TLabel", font=(display, 12, "bold"), foreground=INK, background=PAPER)
-        style.configure("Hint.TLabel", font=("Segoe UI", 9), foreground=MUTED, background=PAPER)
-        style.configure("TButton", padding=(10, 5), background=SHEET, foreground=INK)
-        style.map("TButton", background=[("active", PRUSSIAN_SOFT)])
-        style.configure("Primary.TButton", font=("Segoe UI", 10, "bold"), background=PRUSSIAN,
-                        foreground="white", padding=(12, 6))
-        style.map("Primary.TButton", background=[("active", "#2a5ea6"), ("disabled", MUTED)])
-        style.configure("TEntry", fieldbackground=SHEET, foreground=INK, padding=3)
-        style.configure("TCombobox", fieldbackground=SHEET, foreground=INK, padding=3)
-        style.configure("TCheckbutton", background=PAPER, foreground=INK)
-        style.configure("TRadiobutton", background=PAPER, foreground=INK)
-        style.configure("TNotebook", background=PAPER, borderwidth=0)
-        style.configure("TNotebook.Tab", padding=(16, 6), background="#e2e8e2", foreground=INK)
-        style.map("TNotebook.Tab", background=[("selected", SHEET)])
-        style.configure("TProgressbar", background=PRUSSIAN, troughcolor="#e2e8e2")
-        style.configure("TLabelframe", background=PAPER, foreground=INK)
-        style.configure("TLabelframe.Label", background=PAPER, font=(display, 11, "bold"), foreground=INK)
-        self.root.option_add("*TCombobox*Listbox.background", SHEET)
-        self.root.option_add("*TCombobox*Listbox.foreground", INK)
-        self.root.option_add("*TCombobox*Listbox.selectBackground", PRUSSIAN)
-        self.root.option_add("*TCombobox*Listbox.selectForeground", "white")
-
-        head = tk.Frame(self.root, bg=PRUSSIAN, padx=18, pady=10)
-        head.pack(fill="x")
-        tk.Label(head, text="HomeDecideck", bg=PRUSSIAN, fg="white", font=(display, 17, "bold")).pack(side="left")
-        chips = tk.Frame(head, bg=PRUSSIAN)
-        chips.pack(side="right")
-        self.status_var = tk.StringVar(value=t("Server: checking"))
-        self.public_head_var = tk.StringVar(value=t("Internet off"))
-        self.server_dot = tk.Label(chips, text="●", bg=PRUSSIAN, fg=HEAD_OFF)
-        self.public_dot = tk.Label(chips, text="●", bg=PRUSSIAN, fg=HEAD_OFF)
-        self.inception_head_var = tk.StringVar()
-        self.inception_dot = tk.Label(chips, text="●", bg=PRUSSIAN, fg=HEAD_OFF)
-        for row, (dot, var) in enumerate(((self.server_dot, self.status_var), (self.public_dot, self.public_head_var),
-                                          (self.inception_dot, self.inception_head_var))):
-            dot.grid(row=row, column=0)
-            label = tk.Label(chips, textvariable=var, bg=PRUSSIAN, fg=HEAD_TEXT)
-            label.grid(row=row, column=1, sticky="w", padx=(4, 0))
-        self.inception_chip = [self.inception_dot, label]  # visible only with the key of Inception
-
-        logf = ttk.Frame(self.root, padding=(14, 6, 14, 12))
-        logf.pack(side="bottom", fill="x")
-        bar = ttk.Frame(logf)
-        bar.pack(fill="x", pady=(0, 4))
-        ttk.Label(bar, text=t("Activity"), style="Section.TLabel").pack(side="left")
-        self.language_box = ttk.Combobox(bar, values=list(lingua.LANGUAGES.values()), state="readonly", width=9)
-        self.language_box.set(lingua.LANGUAGES[lingua.language()])
-        self.language_box.pack(side="right")
-        self.language_box.bind("<<ComboboxSelected>>", lambda e: self.change_language())
-        self.language_box.bind("<MouseWheel>", lambda e: "break")  # scrolling over it must not change the language
-        ttk.Label(bar, text=t("Language"), style="Hint.TLabel").pack(side="right", padx=(0, 6))
-        self.log_box = scrolledtext.ScrolledText(logf, height=7, state="disabled", font=(mono, 9), relief="flat",
-                                                 bg=SHEET, fg=INK, highlightthickness=1, highlightbackground=RULE)
-        self.log_box.pack(fill="x")
-
-        body = ttk.Frame(self.root, padding=(14, 12, 14, 0))
-        body.pack(fill="both", expand=True)
-        notebook = ttk.Notebook(body)
-        notebook.pack(fill="both", expand=True)
-        tabs = []
-        for title in (t("Models"), t("Server and home network"), t("Internet access"), t("Cloud (API)"), t("Usage##tokens")):
-            outer = ttk.Frame(notebook)
-            notebook.add(outer, text=title)
-            canvas = tk.Canvas(outer, bg=PAPER, highlightthickness=0)
-            vsb = ttk.Scrollbar(outer, orient="vertical", command=canvas.yview)
-            canvas.configure(yscrollcommand=vsb.set)
-            vsb.pack(side="right", fill="y")
-            canvas.pack(side="left", fill="both", expand=True)
-            tab = ttk.Frame(canvas, padding=16)  # scrollable tab: no control is cut (design §5.3)
-            win = canvas.create_window((0, 0), window=tab, anchor="nw")
-            tab.bind("<Configure>", lambda e, c=canvas: c.configure(scrollregion=c.bbox("all")))
-            canvas.bind("<Configure>", lambda e, c=canvas, w=win: c.itemconfigure(w, width=e.width))
-            canvas.bind("<Enter>", lambda e, c=canvas: c.bind_all(
-                "<MouseWheel>", lambda ev, c=c: c.yview_scroll(-(ev.delta // 120), "units")))
-            canvas.bind("<Leave>", lambda e, c=canvas: c.unbind_all("<MouseWheel>"))
-            tab.columnconfigure(1, weight=1)
-            tabs.append(tab)
-        self._build_model_tab(tabs[0])
-        self._build_network_tab(tabs[1])
-        self._build_internet_tab(tabs[2])
-        self._build_inception_tab(tabs[3])
-        self.consumi_tab = scheda_consumi.ConsumiTab(tabs[4], CONTATORE, lambda: self.cfg, self.log)
-
-    def _build_model_tab(self, tab):
-        ttk.Label(tab, text=t("Model"), style="Section.TLabel").grid(row=0, column=0, columnspan=3, sticky="w")
-        self.model_var = tk.StringVar()
-        self.model_box = ttk.Combobox(tab, textvariable=self.model_var, state="readonly")
-        self.model_box.grid(row=1, column=0, columnspan=2, sticky="ew", pady=(6, 2))
-        self.model_box.bind("<<ComboboxSelected>>", lambda e: self._on_model_selected())
-        side = ttk.Frame(tab)
-        side.grid(row=1, column=2, padx=(8, 0), pady=(6, 2), sticky="e")
-        ttk.Button(side, text=t("Refresh list"), command=lambda: self.task(self._refresh_all)).pack(side="left")
-        self.allowed_button = ttk.Button(side, command=self.show_allowed)  # which models the page and the API can use
-        self.allowed_button.pack(side="left", padx=(6, 0))
-        self.allowed_window = None
+        self.qr_pass_var = tk.BooleanVar(value=self.cfg.get("qr_password", True))
+        self.e2e_pass_var = tk.StringVar(value=self.cfg["e2e_password"])  # shown in two views
+        self.nav = navigazione.Navigazione(self.root, "HomeDecideck")
+        self.nav.pack(side="left", fill="y")
+        right = tk.Frame(self.root, bg=stile.GROUND)
+        right.pack(side="left", fill="both", expand=True)
+        right.rowconfigure(0, weight=1)
+        right.columnconfigure(0, weight=1)
+        self.riga = navigazione.Riga(right, lambda: self.nav.mostra("activity"), lambda: self.nav.current == "overview")
+        self.riga.grid(row=1, column=0, sticky="ew")
+        self.viste = self.nav.views
+        self.diagramma, s = diagramma.Diagramma(self.root), self.stato
+        objects = {"models": lambda: self.diagramma.oggetto("card", bool(s.server), len(s.loaded)), "home": lambda: self.diagramma.oggetto("home", bool(s.home)),
+                   "internet": lambda: self.diagramma.oggetto("internet", s.internet == "on"), "cloud": lambda: self.diagramma.oggetto("cloud", bool(s.cloud))}
+        for name, title, sentence, build in (
+                ("overview", t("Overview"), "", panoramica.costruisci),
+                ("models", t("Models"), t("What this PC and your services can answer with."), modelli.costruisci),
+                ("home", t("Home network"), t("LM Studio and the decisions page for the devices at home."), casa.costruisci),
+                ("internet", "Internet", t("The decisions page and the API from anywhere, encrypted end to end."), internet.costruisci),
+                ("cloud", t("Cloud"), t("Models of other companies, by API key. They use nothing of this PC."), cloud.costruisci),
+                ("usage", t("Usage##tokens"), t("Tokens and energy of every call to a model."), self._build_usage),
+                ("activity", t("Activity"), t("What the program did since it was opened, and the reason of every error."), attivita.costruisci),
+                ("settings", t("Settings"), t("Language, folders and password of the Python functions."), preferenze.costruisci)):
+            vista = parti.Vista(right, title, sentence, figura=objects.get(name))
+            build(vista, self)
+            self.nav.aggiungi(name, vista, below=name in ("activity", "settings"))
         self._show_allowed_count()
-        self.defaults_var = tk.StringVar()
-        ttk.Label(tab, textvariable=self.defaults_var, style="Hint.TLabel", wraplength=660,
-                  justify="left").grid(row=2, column=0, columnspan=3, sticky="w", pady=(2, 16))
+        self._redraw_qr()
+        self.stato.listeners.append(self._show_states)
+        self._show_states()
+        self._show_usage()
+        self.nav.on_change += [self.look_again, self.riga.presto]
+        self.mostra = self.nav.mostra
+        self.e2e_pass_var.trace_add("write", lambda *_: self._redraw_qr())
+        self.nav.mostra("overview")
+        for sequence in ("<MouseWheel>", "<TouchpadScroll>")[:2 if tk.TkVersion >= 8.7 else 1]:
+            self.root.bind_all(sequence, self._wheel)
+        self.root.bind_all("<FocusIn>", self._focused)
+        self.root.bind("<Map>", self._shown, add="+")
+        stile.barra_del_titolo(self.root)
 
-        ttk.Label(tab, text=t("Load settings"), style="Section.TLabel").grid(row=3, column=0, columnspan=3, sticky="w")
-        opts = ttk.Frame(tab)
-        opts.grid(row=4, column=0, columnspan=3, sticky="w", pady=(6, 0))
-        self.setting_vars = {k: tk.StringVar() for k in SETTING_KEYS + ADVANCED_KEYS}
-        gpu, yes_no = ("", "auto", "max", "off", "0.5"), ("", t("yes"), t("no"))  # saved as in YES_NO
-        choices = {"gpu": gpu, "flash_attention": yes_no, "kv_gpu": yes_no}
-        rows = ((("context", 10), ("gpu", 8), ("parallel", 6), ("ttl", 8)),
-                (("flash_attention", 6), ("kv_gpu", 6), ("eval_batch", 8), ("physical_batch", 8)))
-        for r, fields in enumerate(rows):
-            for col, (key, width) in enumerate(fields):
-                label = ttk.Label(opts, text=t(SETTING_HELP[key][0]))
-                label.grid(row=2 * r, column=col, sticky="w", padx=(0, 16), pady=(10 if r else 0, 0))
-                if key in choices:
-                    widget = ttk.Combobox(opts, textvariable=self.setting_vars[key], values=choices[key], width=width)
-                else:
-                    widget = ttk.Entry(opts, textvariable=self.setting_vars[key], width=width)
-                widget.grid(row=2 * r + 1, column=col, sticky="w", padx=(0, 16), pady=(2, 0))
-                for w in (label, widget):
-                    Tooltip(w, t(SETTING_HELP[key][1]))
-        ttk.Button(opts, text=t("Clear##fields"), command=self._clear_settings).grid(row=1, column=4, pady=(2, 0))
-        ttk.Button(opts, text=t("What do they do?"), command=self.show_setting_help).grid(row=3, column=4, pady=(2, 0))
-        ttk.Label(tab, style="Hint.TLabel", wraplength=660, justify="left", text=(
-            t("Empty field = automatic (recommended): the program chooses the fastest values for this model and this GPU, "
-              "without losing precision; above you see which ones. Write a value only to change one: it is remembered for "
-              "each model. Context and parallel requests can also be changed from the decisions page. Keep the mouse on a "
-              "field to know what it does.")
-        )).grid(row=5, column=0, columnspan=3, sticky="w", pady=(6, 0))
-        self.setting_help = None  # window of the legend, opened with "What do they do?"
+    def _build_usage(self, vista, _app):
+        self.consumi_tab = scheda_consumi.ConsumiTab(vista, CONTATORE, lambda: self.cfg, self.log)
 
-        acts = ttk.Frame(tab)
-        acts.grid(row=6, column=0, columnspan=3, sticky="w", pady=(18, 0))
-        ttk.Button(acts, text=t("Load model"), style="Primary.TButton", command=self.load_selected).pack(side="left")
-        ttk.Button(acts, text=t("Unload all"), command=lambda: self.task(self._unload_all)).pack(side="left", padx=8)
-        self.multi_var = tk.BooleanVar(value=self.cfg.get("multi_model", True))
-        ttk.Checkbutton(acts, text=t("Several models together if the GPU memory is enough"),
-                        variable=self.multi_var).pack(side="left", padx=8)
-        self.loaded_var = tk.StringVar(value=t("In memory: -"))
-        ttk.Label(tab, textvariable=self.loaded_var).grid(row=7, column=0, columnspan=3, sticky="w", pady=(14, 0))
+    def _show_states(self):
+        s = self.stato
+        for name, said in (("models", s.modelli()), ("home", s.casa()), ("internet", s.rete()), ("cloud", s.nuvola())):
+            self.nav.stato(name, *said)
+            self.viste[name].presto()  # its object is on or off
 
-        ttk.Label(tab, text=t("CSV files of the decisions page"), style="Section.TLabel").grid(
-            row=8, column=0, columnspan=3, sticky="w", pady=(22, 0))
-        csv_row = ttk.Frame(tab)
-        csv_row.grid(row=9, column=0, columnspan=3, sticky="w", pady=(6, 0))
-        ttk.Label(csv_row, text=t("Input and results of every run are saved in {folder}", folder=CSV_DIR),
-                  style="Hint.TLabel", wraplength=460, justify="left").pack(side="left")
-        ttk.Button(csv_row, text=t("Open the folder"), command=self.open_csv_folder).pack(side="left", padx=10)
-        ttk.Button(csv_row, text=t("Open the results"), command=self.open_outputs_folder).pack(side="left")
-        ttk.Label(tab, text=t("The Save results blocks of the flows write one row per run in {folder}", folder=OUTPUTS_DIR),
-                  style="Hint.TLabel", wraplength=660, justify="left").grid(row=10, column=0, columnspan=3, sticky="w", pady=(4, 0))
+    def _wheel(self, event):
+        """The wheel moves the list or the view under the mouse, not the value of a field."""
+        if isinstance(event.widget, str) or (isinstance(event.widget, (ttk.Treeview, tk.Listbox, tk.Text)) and event.widget.yview() != (0.0, 1.0)):
+            return
+        vista = self.nav.vista_di(event.widget)
+        if vista:
+            delta = event.delta if str(event.type) == "MouseWheel" else ((event.delta & 0xFFFF) ^ 0x8000) - 0x8000  # Tk 9: x and y in one number
+            steps = -round(delta / 40) or (-1 if delta > 0 else 1)
+            lists = event.widget if isinstance(event.widget, Tela) else vista
+            if not lists.rotella(event, steps):
+                vista.scroll(steps)
+
+    def _shown(self, event):
+        """The window is no longer minimised: what has changed meanwhile is drawn now, and the dots of the diagram move again."""
+        if event.widget is self.root:
+            for drawn in (self.nav, self.riga, self.viste[self.nav.current]):
+                drawn.presto()
+
+    def _focused(self, event):
+        vista = None if isinstance(event.widget, str) else self.nav.vista_di(event.widget)
+        if vista and event.widget is not vista:
+            vista.show(event.widget)
+        elif event.widget is self.root:
+            self.look_again()
+
+    def look_again(self, _view=None):
+        """What is in memory changes on its own too (the page loads models): it is read again when someone looks."""
+        now = time.monotonic()
+        if self.ctl.lms and self.snap and not self.closing and now - self._looked >= LOOK_EVERY_S:
+            self._looked = now
+            self.task_libero(self._look)
+
+    def _look(self):
+        """Models in memory and GPU, asked to the server of LM Studio: a few hundredths of a second, no command to start."""
+        live, gpu = self.ctl.models_in_memory(), gpu_now()
+        if live is not None:
+            self.ui(lambda: self.stato.metti(server=True, live=live, loaded=[m["id"] for m in live.values()], gpu=gpu))
+        elif self.stato.server and not self.busy.locked():
+            self._refresh_status()  # it no longer answers: 'lms' says whether it is off
+
+    def _keep_looking(self):
+        """While the models are in sight and the window is the one being used."""
+        try:
+            if self.nav.current in ("overview", "models") and self.root.state() != "iconic" and self.root.focus_displayof():
+                self.look_again()
+            self.root.after(1000 * LOOK_EVERY_S, self._keep_looking)
+        except (tk.TclError, KeyError):  # the window is closed; a native window (messagebox) has the focus
+            pass
 
     def _warn_default_not_allowed(self):
         """The Inception engine uses its decision model for the modules with no chosen model: if it is not allowed,
@@ -7489,7 +7434,7 @@ class App:
         if cloud and not model_allowed(self.cfg, cloud):
             self.log(t("Warning: the default engine is a cloud provider but {model} is not among the allowed models: "
                        "modules with no chosen model will give an error. Allow it (Models > Allowed on the page) or "
-                       "choose LM Studio as the engine (Inception tab).", model=cloud))
+                       "choose LM Studio as the engine (Cloud tab).", model=cloud))
 
     def _allowed_choices(self):
         """Models that can be allowed: those downloaded in LM Studio and, with the key, those of Inception."""
@@ -7509,7 +7454,8 @@ class App:
         total = len(self._allowed_choices())
         text = t("all##models") if allowed is None else \
             t("{n} of {total}", n=sum(1 for k, _, _ in self._allowed_choices() if self._ticked(k)), total=total)
-        self.allowed_button.configure(text=t("Allowed on the page: {which}", which=text))
+        self.allowed_text = t("Allowed on the page: {which}", which=text)
+        self.model_box.vista.presto()
 
     def _ticked(self, key):
         """Ticked among the allowed ones (even if the list has the name it had before in LM Studio)."""
@@ -7517,259 +7463,32 @@ class App:
         return allowed is None or any(nomi_modelli.stesso(self.cfg, key, a) for a in allowed)
 
     def show_allowed(self):
-        """Window with the models that the page and the API can use (and so have loaded): the others do not appear in the
-        lists of the page and whoever asks for them gets an error. From here, on the PC, everything can still be loaded."""
         if self.allowed_window and self.allowed_window.winfo_exists():
             self.allowed_window.lift()
-            return
-        win = self.allowed_window = tk.Toplevel(self.root)
-        win.title(t("Models allowed on the page and in the API"))
-        win.configure(bg=PAPER)
-        win.transient(self.root)
-        body = ttk.Frame(win, padding=18)
-        body.pack(fill="both", expand=True)
-        ttk.Label(body, style="Hint.TLabel", wraplength=560, justify="left", text=(
-            t("Whoever uses the decisions page or the API sees, and can have loaded, only the ticked models; the others "
-              "do not appear and whoever asks for them gets an error. From this program you can still load everything.")
-        )).pack(anchor="w", pady=(0, 10))
-        allowed = self.cfg.get("allowed_models")
-        state = {"future": allowed is None}  # "All": also the models you will download later
-        checks = {}
-        groups = (("decision", t("Decision model")), ("llm", t("LLM##section")), *modelli_pc.gruppi(MODELLI_PC))
-        for kind, title in groups:
-            items = [(k, label) for k, kd, label in self._allowed_choices() if kd == kind]
-            if not items:
-                continue
-            ttk.Label(body, text=t(title), style="Section.TLabel").pack(anchor="w", pady=(6, 2))
-            for key, label in items:
-                var = tk.BooleanVar(value=self._ticked(key))
-                checks[key] = var
-                ttk.Checkbutton(body, text=label, variable=var, command=lambda: state.update(future=False)).pack(anchor="w")
-                if key == PYTHON_KEY:
-                    finestra_password_python.pulsante(body, self.cfg, python_password.verificata(
-                        CONFIG_FILE, lambda segnala: save_config(self.cfg, segnala)), self.log)
-        if not checks:
-            ttk.Label(body, text=t("No models: press Refresh list.")).pack(anchor="w")
+        else:
+            self.allowed_window = consentiti.apri(self)
 
-        def missing():
-            return [k for k in self.cfg.get("allowed_models") or []
-                    if not any(nomi_modelli.stesso(self.cfg, k, c) for c in checks)]
-        gone = missing()
-        if gone:
-            ttk.Label(body, text=t("Allowed but not found now"), style="Section.TLabel").pack(anchor="w", pady=(6, 2))
-            ttk.Label(body, style="Hint.TLabel", wraplength=560, justify="left", text=(
-                t("Deleted from LM Studio, or LM Studio is off, or the key of the provider is missing. Untick them to "
-                  "forget them."))).pack(anchor="w")
-            for key in gone:
-                checks[key] = tk.BooleanVar(value=True)
-                ttk.Checkbutton(body, text=key, variable=checks[key]).pack(anchor="w")
-        note = tk.StringVar()
+    def allowed_changed(self):
+        """After a choice in that window."""
+        self._save_config()
+        self._mostra_consentiti()
+        chosen = self.cfg["allowed_models"]
+        self.log(t("Models allowed on the page and in the API: {which}.",
+                   which=t("all##models") if chosen is None else ", ".join(chosen) or t("none##models")))
+        self._warn_default_not_allowed()
 
-        def refresh_note():
-            note.set(t("All: also the models you will download later.") if state["future"] else
-                     tn("{n} model allowed.", "{n} models allowed.", sum(v.get() for v in checks.values())))
-
-        def set_all(value):
-            for var in checks.values():
-                var.set(value)
-            state["future"] = value
-            refresh_note()
-
-        def save():
-            # those that got into the list while the window was open stay
-            self.cfg["allowed_models"] = None if state["future"] else [k for k, v in checks.items() if v.get()] + missing()
-            self._save_config()
-            self._show_allowed_count()
-            self._fill_model_box(self.models)
-            chosen = self.cfg["allowed_models"]
-            self.log(t("Models allowed on the page and in the API: {which}.",
-                       which=t("all##models") if chosen is None else ", ".join(chosen) or t("none##models")))
-            self._warn_default_not_allowed()
-            win.destroy()
-        for var in checks.values():
-            var.trace_add("write", lambda *_: refresh_note())
-        refresh_note()
-        ttk.Label(body, textvariable=note, style="Hint.TLabel").pack(anchor="w", pady=(10, 6))
-        acts = ttk.Frame(body)
-        acts.pack(anchor="w")
-        ttk.Button(acts, text=t("All##models"), command=lambda: set_all(True)).pack(side="left")
-        ttk.Button(acts, text=t("None##models"), command=lambda: set_all(False)).pack(side="left", padx=6)
-        ttk.Button(acts, text=t("Save"), style="Primary.TButton", command=save).pack(side="left", padx=(18, 0))
-        ttk.Button(acts, text=t("Close"), command=win.destroy).pack(side="left", padx=6)
+    def save_python_password(self, *a, **k):
+        return python_password.verificata(CONFIG_FILE, lambda segnala: save_config(self.cfg, segnala))(*a, **k)
 
     def show_setting_help(self):
-        """Window with what each load setting does (inline it would not fit under the fields)."""
         if self.setting_help and self.setting_help.winfo_exists():
             self.setting_help.lift()
-            return
-        win = self.setting_help = tk.Toplevel(self.root)
-        win.title(t("What the load settings do"))
-        win.configure(bg=PAPER)
-        win.resizable(False, False)
-        win.transient(self.root)
-        body = ttk.Frame(win, padding=18)
-        body.pack(fill="both", expand=True)
-        for column, title in enumerate((t("Main##settings"), t("Advanced##settings"))):
-            ttk.Label(body, text=title, style="Section.TLabel").grid(row=0, column=column, sticky="w", padx=(0, 24), pady=(0, 8))
-        for i, (title, text) in enumerate(SETTING_HELP.values()):
-            item = ttk.Frame(body)
-            item.grid(row=1 + i % 4, column=i // 4, sticky="nw", padx=(0, 24), pady=(0, 10))
-            ttk.Label(item, text=t(title), font=("Segoe UI", 9, "bold")).pack(anchor="w")
-            ttk.Label(item, text=t(text), style="Hint.TLabel", wraplength=330, justify="left").pack(anchor="w")
-        ttk.Label(body, style="Hint.TLabel", wraplength=690, justify="left", text=(
-            t("Empty field = automatic: the program chooses the fastest values for the model and the GPU (measured on an "
-              "RTX 5090) and leaves GPU, flash attention and KV cache to LM Studio, which already sets them at their "
-              "best. The model loads with LM Studio's API, the only one that accepts the batches; Unload after is applied "
-              "by the program. Only if you write a share of GPU by hand (max, off, 0.5) and no advanced option, 'lms "
-              "load' is used. Changes apply at the next load."))).grid(row=5, column=0, columnspan=2, sticky="w", pady=(4, 10))
-        ttk.Button(body, text=t("Close"), command=win.destroy).grid(row=6, column=1, sticky="e")
-
-    def _build_network_tab(self, tab):
-        ttk.Label(tab, text=t("LM Studio server"), style="Section.TLabel").grid(row=0, column=0, columnspan=3, sticky="w")
-        row = ttk.Frame(tab)
-        row.grid(row=1, column=0, columnspan=3, sticky="ew", pady=(6, 0))
-        row.columnconfigure(3, weight=1)
-        ttk.Label(row, text=t("Port")).grid(row=0, column=0, sticky="w")
-        self.port_var = tk.StringVar(value=str(self.cfg["port"]))
-        ttk.Entry(row, textvariable=self.port_var, width=7).grid(row=0, column=1, padx=(6, 18))
-        ttk.Label(row, text=t("Reachable from")).grid(row=0, column=2, sticky="w")
-        self.bind_var = tk.StringVar()
-        self.bind_box = ttk.Combobox(row, textvariable=self.bind_var, state="readonly")
-        self.bind_box.grid(row=0, column=3, sticky="ew", padx=(6, 0))
-        acts = ttk.Frame(tab)
-        acts.grid(row=2, column=0, columnspan=3, sticky="w", pady=(12, 0))
-        ttk.Button(acts, text=t("Start or restart"), style="Primary.TButton",
-                   command=lambda: self.task(self._start_server)).pack(side="left")
-        ttk.Button(acts, text=t("Stop"), command=lambda: self.task(self._stop_server)).pack(side="left", padx=8)
-        ttk.Button(acts, text=t("Open LM Studio"), command=self.open_lmstudio_app).pack(side="left")
-        self.reset_var = tk.BooleanVar(value=self.cfg["reset_on_close"])
-        checks = ttk.Frame(tab)
-        checks.grid(row=3, column=0, columnspan=3, sticky="w", pady=(10, 18))
-        ttk.Checkbutton(checks, text=t("On closing, remove access from the home network (the server goes back to this PC "
-                                       "only)"),
-                        variable=self.reset_var).pack(anchor="w")
-        self.lan_page_var = tk.BooleanVar(value=self.cfg.get("lan_page", True))
-        ttk.Checkbutton(checks, text=t("Decisions page in the home network (encrypted end to end, with the Internet tab's "
-                                       "password), even if LM Studio is on this PC only"), variable=self.lan_page_var,
-                        command=lambda: self.task(self._sync_lan_now)).pack(anchor="w", pady=(4, 0))
-
-        ttk.Label(tab, text=t("Addresses in the home network"), style="Section.TLabel").grid(row=4, column=0, columnspan=3, sticky="w")
-        self.lan_list = tk.Listbox(tab, height=4, exportselection=False, relief="flat", bg=SHEET, fg=INK,
-                                   highlightthickness=1, highlightbackground=RULE, selectbackground=PRUSSIAN_SOFT,
-                                   selectforeground=INK, activestyle="none")
-        self.lan_list.grid(row=5, column=0, columnspan=2, sticky="ew", pady=(6, 0))
-        self.lan_list.bind("<Double-Button-1>", lambda e: self.copy_lan())
-        side = ttk.Frame(tab)
-        side.grid(row=5, column=2, sticky="n", padx=(8, 0), pady=(6, 0))
-        ttk.Button(side, text=t("Copy"), command=self.copy_lan).pack(fill="x")
-        ttk.Button(side, text=t("Firewall rule (admin)"), command=self.add_firewall_rule).pack(fill="x", pady=(6, 0))
-        ttk.Label(tab, style="Hint.TLabel", wraplength=660, justify="left", text=(
-            t("The decisions page is encrypted and asks for the password. The LM Studio APIs do not: anyone on the same "
-              "network uses them without a password, with any model, even one that is not allowed. They appear only if "
-              "you choose 0.0.0.0 or an address in Reachable from: for the page 127.0.0.1 is enough. The firewall rule "
-              "opens the ports listed here to the devices of the same network, on every network the PC connects to "
-              "(public ones too).\nWith the VPN on and the home network out of reach, turn on in the VPN client the "
-              "option that allows access to the local network (the kill switch blocks it), or use Internet access, which "
-              "also works with the VPN.")
-        )).grid(row=6, column=0, columnspan=3, sticky="w", pady=(8, 0))
-
-    def _build_internet_tab(self, tab):
-        ttk.Label(tab, text=t("Tunnel service"), style="Section.TLabel").grid(row=0, column=0, columnspan=3, sticky="w")
-        self.provider_var = tk.StringVar(value=self.cfg["tunnel_provider"])
-        provider = ttk.Combobox(tab, textvariable=self.provider_var, values=TUNNEL_PROVIDERS, state="readonly", width=12)
-        provider.grid(row=1, column=0, sticky="w", pady=(6, 0))
-        provider.bind("<<ComboboxSelected>>", lambda e: self._sync_provider())
-        self.provider_note_var = tk.StringVar()
-        ttk.Label(tab, textvariable=self.provider_note_var, style="Hint.TLabel", wraplength=520,
-                  justify="left").grid(row=1, column=1, columnspan=2, sticky="w", padx=(12, 0), pady=(6, 0))
-        creds = ttk.Frame(tab)
-        creds.grid(row=2, column=0, columnspan=3, sticky="ew", pady=(8, 0))
-        creds.columnconfigure(1, weight=1)
-        self.ngrok_token_var = tk.StringVar(value=self.cfg["ngrok_authtoken"])
-        self.ngrok_domain_var = tk.StringVar(value=self.cfg["ngrok_domain"])
-        self.zrok_token_var = tk.StringVar(value=self.cfg["zrok_token"])
-        self.provider_rows = {}
-        for i, (key, label, var, secret) in enumerate((
-                ("ngrok", t("ngrok authtoken (empty if already configured)"), self.ngrok_token_var, True),
-                ("ngrok", t("ngrok fixed domain (optional)"), self.ngrok_domain_var, False),
-                ("zrok", t("Token of the zrok account (only the first time)"), self.zrok_token_var, True))):
-            widgets = (ttk.Label(creds, text=label), ttk.Entry(creds, textvariable=var, show="•" if secret else ""))
-            widgets[0].grid(row=i, column=0, sticky="w", pady=2)
-            widgets[1].grid(row=i, column=1, sticky="ew", padx=(10, 0), pady=2)
-            self.provider_rows.setdefault(key, []).extend(widgets)
-
-        ttk.Label(tab, text=t("Encryption"), style="Section.TLabel").grid(row=3, column=0, columnspan=3, sticky="w", pady=(18, 0))
-        enc = ttk.Frame(tab)
-        enc.grid(row=4, column=0, columnspan=3, sticky="ew", pady=(6, 0))
-        ttk.Label(enc, text=t("Password")).pack(side="left")
-        self.e2e_pass_var = tk.StringVar(value=self.cfg["e2e_password"])
-        self.pass_entry = ttk.Entry(enc, textvariable=self.e2e_pass_var, width=26)  # in clear: it is read and dictated
-        self.pass_entry.pack(side="left", padx=(8, 6))
-        self.pass_toggle = ttk.Button(enc, text=t("Hide"), command=self.toggle_password, width=9)
-        self.pass_toggle.pack(side="left")
-        ttk.Button(enc, text=t("Copy"), command=lambda: self.copy(self.e2e_pass_var.get(), secret=True)).pack(side="left", padx=6)
-        ttk.Button(enc, text=t("New##password"), command=self.new_e2e_password).pack(side="left")
-        self.page_var = tk.BooleanVar(value=self.cfg["e2e_serve_page"])  # it: config key
-        self.http_local_var = tk.BooleanVar(value=self.cfg.get("http_local", False))
-        self.webcam_var = tk.BooleanVar(value=self.cfg.get("webcam", False))
-        page = ttk.Frame(tab)
-        page.grid(row=5, column=0, columnspan=3, sticky="w", pady=(6, 0))
-        ttk.Checkbutton(page, text=t("Open the decisions page from the public address"), variable=self.page_var).pack(side="left")
-        ttk.Button(page, text=t("Show the file"), command=self.show_chat_page).pack(side="left", padx=10)
-        notes = ttk.Frame(tab)
-        notes.grid(row=6, column=0, columnspan=3, sticky="w", pady=(4, 0))
-        ttk.Label(notes, style="Hint.TLabel", wraplength=660, justify="left", text=(
-            t("Everything that goes through the tunnel is encrypted end to end: the service sees only encrypted data and "
-              "the password never travels. For the highest privacy untick this and use decisioni.html saved on the device.")
-        )).pack(anchor="w")
-        ttk.Checkbutton(notes, text=t("HTTP requests to the home network: the HTTP blocks of flows can call this PC and "
-                                      "the other home devices"), variable=self.http_local_var).pack(anchor="w", pady=(6, 0))
-        ttk.Checkbutton(notes, text=t("Webcam in flows: the Video block can turn on this PC's webcam, also for those who use the "
-                                      "page or the API from outside"),
-                        variable=self.webcam_var).pack(anchor="w", pady=(6, 0))
-
-        ttk.Label(tab, text=t("Public address"), style="Section.TLabel").grid(
-            row=7, column=0, columnspan=3, sticky="w", pady=(18, 0))
-        self.public_var = tk.StringVar(value=t("(off)##address"))
-        url = ttk.Frame(tab)
-        url.grid(row=8, column=0, columnspan=3, sticky="ew", pady=(6, 0))
-        url.columnconfigure(0, weight=1)
-        ttk.Entry(url, textvariable=self.public_var, state="readonly").grid(row=0, column=0, sticky="ew")
-        ttk.Button(url, text=t("Copy"), command=self.copy_public).grid(row=0, column=1, padx=(8, 0))
-        ttk.Button(url, text=t("Open the page"), command=self.open_public_page).grid(row=0, column=2, padx=(6, 0))
-        acts = ttk.Frame(tab)
-        acts.grid(row=9, column=0, columnspan=3, sticky="w", pady=(12, 0))
-        ttk.Button(acts, text=t("Start Internet access"), style="Primary.TButton", command=self.start_public).pack(side="left")
-        ttk.Button(acts, text=t("Stop"), command=self.ctl.stop_public).pack(side="left", padx=8)
-
-        qr = ttk.Frame(tab)
-        qr.grid(row=10, column=0, columnspan=3, sticky="w", pady=(16, 0))
-        self.qr_canvas = tk.Canvas(qr, width=QR_SMALL, height=QR_SMALL, bg="white", highlightthickness=1,
-                                   highlightbackground=RULE)
-        self.qr_canvas.pack(side="left")
-        side = ttk.Frame(qr)
-        side.pack(side="left", padx=14, anchor="n")
-        ttk.Label(side, text=t("From the phone"), style="Section.TLabel").pack(anchor="w")
-        self.qr_pass_var = tk.BooleanVar(value=self.cfg.get("qr_password", True))
-        ttk.Checkbutton(side, text=t("Password in the QR: scan it and the page connects on its own"),
-                        variable=self.qr_pass_var, command=self._redraw_qr).pack(anchor="w", pady=(4, 0))
-        self.qr_note_var = tk.StringVar()
-        ttk.Label(side, style="Hint.TLabel", wraplength=380, justify="left",
-                  textvariable=self.qr_note_var).pack(anchor="w", pady=(4, 8))
-        ttk.Button(side, text=t("Large QR"), command=self.show_big_qr).pack(anchor="w")
-        self.e2e_pass_var.trace_add("write", lambda *_: self._redraw_qr())
-        self._redraw_qr()
-        self._sync_provider()
+        else:
+            self.setting_help = modelli.legenda(self)
 
     def _sync_provider(self):
-        """Shows only the fields of the chosen service, with a note on what it involves."""
-        provider = self.provider_var.get()
-        notes = {"auto": t("With the VPN on it uses ngrok, otherwise cloudflare."),
-                 "cloudflare": t("No account. New address at every start. It needs port 7844, blocked on some networks."),
-                 "ngrok": t("Free account, port 443. With the fixed domain the address always stays the same."),
-                 "zrok": t("Free account on myzrok.io, port 443. The token is only needed to enable it the first time.")}
-        self.provider_note_var.set(notes.get(provider, ""))
-        visible = {"auto": "ngrok", "ngrok": "ngrok", "zrok": "zrok"}.get(provider)
+        """Under the chosen tunnel service, its own fields."""
+        visible = {"auto": "ngrok"}.get(self.provider_var.get(), self.provider_var.get())
         for key, widgets in self.provider_rows.items():
             for widget in widgets:
                 if key == visible:
@@ -7777,232 +7496,9 @@ class App:
                 else:
                     widget.grid_remove()
 
-    def _build_inception_tab(self, tab):
-        ttk.Label(tab, text=t("Inception API key"), style="Section.TLabel").grid(row=0, column=0, columnspan=3, sticky="w")
-        row = ttk.Frame(tab)
-        row.grid(row=1, column=0, columnspan=3, sticky="ew", pady=(6, 0))
-        row.columnconfigure(0, weight=1)
-        self.inception_key_var = tk.StringVar(value=self.cfg.get("inception_api_key", ""))
-        self.inception_key_entry = ttk.Entry(row, textvariable=self.inception_key_var, show="•")
-        self.inception_key_entry.grid(row=0, column=0, sticky="ew")
-        self.inception_key_toggle = ttk.Button(row, text=t("Show"), width=9, command=self.toggle_inception_key)
-        self.inception_key_toggle.grid(row=0, column=1, padx=(8, 0))
-        ttk.Button(row, text=t("Check##verb"), command=self.check_inception_key).grid(row=0, column=2, padx=(6, 0))
-        ttk.Button(row, text=t("Create a key"), command=lambda: webbrowser.open(INCEPTION_KEYS_URL)).grid(
-            row=0, column=3, padx=(6, 0))
-        ttk.Label(tab, style="Hint.TLabel", wraplength=660, justify="left", text=(
-            t("The key stays on this PC (config.json): the decisions page and the tunnel never see it, the evaluations go "
-              "from here to api.inceptionlabs.ai. Empty field = INCEPTION_API_KEY variable, if there is one.")
-        )).grid(row=2, column=0, columnspan=3, sticky="w", pady=(6, 0))
-
-        ttk.Label(tab, text=t("Model and default engine"), style="Section.TLabel").grid(
-            row=3, column=0, columnspan=3, sticky="w", pady=(18, 0))
-        engine = ttk.Frame(tab)
-        engine.grid(row=4, column=0, columnspan=3, sticky="w", pady=(6, 0))
-        eng, engines = ttk.Frame(engine), ttk.Frame(engine)  # the choice of the engine under the fields: on one row it was cut
-        eng.pack(anchor="w")
-        engines.pack(anchor="w", pady=(6, 0))
-        ttk.Label(eng, text=t("Model")).pack(side="left")
-        self.inception_model_var = tk.StringVar(value=self.cfg.get("inception_model") or INCEPTION_DEFAULT_MODEL)
-        model = ttk.Combobox(eng, textvariable=self.inception_model_var, values=(INCEPTION_DEFAULT_MODEL,), width=18)
-        model.pack(side="left", padx=(8, 18))
-        ttk.Label(eng, text=t("Parallel##requests")).pack(side="left")
-        self.inception_parallel_var = tk.StringVar(value=str(inception_parallel(self.cfg)))
-        parallel = ttk.Entry(eng, textvariable=self.inception_parallel_var, width=5)
-        parallel.pack(side="left", padx=(8, 22))
-        ttk.Label(eng, text=t("Max context (tokens, empty = none)")).pack(side="left")
-        self.inception_context_var = tk.StringVar(value=str(self.cfg.get("inception_context_limit") or ""))
-        context_entry = ttk.Entry(eng, textvariable=self.inception_context_var, width=9)
-        context_entry.pack(side="left", padx=(8, 22))
-        self.engine_var = tk.StringVar(value=self.cfg.get("decision_engine") if self.cfg.get("decision_engine") in decision_engines(self.cfg) else "lmstudio")
-        engine_choices = [("lmstudio", t("LM Studio on this PC")), ("inception", t("Inception (cloud)"))]
-        engine_choices += [(p["id"], f"{p['label']} (cloud)") for p in cloud_providers(self.cfg)
-                           if p["id"] != "inception" and decision_capable(p)]
-        for value, label in engine_choices:
-            ttk.Radiobutton(engines, text=label, value=value, variable=self.engine_var,
-                            command=lambda: (self._save_config(), self._warn_default_not_allowed())).pack(side="left", padx=(0, 12))
-        ttk.Label(tab, style="Hint.TLabel", wraplength=660, justify="left", text=(
-            t("The default engine applies to the modules and blocks with no chosen model. In the decisions page you can "
-              "choose the model of each module: «Inception … (cloud)» always goes to Inception, the others to LM Studio. "
-              "With Inception neither a GPU nor loaded models are needed: Internet access turned on is enough. Parallel "
-              "requests (1-{max}): rows of a CSV sent together by the page; Inception accepts 1000 of them per minute.",
-              max=INCEPTION_PARALLEL_MAX)
-        )).grid(row=5, column=0, columnspan=3, sticky="w", pady=(6, 0))
-
-        ttk.Label(tab, text=t("Token usage"), style="Section.TLabel").grid(
-            row=6, column=0, columnspan=3, sticky="w", pady=(18, 0))
-        self.usage_var = tk.StringVar()
-        ttk.Label(tab, textvariable=self.usage_var, justify="left", wraplength=660).grid(row=7, column=0, columnspan=3, sticky="w", pady=(6, 0))
-        credit = ttk.Frame(tab)
-        credit.grid(row=8, column=0, columnspan=3, sticky="w", pady=(10, 0))
-        ttk.Label(credit, text=t("Credit (tokens)")).pack(side="left")
-        self.inception_credit_var = tk.StringVar(value=str(self.cfg.get("inception_credit") or ""))
-        credit_entry = ttk.Entry(credit, textvariable=self.inception_credit_var, width=14)
-        credit_entry.pack(side="left", padx=(8, 14))
-        self.usage_bar = ttk.Progressbar(credit, length=200, maximum=100)
-        self.usage_bar.pack(side="left")
-        self.remaining_var = tk.StringVar()
-        ttk.Label(credit, textvariable=self.remaining_var).pack(side="left", padx=(10, 0))
-        acts = ttk.Frame(tab)
-        acts.grid(row=9, column=0, columnspan=3, sticky="w", pady=(12, 0))
-        ttk.Button(acts, text=t("Reset the count"), command=self.reset_inception_usage).pack(side="left")
-        ttk.Button(acts, text=t("Balance on Inception"),
-                   command=lambda: webbrowser.open(INCEPTION_BILLING_URL)).pack(side="left", padx=8)
-        ttk.Label(tab, style="Hint.TLabel", wraplength=660, justify="left", text=(
-            t("Inception does not give the balance through the API: the program adds up the tokens of every answer (input "
-              "and output) and takes them off the credit written here. A new account has 100 million free tokens; to "
-              "match the real balance, write the one in Billing and reset the count. Empty credit = shows only the tokens "
-              "used.")
-        )).grid(row=10, column=0, columnspan=3, sticky="w", pady=(8, 0))
-        ttk.Label(tab, text=t("Cloud providers: limits for each API"), style="Section.TLabel").grid(
-            row=11, column=0, columnspan=3, sticky="w", pady=(18, 0))
-        ttk.Label(tab, style="Hint.TLabel", wraplength=660, justify="left", text=(
-            t("Each API has its own caps: parallel requests, requests per minute and context limit apply to that provider "
-              "only; the «cloud calls together» cap adds up all the APIs (beyond it, requests wait for their turn; empty "
-              "= no cap). Parallel requests are the maximum: if the provider answers 429 the program sends fewer of them, "
-              "pauses that provider and tries again on its own, then goes back up. Connections are kept open: no "
-              "handshake at every call. The starting values proposed in the form below come from the public free/entry "
-              "plans of the providers and can be changed. A provider that is off does not appear in any list."))
-        ).grid(row=12, column=0, columnspan=3, sticky="w", pady=(6, 0))
-        grow = ttk.Frame(tab)
-        grow.grid(row=13, column=0, columnspan=3, sticky="w", pady=(6, 0))
-        ttk.Label(grow, text=t("Cloud calls together, all the APIs (empty = no cap)")).pack(side="left")
-        self.cloud_max_var = tk.StringVar(value=str(self.cfg.get("cloud_insieme_max") or ""))
-        cloud_max_entry = ttk.Entry(grow, textvariable=self.cloud_max_var, width=5)
-        cloud_max_entry.pack(side="left", padx=(8, 0))
-        cloud_max_entry.bind("<FocusOut>", lambda e: self._save_config())
-        self.cloud_max_var.trace_add("write", lambda *_: self._apply_inception())
-        self.cloud_cards = ttk.Frame(tab)
-        self.cloud_cards.grid(row=14, column=0, columnspan=3, sticky="ew", pady=(2, 0))
-        self.cloud_cards.columnconfigure(0, weight=1)
-        self._build_cloud_cards()
-        ttk.Label(tab, text=t("Add an API"), style="Section.TLabel").grid(
-            row=15, column=0, columnspan=3, sticky="w", pady=(18, 0))
-        form = ttk.Frame(tab)
-        form.grid(row=16, column=0, columnspan=3, sticky="ew", pady=(6, 0))
-        form.columnconfigure(1, weight=1)
-        form.columnconfigure(3, weight=1)
-        self.cloud_new_vars = {k: tk.StringVar() for k in
-                               ("id", "label", "base_url", "decision_model", "chat_models", "api_key",
-                                "parallel", "rate_per_minute", "context_limit")}
-        presets = [p for p in cloud_provider_presets() if p["id"] != "inception"]
-        ttk.Label(form, text=t("Start from a known provider")).grid(row=0, column=0, sticky="w", pady=(4, 0))
-        preset_box = ttk.Combobox(form, state="readonly", width=24,
-                                  values=[f"{p['label']} — {p['base_url']}" for p in presets])
-        preset_box.grid(row=0, column=1, sticky="w", padx=(8, 0), pady=(4, 0))
-
-        def fill_preset(_e=None):
-            p = presets[preset_box.current()]
-            self.cloud_new_vars["id"].set(p["id"])
-            self.cloud_new_vars["label"].set(p["label"])
-            self.cloud_new_vars["base_url"].set(p["base_url"])
-            self.cloud_new_vars["parallel"].set(str(p["parallel"] or ""))
-            self.cloud_new_vars["rate_per_minute"].set(str(p["rate_per_minute"] or ""))
-
-        preset_box.bind("<<ComboboxSelected>>", fill_preset)
-        fields = (("id", t("id (e.g. openrouter)"), 0), ("label", t("Name"), 2),
-                  ("base_url", t("API address"), 0), ("api_key", t("API key"), 2),
-                  ("decision_model", t("Decision model (System One API only, empty = chat only)"), 0),
-                  ("chat_models", t("Chat models (comma-separated)"), 2))
-        for i, (key, label, col) in enumerate(fields):
-            ttk.Label(form, text=label).grid(row=1 + i // 2, column=col, sticky="w", pady=(4, 0))
-            show = "•" if key == "api_key" else None
-            ttk.Entry(form, textvariable=self.cloud_new_vars[key], show=show or "").grid(
-                row=1 + i // 2, column=col + 1, sticky="ew", padx=(8, 16), pady=(4, 0))
-        limits = ttk.Frame(form)
-        limits.grid(row=4, column=0, columnspan=4, sticky="w", pady=(6, 0))
-        for key, label in (("parallel", t("Parallel##requests")), ("rate_per_minute", t("Requests/min")),
-                           ("context_limit", t("Context limit (tokens)"))):
-            ttk.Label(limits, text=label).pack(side="left")
-            ttk.Entry(limits, textvariable=self.cloud_new_vars[key], width=8).pack(side="left", padx=(6, 18))
-        ttk.Label(form, style="Hint.TLabel", wraplength=640, justify="left", text=(
-            t("Empty limit fields = no cap of ours. The decision model must be written as the provider calls it (e.g. "
-              "mercury-decide); almost all the APIs do chat only and are for the LLM blocks of flows."))
-        ).grid(row=5, column=0, columnspan=4, sticky="w", pady=(4, 0))
-        ttk.Button(form, text=t("Add provider"), style="Primary.TButton",
-                   command=self._add_cloud_provider).grid(row=6, column=0, sticky="w", pady=(8, 0))
-        for widget in (self.inception_key_entry, model, parallel, credit_entry, context_entry, cloud_max_entry):
-            widget.bind("<FocusOut>", lambda e: self._save_config())
-        for var in (self.inception_key_var, self.inception_model_var, self.inception_credit_var, self.engine_var,
-                    self.inception_parallel_var):
-            var.trace_add("write", lambda *_: self._apply_inception())  # applies at once, also with the tunnel on
-        self._show_usage()
-
     def _inception_credit(self):
         text = re.sub(r"[\s.'_]", "", self.inception_credit_var.get())
         return int(text) if text.isdigit() else 0
-
-    def _build_cloud_cards(self):
-        """The modular list of the cloud services, Inception included: one card, the same for all
-        (key, caps on parallel requests/requests per minute/context, on/off, models). The variables of
-        Inception are the same as in its historic section above: changing one changes the other."""
-        for child in self.cloud_cards.winfo_children():
-            child.destroy()
-        self.cloud_key_vars = {}
-        self.cloud_limit_vars = {}
-        customs = [p for p in (_normalize_provider(item) for item in _provider_items(self.cfg)) if p]
-        servizi = cloud_providers(self.cfg)  # the active ones, Inception first
-        visti = {p["id"] for p in servizi}
-        servizi += [p for p in customs if p["id"] not in visti]  # the ones off: they can be turned on again from here
-        if not servizi:
-            ttk.Label(self.cloud_cards, style="Hint.TLabel", wraplength=640, justify="left", text=(
-                t("No service declared: add one with the form below (or declare it in config.json with the "
-                  "cloud_providers key and open the program again)."))
-            ).grid(row=0, column=0, sticky="w", pady=(6, 0))
-            return
-        for i, p in enumerate(servizi):
-            card = ttk.Labelframe(self.cloud_cards, text=f"{p['label']} — {p['id']}")
-            card.grid(row=i, column=0, sticky="ew", pady=(8, 0))
-            card.columnconfigure(1, weight=1)
-            if p["legacy"]:  # Inception: same variables as the historic section (key, parallel requests, context)
-                key_var = self.inception_key_var
-                limits = {"parallel": self.inception_parallel_var, "context": self.inception_context_var}
-            else:
-                key_var = tk.StringVar(value=p["api_key"])
-                limits = {"parallel": tk.StringVar(value=str(p.get("parallel") or "")),
-                          "rate": tk.StringVar(value=str(p.get("rate_per_minute") or "")),
-                          "context": tk.StringVar(value=str(p.get("context_limit") or "")),
-                          "enabled": tk.BooleanVar(value=p["enabled"])}
-                self.cloud_key_vars[p["id"]] = key_var
-                self.cloud_limit_vars[p["id"]] = limits
-            ttk.Label(card, text=t("API key")).grid(row=0, column=0, sticky="w", pady=(4, 0))
-            key_entry = ttk.Entry(card, textvariable=key_var, show="•")
-            key_entry.grid(row=0, column=1, sticky="ew", padx=(8, 0), pady=(4, 0))
-            key_entry.bind("<FocusOut>", lambda e: self._save_config())
-            if not p["legacy"]:
-                key_var.trace_add("write", lambda *_: self._apply_inception())
-            row = ttk.Frame(card)
-            row.grid(row=1, column=0, columnspan=2, sticky="w", pady=(4, 0))
-            for key, label in (("parallel", t("Parallel##requests")), ("context", t("Context limit (tokens)"))):
-                ttk.Label(row, text=label).pack(side="left")
-                entry = ttk.Entry(row, textvariable=limits[key], width=8)
-                entry.pack(side="left", padx=(6, 16))
-                entry.bind("<FocusOut>", lambda e: self._save_config())
-                if not p["legacy"]:
-                    limits[key].trace_add("write", lambda *_: self._apply_inception())
-            ttk.Label(row, text=t("Requests/min")).pack(side="left")
-            if p["legacy"]:
-                ttk.Label(row, text=t("{n} (Free plan, from the provider)",
-                                      n=p['rate_per_minute'])).pack(side="left", padx=(6, 16))
-                ttk.Label(row, text=t("Built in: off = remove the key")).pack(side="left")
-            else:
-                rate_entry = ttk.Entry(row, textvariable=limits["rate"], width=8)
-                rate_entry.pack(side="left", padx=(6, 16))
-                rate_entry.bind("<FocusOut>", lambda e: self._save_config())
-                limits["rate"].trace_add("write", lambda *_: self._apply_inception())
-                ttk.Checkbutton(row, text=t("On (off = hidden from the lists)"), variable=limits["enabled"],
-                                command=self._save_config).pack(side="left")
-            models_text = ", ".join(([p["decision_model"]] if decision_capable(p) else []) +
-                                    p["chat_models"]) or t("no model declared")
-            kind = t("decisions (System One) and chat") if decision_capable(p) else t("chat only (LLM blocks)")
-            env_name = t(" or ").join(provider_env_names(p["id"]))
-            contesa = CONTESI.nota(self.cfg, p["id"])
-            ttk.Label(card, style="Hint.TLabel", wraplength=640, justify="left", text=(
-                t("Models: {models} ({kind}). In modules and blocks they are called {id}/model. Empty key = {variable} "
-                  "variable, if there is one; without a key the provider does not appear.",
-                  models=models_text, kind=kind, id=p['id'], variable=env_name)
-                + (f"\n{contesa}" if contesa else ""))
-            ).grid(row=2, column=0, columnspan=2, sticky="w", pady=(2, 4))
 
     def _add_cloud_provider(self):
         """The «Add an API» form: checks it, saves it in the config and builds the cards of the providers again."""
@@ -8020,7 +7516,9 @@ class App:
         self.cfg["cloud_providers"] = items
         CONTESI.aggiorna(self.cfg, {p["id"] for p in cloud_providers(self.cfg)}, log=self.log)
         self._save_config()
-        self._build_cloud_cards()
+        self.cloud_opened.add(entry["id"])
+        cloud.schede(self)
+        self.cloud_add.turn(False)
         self.cloud_new_vars["id"].set("")
         self.cloud_new_vars["api_key"].set("")
         models = ", ".join(([entry["decision_model"]] if entry["decision_model"] else []) + entry["chat_models"])
@@ -8029,17 +7527,17 @@ class App:
                    name=entry['label'], id=entry['id'], models=models or t("to be declared##models")))
 
     def _apply_inception(self):
-        """Values of the Inception tab in the configuration in use (the proxy reads from here at every request)."""
+        """Values of the Cloud tab in the configuration in use (the proxy reads from here at every request)."""
         parallel = self.inception_parallel_var.get().strip()
         self.cfg.update(inception_api_key=self.inception_key_var.get().strip(),
                         inception_model=self.inception_model_var.get().strip() or INCEPTION_DEFAULT_MODEL,
                         inception_credit=self._inception_credit(), decision_engine=self.engine_var.get(),
                         inception_parallel=inception_parallel({"inception_parallel": parallel if parallel.isdigit() else ""}))
-        for pid, var in getattr(self, "cloud_key_vars", {}).items():  # keys of the other cloud providers
+        for pid, var in self.cloud_key_vars.items():  # keys of the other cloud providers
             entry = _provider_raw_entry(self.cfg, pid)  # list or map {id: {...}}
             if entry is not None:
                 entry["api_key"] = var.get().strip()
-        for pid, limits in getattr(self, "cloud_limit_vars", {}).items():  # caps of each API (provider cards)
+        for pid, limits in self.cloud_limit_vars.items():  # caps of each API (provider cards)
             entry = _provider_raw_entry(self.cfg, pid)
             if entry is None:
                 continue
@@ -8047,14 +7545,12 @@ class App:
             entry["rate_per_minute"] = _int_o_none(limits["rate"].get())
             entry["context_limit"] = _int_o_none(limits["context"].get())
             entry["enabled"] = bool(limits["enabled"].get())
-        if hasattr(self, "inception_context_var"):
-            self.cfg["inception_context_limit"] = _int_o_none(self.inception_context_var.get())
-        if hasattr(self, "cloud_max_var"):
-            self.cfg["cloud_insieme_max"] = _int_o_none(self.cloud_max_var.get())
-            self.cfg.pop("cloud_max_concurrent", None)  # the old cap (always 4): no longer needed
+        self.cfg["inception_context_limit"] = _int_o_none(self.inception_context_var.get())
+        self.cfg["cloud_insieme_max"] = _int_o_none(self.cloud_max_var.get())
+        self.cfg.pop("cloud_max_concurrent", None)  # the old cap (always 4): no longer needed
 
     def _show_usage(self):
-        """Usage and credit left, in the tab and in the header. It updates on its own every 2 seconds."""
+        """Usage and credit left of Inception, and which services are ready. It updates on its own every 2 seconds."""
         s = INCEPTION_USAGE.summary(self.cfg)
         lines = [t("Used {total} tokens ({input} of input, {output} of output), requests: {requests}, since {since}.",
                    total=format_tokens(s["used_tokens"]), input=format_tokens(s["input_tokens"]),
@@ -8078,20 +7574,16 @@ class App:
             self.remaining_var.set(t("{tokens} tokens left ({share}%)", tokens=format_tokens(remaining),
                                      share=scheda_consumi.fmt_dec(remaining / credit * 100)))
         self.usage_bar["value"] = 0 if s["exhausted"] or remaining is None else remaining / credit * 100
-        if s["configured"]:
-            rest = t("credit used up") if s["exhausted"] else t("credit not set") if remaining is None else \
-                t("{tokens} left", tokens=short_tokens(remaining))
-            self.inception_head_var.set(t("Inception: {tokens} tokens used, {rest}", rest=rest,
-                                           tokens=short_tokens(s["used_tokens"])))
-            self.inception_dot.configure(fg=HEAD_WAIT if s["exhausted"] else HEAD_ON)
-            for widget in self.inception_chip:
-                widget.grid()
-        else:
-            for widget in self.inception_chip:
-                widget.grid_remove()
+        ready = [p for p in cloud_providers(self.cfg) if provider_key(self.cfg, p)]
+        note = "" if not s["configured"] else t("credit used up") if s["exhausted"] else "" if remaining is None else \
+            t("{tokens} left", tokens=short_tokens(remaining))
+        self.stato.metti(cloud=[p["label"] for p in ready], cloud_bad=bool(s["configured"] and s["exhausted"]),
+                         cloud_note=f"Inception: {note}" if note else "")
+        for part, service in self.cloud_parts.values():
+            part.segna(*cloud.segno(self, next((p for p in ready if p["id"] == service["id"]), service)))
         self._controlla_config()
         try:
-            self.root.after(2000, self._show_usage)
+            self.root.after(2000 if self.root.state() != "iconic" else 6000, self._show_usage)
         except tk.TclError:
             pass
 
@@ -8129,24 +7621,25 @@ class App:
             self.log(t("Inception: token count reset."))
 
     def _show_server_state(self, running, port, addrs):
-        if not running:
-            text, color = t("Server stopped"), HEAD_OFF
-        elif addrs and addrs <= {BIND_LOCAL}:
-            text, color = t("Server running on port {port}, this PC only", port=port), HEAD_ON
-        else:
-            text, color = t("Server running on port {port}, also from the home network", port=port), HEAD_ON
-        self.status_var.set(text)
-        self.server_dot.configure(fg=color)
+        only_pc = bool(addrs) and addrs <= {BIND_LOCAL}
+        self.status_var.set(t("Server stopped") if not running else
+                            t("Server running on port {port}, this PC only", port=port) if only_pc else
+                            t("Server running on port {port}, also from the home network", port=port))
+        self.stato.metti(server=bool(running), port=port, only_pc=only_pc)
 
     def _set_public(self, url, starting=False):
+        """starting: the start was asked. Without an address: closed, by hand or on its own (then it is a problem to show)."""
+        before = self.stato.internet
         if starting:
-            self.public_var.set(t("(starting)"))
-            self.public_head_var.set(t("Internet: starting"))
-            self.public_dot.configure(fg=HEAD_WAIT)
-            return
-        self.public_var.set(url or t("(off)##address"))
-        self.public_head_var.set(t("Internet, encrypted: {url}", url=url) if url else t("Internet off"))
-        self.public_dot.configure(fg=HEAD_ON if url else HEAD_OFF)
+            self._stopped = False
+        state = "wait" if starting else "on" if url else "off" if self._stopped or before == "off" else "bad"
+        service = self.ctl.tunnel_provider or self.cfg["tunnel_provider"]
+        self.public_var.set(t("(starting)") if starting else url or t("(off)##address"))
+        self.public_head_var.set(
+            t("Internet: starting") if starting else t("Internet, encrypted: {url}", url=url) if url else t("Internet off") if state == "off" else
+            self.ctl.tunnel_error or t("Closed on its own: the reason is in Activity."))
+        self.stato.metti(internet=state, url=url or "", lost=before == "on" and state == "bad",
+                         service={"cloudflare": "Cloudflare"}.get(service, service) if url else "")
         self._redraw_qr()
 
     def qr_target(self):
@@ -8168,61 +7661,25 @@ class App:
     def _redraw_qr(self):
         with_password = self.qr_pass_var.get() and bool(self.e2e_pass_var.get())
         self.qr_note_var.set(
-            t("The QR contains the address and the password: whoever scans it gets in. Show it only to those who must use "
-              "the page. The password is after the # of the address, which the browser never sends to the tunnel.")
-            if with_password else
-            t("The QR contains only the address: you write the encryption password on the phone."))
-        self._draw_qr(self.qr_canvas, self.qr_link(), QR_SMALL)
+            t("The QR holds the address and the password: whoever scans it gets in.") if with_password else
+            t("The QR holds only the address: the password is written on the phone."))
+        self.page_addr_var.set(self.qr_target() or t("(off)##address"))
+        self.qr_image = qr.immagine(self.root, self.qr_link(), stile.px(180))
+        self.qr_label.configure(image=self.qr_image or "", text="" if self.qr_image else qr.manca(self.qr_link()))
+        self.home.vista.presto()
 
     def toggle_password(self):
         hidden = self.pass_entry.cget("show") == "•"
         self.pass_entry.configure(show="" if hidden else "•")
         self.pass_toggle.configure(text=t("Hide") if hidden else t("Show"))
 
-    @staticmethod
-    def _draw_qr(canvas, text, size):
-        """QR of the address drawn on the canvas (the qrcode library only computes the matrix)."""
-        canvas.delete("all")
-        if not text:
-            canvas.create_text(size / 2, size / 2, justify="center", fill=MUTED, font=("Segoe UI", 9),
-                               text=t("The QR appears with\nInternet access\nor the home page"))
-            return
-        try:
-            import qrcode
-        except ImportError:
-            canvas.create_text(size / 2, size / 2, justify="center", fill=MUTED, font=("Segoe UI", 9),
-                               text=t("For the QR install:\npython -m pip install qrcode"))
-            return
-        code = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M, border=2)
-        code.add_data(text)
-        code.make(fit=True)
-        matrix = code.get_matrix()
-        cell = size // len(matrix)
-        offset = (size - cell * len(matrix)) // 2
-        for y, row in enumerate(matrix):
-            for x, dark in enumerate(row):
-                if dark:
-                    canvas.create_rectangle(offset + x * cell, offset + y * cell, offset + (x + 1) * cell,
-                                            offset + (y + 1) * cell, fill="black", outline="")
-
     def show_big_qr(self):
         url = self.qr_target()
-        if not url:
+        if url:
+            qr.grande(self.root, url, self.qr_link())
+        else:
             self.log(t("Start Internet access, or the server reachable from the home network: the QR contains the address "
                        "of the page."))
-            return
-        win = tk.Toplevel(self.root)
-        win.title(t("Scan with the phone"))
-        win.configure(bg="white")
-        win.resizable(False, False)
-        canvas = tk.Canvas(win, width=QR_BIG, height=QR_BIG, bg="white", highlightthickness=0)
-        canvas.pack(padx=28, pady=(28, 10))
-        link = self.qr_link()
-        self._draw_qr(canvas, link, QR_BIG)
-        tk.Label(win, text=url, bg="white", fg=INK, font=("Segoe UI", 10)).pack()
-        tk.Label(win, text=t("With the password built in: scan it and the page connects on its own.") if link != url else
-                 t("Then write the encryption password on the phone: it is not in the QR."), bg="white",
-                 fg=MUTED, font=("Segoe UI", 9)).pack(pady=(4, 22))
 
     def change_language(self):
         """The page changes at its next load. The window stays as it was built until the next start, also in what it writes
@@ -8250,6 +7707,53 @@ class App:
         else:
             self.log(t("First start Internet access."))
 
+    def open_page(self):
+        """The decisions page in the browser of this PC: from the public address, otherwise from the home one."""
+        url = self.qr_target()
+        if url:
+            webbrowser.open(url)
+        else:
+            self.log(t("The page is off: turn it on at home or on the Internet."))
+
+    def turn_home(self):
+        self.lan_page_var.set(not self.stato.home)
+        self.task(self._sync_lan_now)
+
+    def turn_internet(self):
+        (self.stop_public if self.stato.internet in ("on", "wait") else self.start_public)()
+
+    def turn_qr_password(self):
+        self.qr_pass_var.set(not self.qr_pass_var.get())
+        self._redraw_qr()
+        self._save_config()
+
+    def show_model(self, key):
+        """From the list of the first view to the settings of that model."""
+        keys = [m["modelKey"] for m in self.models]
+        if key in keys:
+            self.model_box.current(keys.index(key))
+            self._on_model_selected(chosen=False)
+        self.nav.mostra("models")
+
+    def _working(self, key, what, do):
+        """Runs do() with the model marked as at work; at the end what is in memory is read again."""
+        def run():
+            try:
+                do()
+            finally:
+                self.ui(lambda: self.stato.metti(work=None))
+                self._refresh_status()
+        if self.task(run):
+            self.stato.metti(work=(key, what))
+
+    def load_this(self, key):
+        """Loads a model with its settings, without making it the default one."""
+        self._working(key, "load", lambda: self.ctl.load_model(key, dict(self.cfg["model_settings"].get(key, {}))))
+
+    def unload_this(self, key):
+        name = (self.stato.live.get(key) or {}).get("id", key)
+        self._working(key, "unload", lambda: self.ctl.unload_model(name))
+
     # ---------- thread helpers
     def ui(self, fn, *args):
         self.ui_queue.put((fn, args))
@@ -8258,6 +7762,9 @@ class App:
         """The work sent by the other threads, a little per round: with many lines coming in the window stays alive. Log
         lines close to each other are written together: with Tk one write costs much more than one line."""
         righe, fine, dopo = [], time.monotonic() + UI_GIRO_S, 100
+        self._quiet = self._quiet + 1 if self.ui_queue.empty() else 0
+        if self._quiet > 20:  # nothing for two seconds: the window sleeps longer between two looks, much longer if it is minimised
+            dopo = 500 if self.root.state() == "iconic" else 200
 
         def scrivi():
             if righe:
@@ -8282,6 +7789,8 @@ class App:
         finally:  # even if a job fails: the lines already taken from the queue are written and the round goes on
             try:
                 scrivi()
+                if self.riga.working != self.busy.locked():
+                    self.riga.lavora(self.busy.locked())
                 self.root.after(dopo, self._drain_queue)
             except tk.TclError:
                 pass
@@ -8299,6 +7808,10 @@ class App:
             self.log_box.delete("1.0", f"{lines - LOG_MAX_LINES}.0")
         self.log_box.see("end")
         self.log_box.configure(state="disabled")
+        lines = [r for r in msg.split("\n") if r.strip()]
+        self.recent.extend((time.strftime("%H:%M"), r, r.startswith(t("ERROR: {exc}", exc="")) or r.startswith("[tunnel]")) for r in lines)
+        self.riga.scrivi(lines[-1] if lines else "")
+        self.home.vista.presto()
 
     def _show_public_url(self, url):
         self.ui(self._set_public, url)
@@ -8313,10 +7826,10 @@ class App:
             return False
         try:
             self._save_config()
-            self.snap = {"port": self._port(), "bind": self._bind(), "model": self._selected_model(),
-                         "settings": self._settings(),
+            self.snap = {"port": self._port(), "bind": self._bind(),
                          "provider": self.cfg["tunnel_provider"], "ngrok_token": self.cfg["ngrok_authtoken"],
-                         "ngrok_domain": self.cfg["ngrok_domain"], "zrok_token": self.cfg["zrok_token"],
+                         "ngrok_domain": self.cfg["ngrok_domain"],
+                         "zrok": (conti_zrok.chiave(self.cfg, conti_zrok.scelto(self.cfg)), conti_zrok.scelto(self.cfg), self.cfg["zrok_fallback"]),
                          "e2e": ({"password": self.cfg["e2e_password"], "salt": self.cfg["e2e_salt"],
                                   "serve_page": self.cfg["e2e_serve_page"]})}  # it: config keys
         except Exception as exc:  # noqa: BLE001 - otherwise «An operation is already running» would stay forever
@@ -8354,7 +7867,7 @@ class App:
                         tunnel_provider=self.provider_var.get(),
                         ngrok_authtoken=self.ngrok_token_var.get().strip(),
                         ngrok_domain=self.ngrok_domain_var.get().strip(),
-                        zrok_token=self.zrok_token_var.get().strip(),
+                        zrok_token=self.zrok_token_var.get().strip(), **self.zrok_box.valori(),
                         e2e_password=self.e2e_pass_var.get(),
                         e2e_serve_page=self.page_var.get())  # it: config key
         self._apply_inception()
@@ -8391,7 +7904,7 @@ class App:
     def _store_profile(self, key):
         """Remembers the values of the fields for the model; all empty = uses LM Studio's defaults."""
         if is_cloud(key, self.cfg):
-            return  # cloud: its settings (requests together) are in the Inception (cloud) tab, not here
+            return  # cloud: its settings (requests together) are in the Cloud tab, not here
         if not key:
             return
         key = self.ctl.nome_attuale(key)  # the fields may be of a model just renamed
@@ -8401,27 +7914,33 @@ class App:
         else:
             self.cfg["model_settings"].pop(key, None)
 
-    def _on_model_selected(self):
+    def _on_model_selected(self, chosen=True):
+        """chosen=False: only looked at, from the first view; the default stays."""
         self._store_profile(self.current_model)
-        self.current_model = self.chosen_model = self._selected_model()
+        self.current_model = self._selected_model()
+        if chosen:
+            self.chosen_model = self.current_model
         profile = self.cfg["model_settings"].get(self.current_model, {})
         for k, var in self.setting_vars.items():
             var.set(setting_shown(profile.get(k, "")))
-        if is_cloud(self.current_model, self.cfg):
-            self.defaults_var.set(
-                t("In the cloud (API): it uses no GPU, CPU or RAM of this PC and is not loaded/unloaded. The limit of "
-                  "requests per minute is the provider's; requests together and credit are set in the Inception (cloud) "
-                  "tab. The fields below are only for the LM Studio models."))
+        in_cloud = is_cloud(self.current_model, self.cfg)
+        for field in self.setting_fields.values():
+            field.configure(state="disabled" if in_cloud else "normal")
+        if in_cloud:
+            for var in self.auto_vars.values():
+                var.set("")
+            self.defaults_var.set(t("In the cloud: it uses nothing of this PC and is not loaded. Its key and its limits are in the Cloud tab."))
             return
         info = next((m for m in self.models if m["modelKey"] == self.current_model), {})
         auto = auto_profile(info.get("sizeBytes"), info.get("maxContextLength"), self.gpu_total, info.get("type") or "decision")
-        kind = info.get("decisionType") or (t("LLM, for the LLM blocks of flows") if info.get("type") == "llm" else "")
-        text = (t("Type {kind}. ", kind=kind) if kind else "") + t(
-            "Automatic for this model: {values}; GPU, flash attention and KV cache as LM Studio decides them",
-            values=", ".join(f"{t(SETTING_NAMES[k])} {v}" for k, v in auto.items()))
-        if info.get("maxContextLength"):
-            text += t(". Maximum context {n} tokens.", n=info["maxContextLength"])
-        self.defaults_var.set(text)
+        for k, var in self.auto_vars.items():
+            var.set(t("automatic: {value}", value=auto[k]) if k in auto else t("empty: it stays loaded") if k == "ttl" else t("LM Studio decides"))
+        if any(profile.get(k) for k in ADVANCED_KEYS):
+            self.advanced.turn(True)
+        self.defaults_var.set((t("{model}, maximum context {n} tokens. ", model=self.current_model, n=info["maxContextLength"])
+                               if info.get("maxContextLength") else f"{self.current_model}. ") +
+                              t("Leave them empty: the program chooses the fastest values for the model and this GPU. The model chosen in the list "
+                                "answers when a module does not name one."))
 
     def _clear_settings(self):
         for var in self.setting_vars.values():
@@ -8502,30 +8021,21 @@ class App:
     def _refresh_status(self, state=None):
         running, port, addrs = state or self.ctl.server_state(self.snap["port"])
         self.ui(self._show_server_state, running, port, addrs)
-        names = ", ".join(self.ctl.loaded_models()) or t("none##models")
-        gpu = gpu_memory()
-        vram = t(" GPU: {used} GB in use out of {total}.",
-                 used=f"{gpu[1] / 1024:.1f}", total=f"{gpu[0] / 1024:.1f}") if gpu else ""
-        self.ui(self.loaded_var.set, t("In memory: {names}. It is the name to use as model in the API.{gpu}",
-                                       names=names, gpu=vram))
+        gpu, live = gpu_now(), self.ctl.models_in_memory() if running else {}
+        if live is None:  # the server does not answer from here: 'lms' does
+            live = {name: {"id": name} for name in self.ctl.loaded_models()}
+        self.ui(lambda: self.stato.metti(live=live, loaded=[m["id"] for m in live.values()], gpu=gpu))
         self.ui(self._fill_lan_list, running, port, addrs, list(self.interfaces), self.ctl.lan_page.port)
 
     def _fill_lan_list(self, running, port, addrs, interfaces, page_port=None):
-        self.lan_list.delete(0, "end")
-        if not running:
-            self.lan_list.insert("end", t("Server stopped: press Start or restart."))
-            return
-        if page_port:  # first the decisions page (encrypted), then the LM Studio APIs
-            for url, alias, kind in pagina_casa.page_urls(interfaces, page_port):
-                self.lan_list.insert("end", t("{url}   decisions page ({alias}, {kind})",
-                                              url=url, alias=alias, kind=network_kind(kind)))
-        for url, alias, kind in lan_urls(interfaces, port, addrs):
-            self.lan_list.insert("end", t("{url}   LM Studio API ({alias}, {kind})",
-                                          url=url, alias=alias, kind=network_kind(kind)))
-        if not self.lan_list.size():
-            self.lan_list.insert("end", t("Reachable only from this PC. For the home network tick the decisions page "
-                                          "above."))
-        self.lan_list.selection_set(0)
+        pages = pagina_casa.page_urls(interfaces, page_port) if running and page_port else []  # first the decisions page, encrypted
+        self.stato.metti(home=[url for url, _alias, _kind in sorted(pages, key=lambda p: p[2] != "LAN")])
+        lines = [t("{url}   decisions page ({alias}, {kind})", url=url, alias=alias, kind=network_kind(kind)) for url, alias, kind in pages]
+        if running:
+            lines += [t("{url}   LM Studio API ({alias}, {kind})", url=url, alias=alias, kind=network_kind(kind))
+                      for url, alias, kind in lan_urls(interfaces, port, addrs)]
+        self.lan_list.riempi(lines or [t("Server stopped: press Start.") if not running else
+                                       t("Reachable only from this PC. For the home network tick the decisions page above.")])
 
     # ---------- actions (worker thread)
     def _start_server(self):
@@ -8555,21 +8065,6 @@ class App:
         self.ctl.stop_server()
         self._refresh_status()
 
-    def load_selected(self):
-        self.chosen_model = self._selected_model()  # loading it means choosing it
-        self.task(self._load_model)
-
-    def _load_model(self):
-        if not self.snap["model"]:
-            self.log(t("Select a model."))
-            return
-        if is_cloud(self.snap["model"], self.cfg):
-            self.log(t("{model} is in the cloud (API): nothing to load, it is always ready and does not use the GPU.",
-                       model=self.snap['model']))
-            return
-        self.ctl.load_model(self.snap["model"], self.snap["settings"])
-        self._refresh_status()
-
     def _unload_all(self):
         self.ctl.unload_all()
         self._refresh_status()
@@ -8585,9 +8080,25 @@ class App:
         if self.task(self._start_public):
             self._set_public(None, starting=True)
 
+    def stop_public(self):
+        self._stopped = True
+        self.ctl.stop_public()
+
     def _start_public(self):
         s = self.snap  # read here, in the worker thread, after task() has updated it
-        self.ctl.start_public(s["e2e"], s["port"], s["provider"], s["ngrok_token"], s["ngrok_domain"], s["zrok_token"])
+        self.ctl.start_public(s["e2e"], s["port"], s["provider"], s["ngrok_token"], s["ngrok_domain"], *s["zrok"])
+        if self.ctl.tunnel_error:  # in the log alone it goes unseen
+            self.ui(lambda: messagebox.showwarning("HomeDecideck", self.ctl.tunnel_error))
+
+    def stato_zrok(self, conto):
+        """How a zrok account is doing (conti_zrok.stato). It asks zrok: not in the main thread."""
+        exe = find_exe("zrok2")
+        return conti_zrok.stato(run_cmd, exe, conto) if exe else "nuovo"  # it: value
+
+    @staticmethod
+    def task_libero(fn):
+        """A short question in the background, that does not wait for the other operations."""
+        threading.Thread(target=lingua.carry(fn), daemon=True).start()
 
     def copy_public(self):
         if self.ctl.public_url:
@@ -8633,11 +8144,6 @@ class App:
             self.root.clipboard_clear()
             self.root.clipboard_append(text)
             self.log(t("Copied to the clipboard.") if secret else t("Copied: {text}", text=text))
-
-    def copy_lan(self):
-        sel = self.lan_list.curselection()
-        if sel and self.lan_list.get(sel[0]).startswith("http"):
-            self.copy(self.lan_list.get(sel[0]).split(" ")[0])
 
     def on_close(self):
         if self.closing:
@@ -8922,7 +8428,8 @@ def run_cli(argv):
     if a.public and not a.status:
         e2e = {"password": cfg["e2e_password"], "salt": cfg["e2e_salt"], "serve_page": cfg["e2e_serve_page"]}  # it: keys
         try:
-            ctl.start_public(e2e, port, a.tunnel, cfg["ngrok_authtoken"], cfg["ngrok_domain"], cfg["zrok_token"])
+            ctl.start_public(e2e, port, a.tunnel, cfg["ngrok_authtoken"], cfg["ngrok_domain"],
+                             conti_zrok.chiave(cfg, conti_zrok.scelto(cfg)), conti_zrok.scelto(cfg), cfg["zrok_fallback"])
             if ctl.tunnel is None:
                 print(t("Public access not started (the reason is above)."))
                 return 1
@@ -8961,7 +8468,7 @@ def main():
             sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # output redirected to a file: correct accents
         chiusura.esci(run_cli(sys.argv[1:]), LAST_STEPS[1:])  # --public with a flow running: it does not wait for it
     try:
-        ctypes.windll.shcore.SetProcessDpiAwareness(2)  # per monitor (design §5.4); below that, a silent fallback
+        ctypes.windll.shcore.SetProcessDpiAwareness(1)  # the scale of the main screen: Tk does not follow a change of screen
     except (AttributeError, OSError):
         pass
     root = tk.Tk()

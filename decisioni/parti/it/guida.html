@@ -149,7 +149,7 @@
       <p>Nelle intestazioni sono ammessi solo caratteri ASCII senza a capo: per accenti o testi lunghi usa
         <code>|url</code> o <code>|base64</code>.</p>
       <p>Per sicurezza il blocco non chiama il PC stesso né i dispositivi della rete di casa, a meno che tu non lo
-        consenta nel programma (scheda Accesso da Internet). LM Studio non si chiama da qui: per i decision model ci sono i moduli.</p>
+        consenta nel programma (scheda Internet). LM Studio non si chiama da qui: per i decision model ci sono i moduli.</p>
     </section>
 
     <section id="g-speed">
@@ -324,7 +324,7 @@
         escono dal PC e arrivano a Inception: per i dati riservati usa un modello di LM Studio.</p>
       <p><b>Consumo e credito.</b> In alto, accanto al lucchetto, vedi i token usati e quanto resta; passa il mouse (o
         tocca) per i dettagli: oggi, ultima richiesta, ultimo errore. Inception non comunica il saldo all'API: il programma
-        somma i token di ogni risposta e li toglie dal credito scritto nella scheda Inception (un account nuovo ha 100
+        somma i token di ogni risposta e li toglie dal credito scritto nella scheda Cloud (un account nuovo ha 100
         milioni di token gratuiti). Se il credito finisce Inception risponde con l'errore 402 e l'indicatore diventa rosso.
         Mercury Decide fa pagare solo i token di input: tieni corti i prompt dei moduli usati su tante righe.</p>
       <p><b>Altri provider cloud.</b> Oltre a Inception puoi dichiarare altri servizi nel file <code>config.json</code>
@@ -540,7 +540,7 @@
           esito, completato, giri, cartella.</dd>
         <dt>Video</dt>
         <dd>Estrae i fotogrammi di un file in assets, di un indirizzo http/HLS o di uno stream (rtsp, rtmp, webcam: quella
-          del PC solo se la consenti nel programma, scheda Accesso da Internet):
+          del PC solo se la consenti nel programma, scheda Internet):
           tutti, uno ogni N o uno ogni T secondi, al massimo <i>max_fotogrammi</i>. Con un corpo, ogni fotogramma lo
           esegue una volta (sul pallino immagini dei moduli e sugli ingressi immagine di Profondità e Attività
           cerebrale), <i>paralleli</i> alla volta, risultati in ordine. In <i>tempo reale</i> si prende sempre l'ultimo
@@ -834,11 +834,11 @@
         <dt>il corpo JSON non è valido</dt><dd>nel blocco HTTP le variabili del corpo JSON vanno tra virgolette:
           <code>{"cliente": "{{cliente}}"}</code>.</dd>
         <dt>rete di casa</dt><dd>il blocco HTTP o Browser prova a chiamare questo PC o un dispositivo di casa:
-          consentilo nel programma, scheda Accesso da Internet, solo se ti serve. LM Studio e questo programma restano
+          consentilo nel programma, scheda Internet, solo se ti serve. LM Studio e questo programma restano
           comunque fuori: i decision model si usano con i moduli.</dd>
         <dt>webcam spenta per i flussi</dt><dd>il blocco Video chiede la webcam del PC (<code>webcam:Nome</code>), che
           senza il tuo consenso non si accende: chiunque abbia la password della pagina vedrebbe la stanza. Consentila nel
-          programma, scheda Accesso da Internet, «Webcam nei flussi» (da terminale <code>--webcam</code>).</dd>
+          programma, scheda Internet, «Chi entra» (da terminale <code>--webcam</code>).</dd>
         <dt>Chrome non trovato</dt><dd>il blocco Browser usa Google Chrome installato sul PC (o, in mancanza, Microsoft
           Edge): installalo. Se Chrome c'è ma non parte entro 15 secondi, un criterio aziendale può aver disattivato il
           debug remoto che il programma usa per guidarlo.</dd>
@@ -877,7 +877,7 @@
         <dt>modulo troppo grande per tenere anche il testo originale</dt><dd>con il ritocco il modulo supererebbe 256 KB
           insieme al testo originale salvato: torna all'originale, oppure accorcia il testo.</dd>
         <dt>Inception: manca la chiave API</dt><dd>il modulo usa Inception ma nel programma sul PC non c'è la chiave:
-          incollala nella scheda Inception (cloud), oppure scegli un modello di LM Studio.</dd>
+          incollala nella scheda Cloud, oppure scegli un modello di LM Studio.</dd>
         <dt>Inception 401 / 402 / 429</dt><dd>401 chiave sbagliata o revocata; 402 credito finito o fatturazione non
           attiva (Billing su platform.inceptionlabs.ai); 429 troppe richieste al minuto: abbassa Righe insieme.</dd>
       </dl>

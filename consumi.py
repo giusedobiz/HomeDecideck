@@ -175,6 +175,21 @@ class NvmlPower:
                 total, read = total + milliwatts.value, True
         return total / 1000.0 if read else None
 
+    def memory(self):
+        """(MiB in use, MiB in all) of all the cards, None if NVML is not open. The same figures as nvidia-smi."""
+        class Memory(ctypes.Structure):  # nvmlMemory_v2_t
+            _fields_ = [("version", ctypes.c_uint), *((name, ctypes.c_ulonglong) for name in ("total", "reserved", "free", "used"))]
+        used = total = 0
+        for handle in self.handles if self.lib else ():
+            found = Memory(version=ctypes.sizeof(Memory) | 2 << 24)
+            try:
+                if self.lib.nvmlDeviceGetMemoryInfo_v2(handle, ctypes.byref(found)) != 0:
+                    return None
+            except AttributeError:  # old driver
+                return None
+            used, total = used + found.used, total + found.total
+        return (used / 2 ** 20, total / 2 ** 20) if total else None
+
 
 class GpuPower:
     """W of the GPU: NVML if it is there, otherwise fallback() (in the program: nvidia-smi). source says from where."""
@@ -639,6 +654,11 @@ class Contatore:
         self._stop.clear()
         self._thread = threading.Thread(target=self._sample_loop, name="contatore-consumi", daemon=True)
         self._thread.start()
+
+    def gpu_memory(self):
+        """(MiB in use, MiB in all) of the GPU, None if the sensor does not say it."""
+        nvml = getattr(self._power_fn, "nvml", None)
+        return nvml.memory() if nvml else None
 
     def _sample_loop(self):
         power, waited, misses = self._power_fn, 0.0, 0

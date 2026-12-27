@@ -1,45 +1,52 @@
-  /* flows: the canvas is a blueprint, the blocks are sheets laid on it. A wire at rest is light blue, white once used, amber
-     at work; a skipped block stays only outlined */
+  /* flows: the canvas is the bench of the diagram of the window. White pieces lie on it, joined by cables: grey at rest, Prussian blue
+     once something went through, a white tube with beads of brass while it goes through; a skipped block stays only outlined.
+     Blocks repeat by the hundred: one line and a small shadow each, nothing that moves at rest. The bench has a border and not an
+     inner shadow: with a shadow the browser paints it again at every step of the scrolling, at twice the cost */
   .board-wrap { position: relative; height: clamp(440px, calc(100vh - var(--tops) - 250px), 1000px); overflow: auto; border-radius: var(--r-2);
-    background: var(--carta-blu); background-attachment: local; scrollbar-color: var(--board-line) transparent; }
+    background: var(--bench) var(--board); background-attachment: local;
+    border: 1px solid var(--hair); scrollbar-color: var(--edge) transparent; scrollbar-width: thin; }
   .board { position: relative; width: 2400px; height: 1400px; cursor: grab; }
   .board .fnode { cursor: auto; }
   .board-wrap.panning, .board-wrap.panning * { cursor: grabbing !important; user-select: none; }
   /* canvas with the Input alone: where to begin */
-  .board-empty { position: absolute; left: 330px; top: 100px; width: 300px; padding: 14px 16px; border: 1px dashed var(--board-line); border-radius: var(--r-2);
-    color: var(--board-text); font-size: .88rem; pointer-events: none; }
-  .board-empty b { display: block; font: 600 1.05rem/1.3 var(--font-gauge); color: #fff; margin-bottom: 4px; }
+  .board-empty { position: absolute; left: 340px; top: 60px; width: 320px; padding: 16px 18px; border: 1.5px dashed var(--edge); border-radius: var(--r-3);
+    color: var(--muted); background: var(--board); pointer-events: none; }
+  .board-empty b { display: block; font: 600 .9375rem/1.4 var(--font-ui); color: var(--ink); margin-bottom: 2px; }
   .board:has(> .fnode ~ .fnode) > .board-empty { display: none; }
   .board-wires { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; z-index: 0; }
-  .board-wires path { fill: none; stroke: var(--board-line); stroke-width: 1.75; pointer-events: none; }
+  .board-wires path { fill: none; stroke: var(--wire); stroke-width: 2; pointer-events: none; }
   .board-wires path.hit { stroke: transparent; stroke-width: 16; pointer-events: stroke; cursor: pointer; }
   .board-wires path.gate { stroke-dasharray: 6 5; }
-  .board-wires path.live { stroke: var(--board-live); stroke-width: 2.25; }
-  .board-wires path:has(+ .hit:hover) { stroke: var(--board-live); stroke-width: 3; }
-  .board-wires path.selected { stroke: var(--board-sel); stroke-width: 3; }
-  .board-wires path[style] { stroke: var(--board-soft); }  /* routing: wires as wide as the rows that went through */
-  .board-wires path.temp { stroke: var(--amber); stroke-width: 2.25; stroke-dasharray: 4 4; }
-  .board-wires path.flow { stroke: var(--amber); stroke-width: 2.5; stroke-dasharray: 7 6; animation: flow .5s linear infinite; }
-  .board-wires text { font: 600 13px var(--font-gauge); fill: #fff; paint-order: stroke; stroke: var(--board); stroke-width: 5px;
+  .board-wires path.live { stroke: var(--wire-live); stroke-width: 3; }
+  .board-wires path:has(+ .hit:hover) { stroke: var(--ink); stroke-width: 3.5; }
+  .board-wires path.selected { stroke: var(--wire-sel); stroke-width: 4; }
+  .board-wires path[style] { stroke: color-mix(in srgb, var(--wire-live) 66%, var(--board)); }  /* routing: wires as wide as the rows that went through */
+  .board-wires path.temp { stroke: var(--accent); stroke-width: 2.5; stroke-dasharray: 5 5; }
+  /* at work: the wire becomes the white tube and the path above it, the one that takes the clicks, draws the beads */
+  .board-wires path.flow { stroke: var(--tube); stroke-width: 8; stroke-dasharray: none; stroke-linecap: round; }
+  .board-wires path.flow + .hit { stroke: var(--bead); stroke-width: 5; stroke-linecap: round; stroke-dasharray: .1 13; animation: flow .5s linear infinite; }
+  .board-wires text { font: 600 13px var(--font-ui); fill: var(--ink); paint-order: stroke; stroke: var(--board); stroke-width: 5px;
     stroke-linejoin: round; pointer-events: none; }
 
-  .fnode { --ring: var(--amber);
-    position: absolute; z-index: 1; width: 252px; font-size: var(--fs-small); line-height: 1.45; background: var(--sheet); color: var(--ink); border: 1px solid var(--rule); border-radius: 6px;
-    box-shadow: 0 2px 5px rgba(3, 14, 32, .4); }
-  .fnode.dragging { box-shadow: 0 14px 34px rgba(3, 14, 32, .5); z-index: 3; }
-  .fnode-head { display: flex; align-items: baseline; gap: 7px; padding: 8px 8px 7px 12px; border-bottom: 1px solid var(--rule-soft); border-radius: 5px 5px 0 0;
-    line-height: 1.5; cursor: grab; user-select: none; touch-action: none; background: var(--head-tint, var(--prussian-soft)); }
-  .fnode-head .kind { font-weight: 600; color: var(--tool, var(--prussian)); white-space: nowrap; }
-  .fnode-head strong { flex: 1; min-width: 0; font: 600 .95rem/1.4 var(--font-gauge); }
+  .fnode { position: absolute; z-index: 1; width: 252px; font-size: var(--fs-small); line-height: 1.45; background: var(--card); color: var(--ink); border: 1px solid var(--block-edge); border-radius: var(--r-3);
+    box-shadow: var(--lift); }
+  .fnode.dragging { z-index: 3; border-color: var(--accent); }
+  .fnode-head { display: flex; align-items: center; gap: 7px; min-height: 37px; padding: 6px 8px 5px 11px; border-bottom: 1px solid var(--hair); border-radius: 13px 13px 0 0;
+    line-height: 1.5; color: var(--muted); cursor: grab; user-select: none; touch-action: none; }
+  .fnode-head .kind { white-space: nowrap; }
+  .fnode-head strong { flex: 1; min-width: 0; font: 600 .875rem/1.5 var(--font-ui); color: var(--ink); }
   .fnode-head button { padding: 0 7px; font-size: 1.05rem; line-height: 1.3; color: inherit; }
-  .fnode-start .fnode-head { background: var(--prussian); color: var(--on-prussian); --tool: var(--on-prussian); }
+  /* where the data enters is the blue piece; the modules, the blocks that decide, have a head of the same blue in a whisper */
+  .fnode-start .fnode-head { background: var(--accent-fill); color: var(--on-accent); }
+  .fnode-start .fnode-head strong { color: inherit; }
+  .fnode-module .fnode-head { background: var(--accent-soft); color: var(--accent); }
   .fnode-condition { width: 220px; }
   .fnode-body { padding: 6px 0 8px; display: flex; flex-direction: column; }
-  .fnode-section { color: var(--ink-soft); padding: 4px 12px 0; }
+  .fnode-section { color: var(--muted); padding: 4px 12px 0; }
   .prow { position: relative; display: flex; align-items: center; gap: 6px; min-height: 30px; padding: 3px 14px; font-size: .8rem; }
   .prow.out { justify-content: flex-end; text-align: right; }
   .prow .fnode-section { padding: 0; }
-  .prow .name { font-family: var(--font-code); font-size: .77rem; }
+  .prow .name { font-family: var(--font-code); font-weight: 350; font-size: .77rem; }
   .prow input.fixed { width: 104px; margin-left: auto; }
   .prow input.field { width: 140px; }
   .prow select, .prow input.cond { width: auto; }
@@ -47,95 +54,93 @@
   .fnode-condition .prow input.cond { flex: 1 1 0; min-width: 0; }
   .fnode-condition .prow :disabled { cursor: not-allowed; }
   /* the value that came out of the last run: a small tag next to the name */
-  .prow .res { font: 600 .82rem/1.5 var(--font-gauge); color: var(--prussian); background: var(--prussian-soft); border-radius: 3px; padding: 1px 6px;
+  .prow .res { font: 600 .8rem/1.5 var(--font-ui); font-variant-numeric: tabular-nums; color: var(--accent); background: var(--accent-soft); border-radius: 7px; padding: 1px 8px;
     min-width: 0; overflow-wrap: anywhere; }
   .prow .res:empty { display: none; }
-  .prow .via { color: var(--ink-soft); font-size: var(--fs-small); margin-left: auto; }
+  .prow .via { color: var(--muted); font-size: var(--fs-small); margin-left: auto; }
   /* “always active” stays on one line (the explanation is in the card shown on hover); the real condition can be read whole */
-  .gate-info { margin: 0 12px 4px; padding: 3px 8px; color: var(--ink-soft); background: var(--paper); border-radius: 3px; }
-  .gate-info.on { background: var(--prussian-soft); color: var(--ink); white-space: normal; }
-  .fnode-count { color: color-mix(in srgb, currentColor 75%, transparent); white-space: nowrap; }
+  .gate-info { margin: 0 12px 4px; padding: 3px 9px; color: var(--muted); background: var(--well); border-radius: 7px; }
+  .gate-info.on { background: var(--accent-soft); color: var(--ink); white-space: normal; }
+  .fnode-count { color: color-mix(in srgb, currentColor 78%, transparent); white-space: nowrap; }
   .mini { display: flex; flex-direction: column; gap: 2px; padding: 0 14px 6px; }
   .mini div { display: grid; grid-template-columns: minmax(60px, 1fr) 70px 26px; gap: 6px; align-items: center; }
-  .mini span:first-child { text-align: right; color: var(--ink-soft); }
-  .mini i { display: block; height: 7px; border-radius: 2px; background: var(--rule-soft); overflow: hidden; }
-  .mini i b { display: block; height: 100%; background: var(--prussian); }
-  .prow.vals { min-height: 0; padding-top: 0; font-size: var(--fs-small); line-height: 1.4; color: var(--ink-soft); justify-content: flex-end; text-align: right; }
+  .mini span:first-child { text-align: right; color: var(--muted); }
+  .mini i { display: block; height: 6px; border-radius: 3px; background: var(--soft); overflow: hidden; }
+  .mini i b { display: block; height: 100%; border-radius: 3px; background: var(--accent); }
+  .prow.vals { min-height: 0; padding-top: 0; font-size: var(--fs-small); line-height: 1.4; color: var(--muted); justify-content: flex-end; text-align: right; }
 
-  /* dots: white ring on the blue, they can be grabbed from a few pixels away too */
+  /* dots: a socket at rest, blue with its white collar when a cable is in; they can be grabbed from a few pixels away too */
   .port { position: absolute; top: 50%; width: 14px; height: 14px; margin-top: -7px; border-radius: 50%; z-index: 2;
-    background: var(--sheet); border: 2.5px solid var(--ink-soft); cursor: crosshair; touch-action: none; }
+    background: var(--card); border: 2.5px solid var(--wire); cursor: crosshair; touch-action: none; }
   .port::after { content: ""; position: absolute; inset: -9px; border-radius: inherit; }
   .port.in { left: -8px; }
   .port.out { right: -8px; }
-  .port.gate { top: -8px; left: 16px; margin-top: 0; border-color: var(--prussian); }
-  .port.linked { background: var(--prussian); border-color: #fff; }
-  .port:hover, .port.target { background: var(--amber); border-color: #fff; box-shadow: 0 0 0 3px color-mix(in srgb, var(--amber) 45%, transparent); }
+  .port.gate { top: -8px; left: 16px; margin-top: 0; border-color: var(--wire-live); }
+  .port.linked { background: var(--wire-live); border-color: var(--card); }
+  .port:hover, .port.target { background: var(--wire-live); border-color: var(--card); box-shadow: 0 0 0 4px color-mix(in srgb, var(--wire-live) 38%, transparent); }
 
-  .fnode.active { border-color: var(--amber); box-shadow: 0 0 0 3px var(--ring); }
+  .fnode.active { border-color: var(--brass); box-shadow: 0 0 0 2px var(--brass); }
   .fnode.running { animation: ring .9s ease-in-out infinite; }
-  .fnode.has-error, .fnode.failed { border-color: var(--error); box-shadow: 0 0 0 3px var(--error); }
-  .fnode .branch-on { color: var(--prussian); font-weight: 700; background: var(--prussian-soft); }
-  .fnode-note { margin: 6px 12px 0; color: var(--ink-soft); }
+  .fnode.has-error, .fnode.failed { border-color: var(--error); box-shadow: 0 0 0 1px var(--error); }
+  .fnode .branch-on { color: var(--accent); font-weight: 600; background: var(--accent-soft); }
+  .fnode-note { margin: 6px 12px 0; color: var(--muted); }
   .fnode.failed .fnode-note { color: var(--error); }
-  .fnode.skipped { --sheet: transparent; --paper: transparent; --head-tint: transparent; --rule-soft: transparent; --prussian-soft: transparent;
-    --ink: var(--board-text); --ink-soft: var(--board-soft); --rule: var(--board-line); --rule-strong: var(--board-line);
-    --tool: var(--board-text); --prussian: var(--board-text);
-    background: color-mix(in srgb, var(--board) 82%, transparent); border-style: dashed; box-shadow: none; }
-  .fnode.skipped .port { background: var(--board); border-color: var(--board-line); }
-  .fnode option { background: Canvas; color: CanvasText; }
+  .fnode.skipped { --card: transparent; --well: transparent; --hair: transparent; --accent-soft: transparent; --soft: transparent; --track: transparent;
+    --ink: var(--muted); --edge: var(--wire); --accent: var(--muted);
+    background: var(--board); border: 1px dashed var(--wire); box-shadow: none; }
+  .fnode.skipped .fnode-head { background: none; }
+  .fnode.skipped .port { background: var(--board); border-color: var(--wire); }
 
-  .board-hint { position: sticky; left: 12px; top: 10px; z-index: 4; display: flex; align-items: flex-start; width: fit-content; max-width: min(100%, 100cqi - 24px); margin: 10px 12px 0; font-size: .78rem; color: var(--board-text);
-    background: color-mix(in srgb, var(--board) 80%, #000); border-radius: var(--r-1); padding: 4px 4px 4px 10px; }
+  .board-hint { position: sticky; left: 12px; top: 10px; z-index: 4; display: flex; align-items: flex-start; width: fit-content; max-width: min(100%, 100cqi - 24px); margin: 10px 12px 0; font-size: .78rem; color: var(--muted);
+    background: var(--card); border: 1px solid var(--block-edge); border-radius: var(--r-1); padding: 5px 5px 5px 12px; }
   .board-hint button { flex: none; margin-left: 6px; padding: 2px 8px; font-size: .95rem; line-height: 1.2; color: inherit; }
-  .board-hint button:hover { color: #fff; background: rgba(255, 255, 255, .16); }
 
   /* check: four lines at most, then it scrolls; the canvas is not pushed down */
-  .check { display: flex; flex-direction: column; gap: 3px; font-size: .84rem; max-height: 6.6em; overflow-y: auto; scrollbar-width: thin; }
+  .check { display: flex; flex-direction: column; gap: 4px; font-size: .8125rem; max-height: 7em; overflow-y: auto; scrollbar-width: thin; }
   .check:has(details[open]) { max-height: 40vh; }
   .check:empty { display: none; }
   .check .err { color: var(--error); }
-  .check .warn::before, .check .err::before { display: inline-block; margin-right: 6px; padding: 0 6px; border-radius: 3px; font: 600 .78rem/1.55 var(--font-gauge); }
-  .check .warn::before { content: var(--w-warning); color: var(--wait); background: color-mix(in srgb, var(--wait) 14%, var(--sheet)); }
-  .check .err::before { content: var(--w-error); color: var(--on-error); background: var(--error); }
-  .check details { color: var(--ink-soft); }
-  .check .ok { color: var(--ok); }
+  .check .warn::before, .check .err::before { display: inline-block; margin-right: 8px; padding: 0 8px; border-radius: 7px; font-weight: 600; font-size: .75rem; line-height: 1.6; }
+  .check .warn::before { content: var(--w-warning); color: var(--brass-ink); background: var(--brass-soft); }
+  .check .err::before { content: var(--w-error); color: var(--on-error); background: var(--error-fill); }
+  .check details { color: var(--muted); }
+  .check .ok { color: var(--muted); }
 
-  .flow-under { display: flex; flex-direction: column; gap: 18px; }
-  @container (min-width: 1060px) { .flow-under:has(.plan:not([hidden])) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 480px); align-items: start; gap: 24px; } }
-  .run { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-  .run-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+  .flow-under { display: grid; gap: 18px; margin-bottom: 24px; }
+  @container (min-width: 1060px) { .flow-under:has(.plan:not([hidden])) { grid-template-columns: minmax(0, 1fr) minmax(380px, 480px); align-items: start; } }
+  .run, .plan { min-width: 0; padding: 20px 24px 22px; background: var(--card); border-radius: var(--r-2); box-shadow: var(--shade); }
+  .run { display: flex; flex-direction: column; gap: 12px; }
+  .run-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
   .run-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .run-actions progress { flex: 1 1 160px; }
-  .run-actions select { width: auto; font-size: .88rem; }
+  .run-actions select { width: auto; }
   .flow-head .run-actions .fine { max-width: 30ch; }
+  .flow-head .run-actions button.primary { min-width: 104px; }
   .prow[data-tip], .gate-info[data-tip] { cursor: help; }
   /* card shown when the mouse is over the canvas: what goes in, what comes out, what went through */
-  .hovercard { position: fixed; z-index: 30; width: max-content; max-width: min(340px, calc(100vw - 16px)); padding: 10px 12px;
-    background: var(--sheet); color: var(--ink); border: 1px solid var(--rule); border-radius: var(--r-2);
-    box-shadow: var(--e-pop); font-size: .79rem; line-height: 1.45; pointer-events: none; }
+  .hovercard { position: fixed; z-index: 30; width: max-content; max-width: min(340px, calc(100vw - 16px)); padding: 12px 14px;
+    background: var(--card); color: var(--ink); border-radius: var(--r-3); box-shadow: var(--pop); font-size: .78rem; line-height: 1.45; pointer-events: none; }
   .hovercard.fissa { pointer-events: auto; }
-  .hovercard button { margin-top: 8px; padding: 6px 12px; }
-  .hovercard h4 { margin: 0; font: 600 .95rem var(--font-gauge); overflow-wrap: anywhere; }
-  .hovercard p { color: var(--ink-soft); }
+  .hovercard button { margin-top: 8px; padding: 6px 14px; }
+  .hovercard h4 { margin: 0; font: 600 .875rem/1.4 var(--font-ui); overflow-wrap: anywhere; }
+  .hovercard p { color: var(--muted); }
   .hovercard p + p { margin-top: 3px; }
-  .hovercard .sub { color: var(--prussian); margin-bottom: 4px; }
+  .hovercard .sub { color: var(--accent); margin-bottom: 4px; }
   .hovercard ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 10px; }
   .hovercard li { display: contents; }
   .hovercard li b { font-weight: 600; color: var(--ink); }
-  .hovercard li span { color: var(--ink-soft); }
-  .hovercard li.more { display: block; grid-column: 1 / -1; color: var(--ink-soft); }
+  .hovercard li span { color: var(--muted); }
+  .hovercard li.more { display: block; grid-column: 1 / -1; color: var(--muted); }
   .hovercard ul + p { margin-top: 6px; }
-  .hovercard .now { margin: 8px -12px -10px; padding: 7px 12px 8px; border-radius: 0 0 7px 7px; background: var(--prussian-soft); color: var(--ink); white-space: pre-line; }
+  .hovercard .now { margin: 10px -14px -12px; padding: 8px 14px 10px; border-radius: 0 0 var(--r-3) var(--r-3); background: var(--accent-soft); color: var(--ink); white-space: pre-line; }
 
-  .out-files > summary { font-weight: 600; font-size: .9rem; }
+  .out-files > summary { font-weight: 600; }
   .out-files[open] summary { margin-bottom: 6px; }
-  .out-files ul { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-  .out-files li { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 10px; border: 1px solid var(--rule);
-    border-radius: var(--r-1); background: var(--sheet); }
+  .out-files ul { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; }
+  .out-files li { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 9px 0; border-top: 1px solid var(--hair); }
   .out-files .out-info { flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; }
-  .out-files .tpl-name { font-weight: 600; font-size: .86rem; overflow-wrap: anywhere; }
-  .out-files .tpl-desc { font-size: .77rem; color: var(--ink-soft); }
+  .out-files .tpl-name { font-weight: 600; font-size: .8125rem; overflow-wrap: anywhere; }
+  .out-files .tpl-desc { font-size: .75rem; color: var(--muted); }
   .out-files .out-actions { display: flex; gap: 6px; margin-left: auto; }
-  .out-files li button { padding: 4px 10px; font-size: .82rem; }
+  .out-files li button { padding: 4px 12px; font-size: .8125rem; }
   .out-files .fine button { padding: 1px 8px; font-size: .78rem; }

@@ -16,35 +16,34 @@
   .browser-acts, .browser-exts { display: flex; flex-direction: column; }
   /* action: number, kind, its fields (they wrap among themselves), × always at the top right */
   .browser-act, .browser-ext { display: grid; grid-template-columns: 1.2em 5.4em minmax(0, 1fr) auto; gap: 4px; align-items: start;
-    padding: 4px 0; border-top: 1px dashed var(--rule); }
+    padding: 4px 0; border-top: 1px solid var(--hair); }
   .browser-ext { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) auto; align-items: center; }
-  .browser-n { font-family: var(--font-gauge); color: var(--ink-soft); padding-top: 3px; }
+  .browser-n { color: var(--muted); padding-top: 3px; }
   .browser-fields { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-width: 0; }
-  .fnode-browser .browser-act select { padding: 2px 4px; }
+  .fnode-browser .browser-act select { padding: 2px 18px 2px 6px; background-position: right 5px center; }
   .fnode-browser .browser-fields select { width: auto; flex: 1 1 auto; min-width: 0; }
   .fnode-browser .browser-act input { flex: 1 1 8em; min-width: 0; width: auto; }
   .fnode-browser .browser-act input[type="number"] { flex: 0 1 5.5em; }
-  .browser-unit { color: var(--ink-soft); }
+  .browser-unit { color: var(--muted); }
   .browser-ext input { min-width: 0; }
   .browser-ext .think { grid-column: 2 / -1; }
   .browser-checks { display: flex; flex-wrap: wrap; gap: 4px 14px; }
   .browser-add { align-self: flex-start; }
-  /* the image that came out of a block (screenshot, boxes, map, preview): from edge to edge, like a photo on the sheet.
+  /* the image that came out of a block (screenshot, boxes, map, preview): from edge to edge, like a photo on the piece.
      Fixed height: when the image arrives the dots do not move away from the wires */
   .browser-view:empty { display: none; }
   .fnode-browser .browser-view { flex: 1 1 100%; }
-  .browser-shot { display: block; width: 100%; height: 162px; object-fit: contain; background: var(--rule-soft); }
+  .browser-shot { display: block; width: 100%; height: 162px; object-fit: contain; background: var(--well); }
   .fnode-browser .browser-shot { margin-top: 4px; object-position: left top; }
   /* Forecast: history, expected median and band (timestral-grafico.js) */
-  .grafico { display: block; width: 100%; background: var(--paper); }
-  .grafico polyline { fill: none; stroke: var(--ink-soft); stroke-width: 2; stroke-linejoin: round; }
-  .grafico .prevista { stroke: var(--prussian); }
-  .grafico .banda { fill: var(--prussian); opacity: .2; }
-  .grafico line { stroke: var(--rule-strong); stroke-dasharray: 3 3; }
-  .grafico circle { fill: var(--prussian); stroke: var(--paper); stroke-width: 2; }
-  .grafico text { font: 600 13px var(--font-gauge); fill: var(--ink); }
-  /* images dot: square, in the color of the blocks that give images */
-  .port.img { border-radius: 3px; border-color: var(--k-media); }
-  .port.img.linked { background: var(--k-media); border-color: #fff; }
-  .prow.img .name { color: var(--ink-soft); }
+  .grafico { display: block; width: 100%; background: var(--well); }
+  .grafico polyline { fill: none; stroke: var(--muted); stroke-width: 2; stroke-linejoin: round; }
+  .grafico .prevista { stroke: var(--accent); }
+  .grafico .banda { fill: var(--accent); opacity: .2; }
+  .grafico line { stroke: var(--edge); stroke-dasharray: 3 3; }
+  .grafico circle { fill: var(--accent); stroke: var(--well); stroke-width: 2; }
+  .grafico text { font: 600 13px var(--font-ui); fill: var(--ink); }
+  /* images dot: square, so that it is not taken for the others */
+  .port.img { border-radius: 4px; }
+  .prow.img .name { color: var(--muted); }
   .prow.img .via { text-align: right; }

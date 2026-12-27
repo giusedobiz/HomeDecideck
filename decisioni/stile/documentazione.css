@@ -1,20 +1,28 @@
-  /* guide and API documentation: index on the left that stays in view, text of a width that reads well */
-  .docs { display: grid; grid-template-columns: 220px minmax(0, 780px); gap: 48px; padding: 28px 24px 60px; justify-content: center; }
-  .docs nav { position: sticky; top: calc(var(--tops) + 20px); align-self: start; max-height: calc(100vh - var(--tops) - 40px); overflow-y: auto;
+  /* guide and API documentation: index on the left that stays in view, on the right one white sheet with text of a width that reads
+     well; at its top the picture of what is explained */
+  .docs { display: grid; grid-template-columns: 216px minmax(0, 860px); gap: 40px; padding: 24px 32px 60px; justify-content: center; }
+  .docs nav { position: sticky; top: calc(var(--tops) + 24px); align-self: start; max-height: calc(100vh - var(--tops) - 48px); overflow-y: auto;
     scrollbar-width: thin; display: flex; flex-direction: column; gap: 1px; }
-  .docs nav a { color: var(--ink-soft); text-decoration: none; padding: 5px 8px; border-radius: var(--r-1); font-size: .88rem; line-height: 1.35; }
-  .docs nav a:hover { color: var(--ink); background: var(--rule-soft); }
+  .docs nav a { color: var(--muted); text-decoration: none; padding: 6px 10px; border-radius: 8px; font-size: .8125rem; line-height: 1.4; }
+  .docs nav a:hover { color: var(--ink); background: var(--soft); }
   .docs nav a:focus-visible { outline-offset: -2px; }
-  .docs article { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
-  .docs article > section { display: flex; flex-direction: column; gap: 10px; min-width: 0; scroll-margin-top: 16px; }  /* plus the header (scroll-padding in base.css) */
-  .docs article > section + section { padding-top: 26px; border-top: 1px solid var(--rule); }
-  .docs section > h2 { font-size: 1.35rem; }
-  .docs p, .docs li { max-width: 72ch; overflow-wrap: anywhere; }
-  .docs dl { display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr); gap: 6px 16px; margin: 0; }
-  .docs dt { font-family: var(--font-code); font-size: .84rem; }
-  .docs dd { margin: 0; color: var(--ink-soft); }
-  .docs :not(pre) > code { padding: 0 4px; border-radius: 3px; background: var(--rule-soft); }
+  .docs article { display: flex; flex-direction: column; gap: 34px; min-width: 0; padding: 36px 44px 48px; background: var(--card); border-radius: var(--r-2); box-shadow: var(--shade); }
+  .docs article > section { display: flex; flex-direction: column; gap: 12px; min-width: 0; scroll-margin-top: 16px; }  /* plus the header (scroll-padding in base.css) */
+  .docs article > section + section { padding-top: 32px; border-top: 1px solid var(--hair); }
+  .docs section > h2 { font-size: 1.25rem; }
+  .docs article > section:first-child > h2 { font-size: 1.625rem; line-height: 1.25; letter-spacing: -.008em; }
+  .docs article > section:first-child { display: block; }  /* the words go round the picture, never over it */
+  .docs article > section:first-child > * + * { margin-top: 12px; }
+  .docs article > section:first-child > dl { clear: right; }
+  .docs article > section:first-child::before { content: ""; float: right; width: min(360px, 46%); aspect-ratio: 700 / 349; margin: -8px -12px 14px 28px; }
+  #docs article > section:first-child::before { width: min(300px, 42%); aspect-ratio: 920 / 685; }
+  .docs p, .docs li { max-width: 72ch; overflow-wrap: anywhere; line-height: 1.6; }
+  .docs b { font-weight: 600; }
+  .docs dl { display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr); gap: 8px 20px; margin: 0; }
+  .docs dt { font-weight: 600; }
+  .docs dd { margin: 0; color: var(--muted); }
+  .docs :not(pre) > code { padding: 1px 5px; border-radius: 5px; background: var(--well); overflow-wrap: anywhere; }
   .code { position: relative; }
-  .docs pre { margin: 0; background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--r-1); padding: 12px 14px;
-    overflow-x: auto; font: 13px/1.5 var(--font-code); white-space: pre; }
-  .code button { position: absolute; top: 6px; right: 6px; padding: 3px 10px; font-size: .78rem; }
+  .docs pre { margin: 0; background: var(--well); border-radius: var(--r-3); padding: 14px 16px; overflow-x: auto; font: 350 12.5px/1.6 var(--font-code); white-space: pre; scrollbar-width: thin; }
+  .code button { position: absolute; top: 8px; right: 8px; padding: 4px 12px; font-size: .78rem; background: var(--card); box-shadow: var(--lift); }
+  .code button:hover { background: var(--soft-over); }

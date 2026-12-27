@@ -1,8 +1,8 @@
   /* messages: above the bar of the buttons at the bottom, which stays usable */
   .status {
-    position: fixed; left: 50%; bottom: 78px; transform: translateX(-50%); z-index: 20; width: max-content;
-    max-width: min(640px, calc(100vw - 32px)); padding: 10px 16px; border-radius: 6px;
-    background: var(--ink); color: var(--paper); font-size: .88rem; box-shadow: var(--e-pop); overflow-wrap: anywhere;
+    position: fixed; left: 50%; bottom: 72px; transform: translateX(-50%); z-index: 20; width: max-content;
+    max-width: min(640px, calc(100vw - 32px)); padding: 10px 18px; border-radius: var(--r-3);
+    background: #1b1e23; color: #f2f3f5; font-size: .875rem; box-shadow: var(--pop); overflow-wrap: anywhere;
   }
   .status:empty { display: none; }
-  .status.error { background: var(--error); color: var(--on-error); }
+  .status.error { background: var(--error-fill); color: var(--on-error); }

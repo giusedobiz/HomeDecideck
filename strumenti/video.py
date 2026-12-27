@@ -28,8 +28,8 @@ CORPO = ("body_flow", "body_output")  # body flow and chosen output (id.output):
 CORPO_DA = ("fotogramma", "file_fotogramma")  # the inputs the block gives by itself to the body (besides its own)
 _assets = lambda: video_ffmpeg.cartella_programma() / "assets"  # noqa: E731  the folder of the files read by name
 _webcam = lambda: False  # noqa: E731  is the webcam allowed? (only for the warning of the check: ctx decides)
-WEBCAM_SPENTA = (N_('the webcam of this PC is off for the flows: to use it turn on "Webcam in flows" in the program, '
-                    "Internet access tab"))
+WEBCAM_SPENTA = (N_('the webcam of this PC is off for the flows: to use it turn it on in the program, '
+                    'Internet tab, "Those who get in"'))
 
 
 def configura(assets=None, webcam=None):

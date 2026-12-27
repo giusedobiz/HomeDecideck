@@ -1,0 +1,82 @@
+  /* controls: one moulded black pill for the main action of a view, flat grey pills for the others, fields with an edge that is
+     seen, ticks in ink, switches with a groove and a raised knob */
+  label { display: flex; flex-direction: column; gap: 5px; font-size: .8125rem; color: var(--muted); }
+  input, select, textarea {
+    font: inherit; font-size: .875rem; color: var(--ink); background: var(--card);
+    border: 1px solid var(--edge); border-radius: var(--r-1); padding: 7px 11px; width: 100%;
+  }
+  textarea { resize: vertical; line-height: 1.5; }
+  select { appearance: none; padding-right: 30px; background: var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23565b63' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 2l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 11px center; text-overflow: ellipsis; }
+  select option { background: Canvas; color: CanvasText; }
+  @media (prefers-color-scheme: dark) {
+    select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23c3c8cf' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 2l4 4 4-4'/%3E%3C/svg%3E"); }
+  }
+  ::placeholder { color: color-mix(in srgb, var(--muted) 88%, var(--card)); opacity: 1; }
+  input:hover, select:hover, textarea:hover { border-color: var(--ink); }
+  input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offset: -1px; }
+  input:disabled, select:disabled { color: var(--muted); background-color: var(--well); border-color: var(--hair); }
+
+  input[type="checkbox"], input[type="radio"] { appearance: none; flex: none; width: 18px; height: 18px; margin: 0; padding: 0; border-radius: 5px;
+    background: var(--card) center / 12px no-repeat; cursor: pointer; }
+  input[type="radio"] { border-radius: 50%; }
+  input[type="checkbox"]:checked { background-color: var(--ink); border-color: var(--ink);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.4 6.4l2.4 2.4 4.8-5.2'/%3E%3C/svg%3E"); }
+  input[type="radio"]:checked { border: 5.5px solid var(--ink); }
+  input:is([type="checkbox"], [type="radio"]):focus-visible { outline-offset: 2px; }
+  input[type="checkbox"]:disabled { opacity: .55; cursor: default; }
+  @media (prefers-color-scheme: dark) {
+    input[type="checkbox"]:checked { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23121418' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.4 6.4l2.4 2.4 4.8-5.2'/%3E%3C/svg%3E"); }
+  }
+  /* what takes effect at once is a switch */
+  .speed-auto input[type="checkbox"], .history-check input[type="checkbox"], .foto-salva input[type="checkbox"] {
+    position: relative; width: 38px; height: 20px; border: 0; border-radius: 10px; background: var(--groove); }
+  :is(.speed-auto, .history-check, .foto-salva) input[type="checkbox"]::before { content: ""; position: absolute; left: 2px; top: 1px; width: 18px; height: 18px; border-radius: 50%;
+    background: var(--knob); box-shadow: 0 1px 2px rgba(18, 20, 24, .45); transition: transform .16s ease-out; }
+  :is(.speed-auto, .history-check, .foto-salva) input[type="checkbox"]:checked { background: var(--groove-on); }
+  :is(.speed-auto, .history-check, .foto-salva) input[type="checkbox"]:checked::before { transform: translateX(16px); }
+
+  @media (forced-colors: active) {  /* Windows with the contrast colours: the controls of the browser */
+    input:is([type="checkbox"], [type="radio"]) { appearance: auto; }
+    :is(.speed-auto, .history-check, .foto-salva) input[type="checkbox"]::before { content: none; }
+    .seg input:checked + span { outline: 2px solid Highlight; }
+  }
+
+  button, .file-btn, ::file-selector-button {
+    font: inherit; font-size: .875rem; line-height: 1.35; border: 0; border-radius: 999px; padding: 7px 16px; cursor: pointer; background: var(--soft); color: var(--ink);
+  }
+  button:hover, .file-btn:hover, ::file-selector-button:hover { background: var(--soft-over); }
+  button:active, .file-btn:active { background: var(--soft-down); }
+  button.primary { background: var(--pill-base) var(--pill); color: var(--pill-ink); font-weight: 600;
+    box-shadow: 0 0 0 1px var(--pill-rim), inset 0 1px 0 var(--pill-light), 0 1px 3px rgba(18, 20, 24, .3); }
+  button.primary:hover { background: var(--pill-base) var(--pill-over); }
+  button.primary:active { background: var(--pill-base); box-shadow: 0 0 0 1px var(--pill-rim); }
+  /* one moulded button in every view (Evaluate, Run, Generate): the other important ones are flat, with stronger letters */
+  :is(.speed-panel, .shorten-panel, .batch-panel, .run) button.primary { background: var(--soft); color: var(--ink); box-shadow: none; }
+  :is(.speed-panel, .shorten-panel, .batch-panel, .run) button.primary:hover { background: var(--soft-over); }
+  :is(.speed-panel, .shorten-panel, .batch-panel, .run) button.primary:active { background: var(--soft-down); }
+  button.danger { color: var(--error); }
+  button.danger:hover { background: var(--error-soft); }
+  button.quiet { background: transparent; color: var(--muted); }
+  button.quiet:hover { color: var(--ink); background: var(--soft); }
+  button:disabled, button.primary:disabled, :is(.speed-panel, .shorten-panel, .batch-panel, .run) button.primary:disabled {
+    cursor: default; color: var(--muted); background: var(--soft); box-shadow: none; opacity: .72; font-weight: 400; }
+  button.quiet:disabled { background: transparent; }
+  .file-btn { position: relative; flex-direction: row; align-items: center; justify-content: center; }
+  .file-btn:focus-within { outline: 2px solid var(--ring); outline-offset: 2px; }
+  .file-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  input[type="file"] { padding: 5px; color: var(--muted); }
+  ::file-selector-button { padding: 4px 12px; margin-right: 10px; font-size: .8125rem; }
+
+  /* one of a few: the chosen one is a raised piece in a groove */
+  .seg { display: inline-flex; flex-shrink: 0; padding: 2px; border-radius: 999px; background: var(--soft); }
+  .seg label { flex-direction: row; color: var(--muted); font-size: .8rem; cursor: pointer; }
+  .seg input[type="radio"] { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .seg span { padding: 4px 11px; border-radius: 999px; white-space: nowrap; }
+  .seg label:hover span { color: var(--ink); }
+  .seg input:checked + span { background: var(--card); color: var(--accent); font-weight: 600; box-shadow: 0 0 1px rgba(18, 20, 24, .4), 0 1px 2px rgba(18, 20, 24, .16); }
+  .seg input:focus-visible + span { outline: 2px solid var(--ring); outline-offset: 1px; }
+  @media (prefers-color-scheme: dark) { .seg { background: var(--well); } .seg input:checked + span { background: var(--soft-over); } }
+  progress { appearance: none; width: 100%; height: 8px; border: 0; border-radius: 4px; background: var(--track); overflow: hidden; }
+  progress::-webkit-progress-bar { background: var(--track); }
+  progress::-webkit-progress-value { background: var(--groove-on); border-radius: 4px; }
+  progress::-moz-progress-bar { background: var(--groove-on); border-radius: 4px; }
