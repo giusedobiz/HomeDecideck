@@ -7,7 +7,7 @@ body:
       value: "Never paste your password, your keys, your public address or `config.json`."
   - type: textarea
     id: what
-    attributes: { label: What happened, description: What you did, what you expected, what you got }
+    attributes: { label: What happened, description: "What you did, what you expected, what you got" }
     validations: { required: true }
   - type: textarea
     id: log
