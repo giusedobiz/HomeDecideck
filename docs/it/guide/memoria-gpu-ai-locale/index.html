@@ -1,0 +1,744 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quanta memoria GPU serve ai modelli AI locali?</title>
+<meta name="description" content="Numeri misurati per decisioni, foto, voce, musica e 3D, che cosa sta insieme in 8, 12, 16 o 24 GB sulla carta, e come misurare la tua scheda.">
+<link rel="canonical" href="https://giusedobiz.github.io/HomeDecideck/it/guide/memoria-gpu-ai-locale/">
+<link rel="alternate" hreflang="en" href="https://giusedobiz.github.io/HomeDecideck/guides/gpu-memory-local-ai/">
+<link rel="alternate" hreflang="it" href="https://giusedobiz.github.io/HomeDecideck/it/guide/memoria-gpu-ai-locale/">
+<link rel="alternate" hreflang="x-default" href="https://giusedobiz.github.io/HomeDecideck/guides/gpu-memory-local-ai/">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Crect x='4' y='4' width='248' height='248' rx='50' fill='%231e4e8c'/%3E%3Cpath d='M56 144a72 72 0 0 1 144 0' fill='none' stroke='%23f2f4f0' stroke-width='16' stroke-linecap='round'/%3E%3Cpath d='m128 144 33-40' stroke='%23f2f4f0' stroke-width='14' stroke-linecap='round'/%3E%3Ccircle cx='161' cy='104' r='15' fill='%23e0a63a'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#0e1014">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="HomeDecideck">
+<meta property="og:title" content="Quanta memoria GPU serve ai modelli AI locali?">
+<meta property="og:description" content="Numeri misurati per decisioni, foto, voce, musica e 3D, che cosa sta insieme in 8, 12, 16 o 24 GB sulla carta, e come misurare la tua scheda.">
+<meta property="og:url" content="https://giusedobiz.github.io/HomeDecideck/it/guide/memoria-gpu-ai-locale/">
+<meta property="og:locale" content="it_IT">
+<meta property="og:image" content="https://giusedobiz.github.io/HomeDecideck/images/guide/memory-it.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Una scheda grafica con sette modelli sopra: la lunghezza di ognuno è la memoria che occupa, e dei segni color ottone mostrano dove finiscono 8, 12, 16 e 24 GB">
+<meta property="article:published_time" content="2026-12-28">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "Quanta memoria GPU serve ai modelli AI locali?",
+   "description": "Numeri misurati per decisioni, foto, voce, musica e 3D, che cosa sta insieme in 8, 12, 16 o 24 GB sulla carta, e come misurare la tua scheda.",
+   "image": "https://giusedobiz.github.io/HomeDecideck/images/guide/memory-it.png",
+   "url": "https://giusedobiz.github.io/HomeDecideck/it/guide/memoria-gpu-ai-locale/",
+   "mainEntityOfPage": "https://giusedobiz.github.io/HomeDecideck/it/guide/memoria-gpu-ai-locale/",
+   "inLanguage": "it",
+   "datePublished": "2026-12-28",
+   "dateModified": "2026-12-28",
+   "author": {
+    "@type": "Organization",
+    "name": "HomeDecideck",
+    "url": "https://giusedobiz.github.io/HomeDecideck/",
+    "logo": "https://giusedobiz.github.io/HomeDecideck/images/social-preview.png"
+   },
+   "publisher": {
+    "@type": "Organization",
+    "name": "HomeDecideck",
+    "url": "https://giusedobiz.github.io/HomeDecideck/",
+    "logo": "https://giusedobiz.github.io/HomeDecideck/images/social-preview.png"
+   },
+   "isAccessibleForFree": true
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "HomeDecideck",
+     "item": "https://giusedobiz.github.io/HomeDecideck/it/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Guide",
+     "item": "https://giusedobiz.github.io/HomeDecideck/it/#guides"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "Quanta memoria GPU serve ai modelli AI locali?",
+     "item": "https://giusedobiz.github.io/HomeDecideck/it/guide/memoria-gpu-ai-locale/"
+    }
+   ]
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "8 GB di memoria grafica bastano per l'AI locale?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Per cominciare, sulla carta sì: un decision model piccolo occupa circa 5 GB, e i modelli per le foto da 0,6 a 2 GB. Per voce dal vivo, musica o 3D no."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Se lo uso meno, un modello occupa meno memoria?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "No. Una volta caricato occupa lo stesso, che lavori o no. Liberalo per riavere la memoria."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "La memoria del PC è la stessa cosa?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "No. I modelli sono veloci perché stanno nella memoria della scheda grafica. Quella normale ne può tenere una parte, a una velocità molto più bassa."
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
+<style>
+  /* The page has the look of the window of the program: a near-black frame, a light ground, white sheets, Prussian blue only for what is
+     on or carries something, a grain of brass for what is travelling. The first picture is the diagram of the window, and it works. */
+  :root {
+    --ground: #f5f6f7; --card: #ffffff; --stage: #eaedf1; --ink: #121418; --soft: #565b63; --rule: #dfe3e8; --track: #d3d8df;
+    --frame: #0e1014; --frame-ink: #eceef1; --frame-soft: #a0a6b0; --frame-over: #282b31; --frame-rule: #2c2f36;
+    --accent: #1e4e8c; --solid: #1e4e8c; --link: #1e4e8c; --pale: #e6edf7; --brass: #e0a63a; --chip: #ffffff; --pick: #0e1014; --edge-line: #868b93;
+    --lift: 0 1px 2px rgba(18, 20, 24, .05), 0 6px 20px rgba(18, 20, 24, .07);
+    --ui: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    --title: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    --code: "Cascadia Mono", Consolas, ui-monospace, monospace;
+    --edge: clamp(18px, 4vw, 56px); --first: 270px; --round: 18px;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --ground: #0e1014; --card: #1b1e24; --stage: #15181d; --ink: #eceef1; --soft: #a2a8b1; --rule: #2a2e35; --track: #363c46;
+            --frame: #08090b; --frame-over: #23262c; --accent: #4f86cf; --solid: #2a5fa6; --link: #8fb9f2; --pale: #1a2638; --chip: #343a44; --pick: #343a44; --edge-line: #7d848e;
+            --lift: 0 0 0 1px rgba(255, 255, 255, .05), 0 8px 24px rgba(0, 0, 0, .35); color-scheme: dark; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--ground); color: var(--ink); font: 16px/1.55 var(--ui); }
+  h1, h2, h3, p, ul, ol, dl, dd, fieldset, figure { margin: 0; padding: 0; border: 0; }
+  h1, h2, h3 { font-family: var(--title); font-weight: 600; line-height: 1.18; letter-spacing: -.012em; }
+  a { color: var(--link); }
+  button { font: inherit; color: inherit; }
+  code { font: .88em var(--code); }
+  img, canvas { display: block; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 2px solid #2f6fc4; outline-offset: 3px; border-radius: 6px; }
+  .wrap { max-width: 1440px; margin: 0 auto; padding: 0 var(--edge); }
+  .away { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; white-space: nowrap; }
+
+  /* ---------- the frame */
+  .bar-top { background: var(--frame); color: var(--frame-ink); }
+  .bar-top :focus-visible { outline-color: #9cc4ff; }
+  .top { display: flex; align-items: center; gap: 12px; min-height: 60px; }
+  .top svg { width: 28px; height: 28px; flex: none; }
+  .top b { font: 600 1.06rem var(--title); }
+  .top a { color: var(--frame-ink); text-decoration: none; font-size: .95rem; }
+  .jump { display: flex; gap: 4px 24px; margin-left: auto; }
+  .jump a { padding: 8px 0; color: var(--frame-soft); }
+  .jump a:hover, .top #code:hover { color: #fff; }
+  .top #code { padding: 8px 0 8px 24px; }
+  .langs { display: flex; gap: 2px; background: var(--frame-over); border-radius: 99px; padding: 3px; margin-left: 10px; }
+  .top .langs a { font-weight: 600; font-size: .82rem; padding: 4px 11px; border-radius: 99px; color: var(--frame-soft); }
+  .top .langs a[aria-current] { background: #fff; color: #121418; }
+
+  .pill { display: inline-block; font-weight: 600; color: #fff; text-decoration: none; padding: 10px 22px 11px; border-radius: 99px; border: 1px solid #0a0b0d;
+    background: linear-gradient(#4b4f56, #24272c 10%, #121418 28%, #121418 82%, #33363c); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08), 0 2px 5px rgba(18, 20, 24, .3); }
+  .pill:hover { background: linear-gradient(#54585f, #24272c 10%, #0a0b0d 28%, #0a0b0d 82%, #2c2f34); }
+  .pill:active { transform: scale(.98); }
+  @media (prefers-color-scheme: dark) {  /* a black button would be lost on black: the same shape in white */
+    .pill { color: #121418; border-color: #fff; background: linear-gradient(#fff, #f4f5f7 12%, #e3e6ea 88%, #cfd4da); }
+    .pill:hover { background: linear-gradient(#fff, #fff 12%, #eef0f3 88%, #dde1e6); }
+  }
+  .quiet { color: var(--ink); font-weight: 600; text-decoration-color: var(--edge-line); text-underline-offset: 4px; padding: 10px 6px; }
+
+  /* ---------- the diagram */
+  .lead { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 16px 64px; align-items: end; padding: 44px 0 0; }
+  .lead h1 { font-size: clamp(2.1rem, 4.3vw, 3.7rem); line-height: 1.04; letter-spacing: -.028em; text-wrap: balance; }
+  .lead p { color: var(--soft); font-size: 1.06rem; max-width: 50ch; }
+  .lead .do { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 16px; }
+  .diagram { max-width: 1180px; margin: 6px auto 0; }
+  .field { position: relative; aspect-ratio: 812 / 400; }
+  .view { position: absolute; inset: 0; }
+  .view img, .view canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hit { position: absolute; background: none; border: 0; padding: 0; cursor: pointer; }
+  .tag { position: absolute; line-height: 1.35; font-size: .95rem; }
+  .tag .name { background: none; border: 0; padding: 0; font: 600 1.08rem/1.3 var(--title); cursor: pointer; text-align: inherit; }
+  .tag .name:hover, .tag.now .name { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 5px; }
+  .tag span { display: block; margin-top: 2px; }
+  .tag .note { color: var(--soft); font-size: .86rem; }
+  .tag-home, .tag-internet { left: 78.5%; right: 0; padding-right: 54px; }
+  .tag-home { top: 13%; } .tag-internet { top: 58.5%; }
+  .tag-cloud { left: 29.4%; top: 8.5%; width: 30%; padding-left: 54px; }
+  .tag-cloud .lever { right: auto; left: 0; }
+  .tag-hub { left: 47.8%; top: 67.5%; transform: translateX(-50%); text-align: center; width: 17%; }
+  .tag-card { left: 0; top: 84%; }
+  .lever { position: absolute; right: 0; top: 0; width: 42px; height: 24px; border: 0; border-radius: 99px; background: linear-gradient(#b4b9c0, #ccd0d6); cursor: pointer; padding: 0; }
+  .lever::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: linear-gradient(#fff, #e9ecef); box-shadow: 0 1px 3px rgba(18, 20, 24, .4); transition: left .16s ease-out; }
+  .lever[aria-checked="true"] { background: linear-gradient(#1a457c, #2a61a8); }
+  .lever[aria-checked="true"]::after { left: 21px; }
+  .lever.waiting { background: linear-gradient(#c98a1c, #e0a63a); }
+  .lever.waiting::after { left: 12px; }
+  .count { display: flex; gap: 6px; margin-top: 6px; }
+  .count button { width: 32px; height: 32px; border: 0; border-radius: 50%; background: var(--card); box-shadow: var(--lift); font: 600 1.1rem/1 var(--ui); cursor: pointer; }
+  .count button:disabled { opacity: .4; cursor: default; box-shadow: none; }
+  .count button:not(:disabled):hover { background: var(--pale); }
+  .about { background: var(--card); border-radius: var(--round); box-shadow: var(--lift); padding: 22px 28px 24px; display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.25fr) minmax(0, 1.25fr); gap: 10px 40px; margin-top: 20px; min-height: 138px; }
+  .about h2 { font-size: 1.32rem; } .about h3 { font-size: 1rem; margin-bottom: 4px; }
+  .about p { color: var(--soft); font-size: .97rem; } .about h2 + p { margin-top: 6px; }
+
+  /* ---------- the choice: the list on the frame, the rest on its sheet, as in the window */
+  .part-head { padding: 76px 0 22px; }
+  .part-head h2, .part h2 { font-size: clamp(1.6rem, 2.3vw, 2.1rem); text-wrap: balance; letter-spacing: -.02em; }
+  .part-head p { color: var(--soft); max-width: 68ch; margin-top: 8px; }
+  .panel { border-radius: var(--round); box-shadow: var(--lift); overflow: hidden; background: var(--card); }
+  .scheme { position: relative; display: grid; grid-template-columns: var(--first) 176px minmax(0, 1fr); gap: 0 30px; align-items: stretch; padding-right: 26px; }
+  .wires { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  .wires.dots { z-index: 2; }
+  .switch, .way, .node { position: relative; z-index: 1; }
+  .wires path { fill: none; stroke: var(--accent); stroke-width: 3.4; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+  .wires.draw path { animation: draw .42s ease-out both; animation-delay: calc(var(--n) * 130ms); }
+  @keyframes draw { from { stroke-dashoffset: 1; } }
+  .wires circle { fill: #c9ced6; stroke: var(--card); stroke-width: 1.5; }
+  .switch { background: var(--frame); color: var(--frame-ink); padding: 14px 10px 18px; margin: 0; }
+  .switch :focus-visible, .switch label:has(:focus-visible) { outline-color: #9cc4ff; }
+  .switch legend { float: left; width: 100%; font: 600 1.02rem var(--title); padding: 8px 12px 12px; }
+  .switch label { clear: both; display: flex; align-items: center; gap: 10px; padding: 9px 12px; min-height: 44px; line-height: 1.3; font-size: .95rem; cursor: pointer; border-radius: 10px; color: var(--frame-soft); margin-bottom: 2px; }
+  .switch label span { flex: 1; }
+  .switch input { appearance: none; flex: none; order: 2; width: 9px; height: 9px; margin: 0; border-radius: 50%; border: 1.5px solid #6d737d; cursor: pointer; }
+  .switch input:focus-visible { outline: none; } .switch label:has(:focus-visible) { outline: 2px solid #9cc4ff; outline-offset: -2px; }
+  .switch input:checked { background: #8fb9f2; border-color: #8fb9f2; }
+  .switch label:hover { color: #fff; background: #1c1f24; }
+  .switch label:has(:checked) { font-weight: 600; color: #fff; background: var(--frame-over); }
+
+  .way { display: flex; flex-direction: column; gap: 14px; justify-content: center; padding: 22px 0; }
+  .where { display: grid; grid-template-columns: 1fr 1fr; background: var(--stage); border-radius: 99px; padding: 3px; }
+  .way legend { font-size: .88rem; color: var(--soft); padding: 0 0 6px; }
+  .where label { position: relative; text-align: center; font-size: .88rem; padding: 6px 4px; cursor: pointer; border-radius: 99px; }
+  .where input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+  .where label:has(:checked) { background: var(--chip); font-weight: 600; box-shadow: 0 1px 3px rgba(18, 20, 24, .18); }
+  .where label:has(:focus-visible) { outline: 2px solid #2f6fc4; outline-offset: 2px; }
+  .pipe { background: var(--stage); border-radius: 12px; padding: 12px; min-height: 132px; display: grid; align-content: center; }
+  .pipe p { font: .78rem/1.5 var(--code); color: var(--soft); word-break: break-all; }
+  .way > p { font-size: .88rem; line-height: 1.4; color: var(--soft); }
+  .pc { padding: 22px 0 24px; }
+  .pc-head { display: flex; flex-wrap: wrap; gap: 2px 14px; align-items: baseline; margin-bottom: 18px; }
+  .pc-head h3 { font-size: 1.12rem; } .pc-head p { font-size: .9rem; color: var(--soft); }
+  .cols { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0 26px; }
+  .cols h4 { font: 600 .92rem/1.2 var(--title); margin: 0 0 20px; color: var(--soft); }
+  .cols ul { list-style: none; display: grid; gap: 8px; }
+  .node { border-radius: 10px; padding: 7px 11px 8px; min-height: 58px; }
+  .node b { display: block; font-weight: 600; font-size: .95rem; line-height: 1.25; }
+  .node:not(.on) b { font-weight: 400; color: var(--soft); }
+  .node span { display: block; font-size: .82rem; line-height: 1.3; color: var(--soft); overflow-wrap: anywhere; }
+  .node:not(.on) span { opacity: .82; }
+  .node.on { background: var(--card); box-shadow: 0 0 0 1px var(--rule), var(--lift); }
+  .node.on span { color: var(--link); font-weight: 600; }
+  .story { display: grid; grid-template-columns: var(--first) minmax(0, 1fr); gap: 20px 30px; border-top: 1px solid var(--rule); padding: 0 26px 26px 0; }
+  .sent { background: var(--frame); color: var(--frame-ink); padding: 4px 22px 24px; margin-bottom: -26px; }
+  .sent h3, .steps h3 { font-size: 1.02rem; padding: 18px 0 8px; }
+  .sent p { font-size: .95rem; overflow-wrap: anywhere; color: var(--frame-soft); }
+  .steps ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 30px; padding: 0; list-style: none; counter-reset: s; }
+  .steps li { counter-increment: s; padding-left: 26px; position: relative; font-size: .95rem; line-height: 1.45; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: -.1em; font: 600 1.25rem var(--title); color: var(--link); }
+  .needs { margin-top: 14px; font-size: .92rem; color: var(--soft); }
+
+  /* ---------- the drawn examples. Everything in em: the same drawing at every size; under 560 px one thing below the other */
+  .films { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px 30px; }
+  .film:first-child { grid-column: 1 / -1; }
+  .film figcaption { margin-top: 14px; }
+  .film h3 { font-size: 1.18rem; } .film figcaption p { color: var(--soft); max-width: 66ch; margin-top: 3px; }
+  .stage { container-type: inline-size; background: var(--stage); border-radius: var(--round); overflow: hidden; }
+  .play { --h: 1; --v: 0; font-size: clamp(12.5px, 2.15cqi, 23px); line-height: 1.38; display: flex; align-items: center; padding: 1.2em 1.4em; min-height: 21em; }
+  .play > .thing { flex: none; width: 12.6em; margin: 0 -1.3em 0 -1.5em; }
+  .play > .grow { flex: 1; min-width: 0; }
+  .thing img { width: 100%; height: auto; }
+  .play small, .q { font-size: .84em; line-height: 1.3; color: var(--soft); display: block; }
+  .thing small { text-align: center; margin: -.4em 0 0; }
+  .sheet { background: var(--card); border-radius: .85em; box-shadow: var(--lift); padding: .95em 1.1em 1em; min-width: 0; }
+  .big { font: 600 1.28em/1.28 var(--title); letter-spacing: -.012em; margin-top: .25em; }
+  .stack { display: grid; gap: .9em; min-width: 0; }
+  @property --p { syntax: "<number>"; inherits: true; initial-value: 1; }
+  .wire { position: relative; flex: none; width: 2.9em; height: .24em; margin: 0 .28em; border-radius: 9px; background: var(--track); --p: 1; }
+  .wire::before { content: ""; position: absolute; inset: 0; border-radius: 9px; background: var(--accent); transform-origin: 0 0; transform: scale(calc(1 - var(--h) * (1 - var(--p))), calc(1 - var(--v) * (1 - var(--p)))); }
+  .grain { position: absolute; left: calc(var(--p) * 100% * var(--h) + 50% * var(--v)); top: calc(var(--p) * 100% * var(--v) + 50% * var(--h)); width: .82em; height: .82em; margin: -.41em; border-radius: 50%; opacity: 0;
+    background: radial-gradient(circle at 36% 30%, #ffe3a6, #e0a63a 46%, #a8741a); box-shadow: 0 .1em .25em rgba(18, 20, 24, .35); }
+  .ask { display: grid; gap: .72em; }
+  .ask > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .1em .8em; align-items: baseline; }
+  .ask b { font: 600 1.06em var(--title); font-variant-numeric: tabular-nums; }
+  .meter { grid-column: 1 / -1; height: .36em; border-radius: 9px; background: var(--track); overflow: hidden; }
+  .meter i { display: block; height: 100%; border-radius: 9px; background: var(--accent); transform-origin: 0 0; }
+  .done { display: flex; align-items: center; gap: .55em; font-size: .92em; color: var(--soft); }
+  .done::before { content: ""; flex: none; width: .62em; height: .62em; border-radius: 50%; background: var(--accent); }
+  .w { white-space: pre-wrap; }
+
+  .s-text .play { align-items: stretch; } .s-text .thing { align-self: center; }
+  .s-text .grow { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.12fr); gap: 1.1em 0; align-items: center; align-content: center; }
+  .s-text .reply { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .2em 1.5em; align-items: end; }
+  .s-text .reply small { grid-column: 1 / -1; }
+
+  .s-photo .play { gap: 0; }
+  .shot { position: relative; flex: none; width: 25.5em; border-radius: .85em; overflow: hidden; box-shadow: var(--lift); }
+  .shot img { width: 100%; height: auto; }
+  .found { position: absolute; border: .14em solid #fff; border-radius: .4em; box-shadow: 0 0 0 1px rgba(18, 20, 24, .35); }
+  .found.this { border-color: var(--brass); border-width: .2em; }
+  .found b { position: absolute; left: -.2em; bottom: calc(100% + .25em); white-space: nowrap; background: #121418; color: #fff; font: 600 .82em/1 var(--ui); padding: .35em .55em .42em; border-radius: .5em; }
+  .cut { display: grid; grid-template-columns: 6.4em minmax(0, 1fr); gap: .9em; align-items: center; padding: .6em 1.1em; }
+  .cut img { width: 100%; height: auto; }
+
+  .waves { display: flex; align-items: center; justify-content: space-between; gap: .22em; height: 2.4em; margin: .35em 0 .3em; }
+  .waves i { flex: 1; border-radius: 9px; background: var(--accent); }
+  .aloud { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .8em; align-items: center; background: var(--solid); color: #fff; }
+  .aloud svg { width: 1.9em; height: 1.9em; }
+  .aloud small { color: inherit; opacity: .85; }
+
+  .s-csv table { width: 100%; border-collapse: collapse; font-size: .88em; }
+  .s-csv th, .s-csv td { text-align: left; padding: .5em .8em .5em 0; border-top: 1px solid var(--rule); white-space: nowrap; }
+  .s-csv th:last-child, .s-csv td:last-child { padding-right: 0; }
+  .s-csv td:nth-child(2) { width: 100%; max-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .s-csv thead th { border: 0; font-weight: 400; color: var(--soft); }
+  .s-csv td:nth-child(n + 3) { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .s-csv .meter { grid-column: auto; }
+  .s-csv .foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1em; align-items: center; margin-top: .7em; }
+
+  .chart { width: 100%; height: auto; overflow: visible; }
+  .chart text { font: 17px var(--ui); fill: var(--soft); }
+  .chart .axis-line { stroke: var(--rule); stroke-width: 1; } .chart path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .chart .past { stroke: var(--soft); stroke-width: 2; stroke-dasharray: 1; } .chart .next { stroke: var(--accent); stroke-width: 2.5; stroke-dasharray: 1; }
+  .chart .band { fill: var(--accent); opacity: .16; } .chart .end { fill: var(--accent); stroke: var(--card); stroke-width: 2; } .chart .strong { fill: var(--ink); font-weight: 600; font-size: 19px; }
+  .ways { display: grid; gap: .3em; margin-top: .5em; } .ways b { font-weight: 400; padding: .3em .7em; border-radius: .6em; color: var(--soft); position: relative; }
+  .ways .chosen { position: absolute; inset: 0; background: var(--solid); border-radius: inherit; } .ways .lit { color: #fff; font-weight: 600; } .ways b span { position: relative; }
+
+  .screen { flex: none; width: 15.2em; height: 16.4em; position: relative; padding: 0; overflow: hidden; }
+  .screen > div { position: absolute; inset: 0; padding: 1em 1.1em; background: var(--card); display: grid; align-content: center; gap: .6em; }
+  .screen .code { width: 9.5em; justify-self: center; position: relative; color: var(--ink); } .screen .code svg { display: block; width: 100%; height: auto; }
+  .screen .beam { position: absolute; left: -.6em; right: -.6em; height: .2em; border-radius: 9px; background: var(--brass); top: 50%; }
+  .tunnel { flex: 1; min-width: 0; text-align: center; padding: 0 .5em; }
+  .tunnel .tube { background: var(--solid); border-radius: 99px; padding: .5em .9em; overflow: hidden; white-space: nowrap; font: .95em/1.6 var(--code); color: #dbe7f7; margin: .5em 0; text-align: left; }
+  .tunnel .tube > b { display: block; overflow: hidden; font-weight: 400; -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+  .tunnel .tube span { display: inline-block; }
+  .s-phone .play > .thing { width: 11em; margin: 0 -1em 0 -1.3em; } .s-phone .play > .thing:last-child { margin: 0 -1.3em 0 -.8em; }
+
+  .bars { display: flex; align-items: center; gap: .2em; height: 3.2em; margin: .6em 0 .2em; }
+  .bars i { flex: 1; background: var(--track); border-radius: 9px; position: relative; overflow: hidden; } .bars i::before { content: ""; position: absolute; inset: 0; background: var(--accent); transform: translateX(calc((var(--p) - 1) * 115%)); }
+  .toy { width: 100%; max-width: 17em; margin: 0 auto; aspect-ratio: 360 / 259; overflow: hidden; } .toy img { width: 600%; max-width: none; height: auto; }
+  .motion { background: none; border: 0; padding: 4px 0; font-weight: 600; font-size: .92rem; text-decoration: underline; text-decoration-color: var(--edge-line); text-underline-offset: 4px; cursor: pointer; margin-top: 12px; }
+
+  @container (max-width: 560px) {
+    .play { --h: 0; --v: 1; font-size: 14.5px; flex-direction: column; align-items: stretch; padding: 1.1em; min-height: 0; }
+    .play > .thing { align-self: center; width: 10.5em; margin: -.6em 0 -.4em; }
+    .play > .grow { width: 100%; }
+    .wire { width: .24em; height: 1.7em; margin: .3em auto; }
+    .s-text .thing { align-self: center; }
+    .s-text .grow, .s-text .reply { grid-template-columns: minmax(0, 1fr); gap: 0; } .s-text .reply { margin-top: 1em; gap: .5em; }
+    .shot, .screen { width: 100%; }
+    .s-csv th:nth-child(2), .s-csv td:nth-child(2) { display: none; } .s-csv td, .s-csv th { width: 25%; }
+    .tunnel { width: 100%; padding: 0; } 
+    .ways { grid-template-columns: repeat(3, 1fr); }
+  }
+
+  /* ---------- the sheets below: same first column as the list */
+  .part { display: grid; grid-template-columns: var(--first) minmax(0, 1fr); gap: 18px 30px; padding: 76px 0 0; }
+  .part > div:first-child p { color: var(--soft); margin-top: 10px; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: .97rem; }
+  .compare th, .compare td { text-align: left; vertical-align: top; padding: 12px 18px 12px 0; border-top: 1px solid var(--rule); }
+  .compare thead td, .compare thead th { border-top: 0; }
+  .compare thead th { font: 600 1.02rem var(--title); }
+  .compare tbody th { font-weight: 400; color: var(--soft); width: 20%; }
+  .compare .ours { background: var(--card); padding-left: 20px; font-weight: 600; border-color: var(--rule); }
+  .compare thead .ours { border-radius: 14px 14px 0 0; } .compare tbody tr:last-child .ours { border-radius: 0 0 14px 14px; }
+  .starts { display: grid; grid-template-columns: minmax(0, 15em) minmax(0, 1fr); }
+  .starts dt, .starts dd { padding: 12px 0; border-top: 1px solid var(--rule); }
+  .starts dt { font: 600 1.02rem/1.45 var(--title); padding-right: 24px; }
+  .starts code { background: var(--stage); border-radius: 6px; padding: 3px 8px; overflow-wrap: anywhere; display: inline-block; margin-top: 6px; }
+
+  .shots { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 218px); gap: 24px; align-items: start; }
+  .shots img, .more img { width: 100%; height: auto; border-radius: 12px; box-shadow: var(--lift); }
+  .window { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 14px 34px; align-items: center; margin-top: 20px; }
+  .window img { width: 100%; height: auto; border-radius: 10px; box-shadow: var(--lift); }
+  .window.other { grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); } .window.other img { order: 1; }
+  .window figcaption, .more figcaption { font-size: .97rem; color: var(--soft); }
+  .window figcaption b, .more figcaption b { color: var(--ink); font-family: var(--title); font-weight: 600; font-size: 1.06rem; }
+  .more { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 34px 30px; margin-top: 26px; }
+  .more img { aspect-ratio: 8 / 5; object-fit: cover; object-position: left top; }
+  .more figcaption { margin-top: 12px; }
+
+  .gallery { display: grid; grid-template-columns: var(--first) minmax(0, 1fr); gap: 18px 30px; padding-top: 76px; }
+  .groups { align-self: start; position: sticky; top: 24px; }
+  .groups h2 { font-size: clamp(1.6rem, 2.3vw, 2.1rem); text-wrap: balance; letter-spacing: -.02em; }
+  .groups > p { color: var(--soft); margin-top: 10px; }
+  .groups fieldset { margin: 20px 0 18px -12px; display: grid; }
+  .groups legend { font-size: .88rem; color: var(--soft); padding: 0 12px 4px; }
+  .groups label { position: relative; display: flex; align-items: center; min-height: 42px; cursor: pointer; padding: 0 12px; border-radius: 10px; }
+  .groups label span { margin-left: auto; font-size: .9rem; color: var(--soft); font-variant-numeric: tabular-nums; }
+  .groups input { appearance: none; position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+  .groups label:hover { background: var(--stage); }
+  .groups label:has(:checked) { font-weight: 600; background: var(--pick); color: #fff; } .groups label:has(:checked) span { color: var(--frame-soft); }
+  .groups label:has(:focus-visible) { outline: 2px solid #2f6fc4; outline-offset: 2px; }
+  .groups .key { display: flex; align-items: center; gap: 10px; font-size: .88rem; margin-top: 6px; }
+  .exs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 30px; align-content: start; }
+  .ex.wide { grid-column: 1 / -1; }
+  .ex h3 { font-size: 1.14rem; }
+  .ex p { max-width: 62ch; margin-top: 4px; color: var(--soft); }
+  .ex .draw { overflow-x: auto; margin: 6px 0 4px -16px; }
+  .ex svg { display: block; max-width: none; }
+  .ex .run { display: flex; flex-wrap: wrap; gap: 2px 18px; font-size: .88rem; margin-top: 0; }
+  .ex svg path, .key path { fill: none; stroke: var(--accent); stroke-width: 2.4; }
+  .ex svg .if, .key .if { stroke-dasharray: 5 4; }
+  .ex svg .rep { fill: none; stroke: var(--edge-line); stroke-width: 1.2; stroke-dasharray: 3 4; }
+  .ex svg rect { fill: var(--card); stroke: var(--rule); }
+  .ex svg text { font: 600 12.5px var(--ui); fill: var(--ink); text-anchor: middle; }
+  .ex svg .k-decide rect, .key .k-decide rect { fill: var(--solid); stroke: none; } .ex svg .k-decide text { fill: #fff; }
+  .ex svg text.rep { fill: var(--soft); stroke: none; text-anchor: start; font-weight: 400; }
+
+  .list th, .list td { text-align: left; vertical-align: top; padding: 11px 18px 11px 0; border-top: 1px solid var(--rule); }
+  .list thead th { border-top: 0; font-weight: 400; font-size: .92rem; color: var(--soft); }
+  .list tbody th { font: 600 1.02rem/1.45 var(--title); }
+  .list th:first-child { width: 17%; }
+  .blocks .list th:nth-child(2) { width: 38%; }
+  .list .n { font-variant-numeric: tabular-nums; }
+  .sub { font-size: 1.2rem; margin: 40px 0 6px; }
+
+  .go { list-style: none; counter-reset: g; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 30px 48px; }
+  .go li:first-child { grid-row: span 2; }
+  .go li:last-child { grid-column: 1 / -1; }
+  .go li { counter-increment: g; position: relative; padding-left: 40px; min-width: 0; }
+  .go li::before { content: counter(g); position: absolute; left: 0; top: -.14em; font: 600 1.9rem var(--title); color: var(--link); }
+  .go h3 { font-size: 1.15rem; margin-bottom: 4px; }
+  .cmd { position: relative; margin-top: 12px; }
+  .cmd pre { margin: 0; background: #0e1014; color: #eceef1; border-radius: 14px; padding: 18px 20px; font: .86rem/1.65 var(--code); overflow-x: auto; }
+  .cmd button { position: absolute; right: 0; bottom: calc(100% + 8px); font-weight: 600; font-size: .85rem; background: var(--stage); border: 0; border-radius: 99px; padding: 5px 14px; cursor: pointer; }
+  .cmd button:hover { background: var(--track); }
+  .cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+  .card { background: var(--card); border-radius: var(--round); box-shadow: var(--lift); padding: 6px 22px 22px; color: var(--ink); text-decoration: none; display: block; }
+  .card img { width: 100%; height: auto; aspect-ratio: 10 / 7; object-fit: contain; } .card h3 { font-size: 1.1rem; } .card p { color: var(--soft); font-size: .94rem; margin-top: 7px; } .card:hover h3 { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .faq dt { font: 600 1.08rem/1.4 var(--title); }
+  .faq dd { margin: 4px 0 20px; max-width: 78ch; color: var(--soft); }
+
+  .need { display: grid; grid-template-columns: minmax(0, 19em) minmax(0, 1fr); gap: 26px 48px; }
+  .need ul, .limits { padding-left: 1.1em; }
+  .need li, .limits li { margin-bottom: 9px; }
+  .need li::marker, .limits li::marker { color: var(--accent); }
+  .need h3 { font-size: 1.12rem; margin-bottom: 10px; }
+  .gauge { display: grid; gap: 7px; position: relative; }
+  .axis, .bar { display: grid; grid-template-columns: 178px minmax(0, 1fr); gap: 12px; align-items: center; }
+  .axis { height: 40px; align-items: end; font-size: .82rem; color: var(--soft); }
+  .axis > div, .track { position: relative; }
+  .axis > div span { position: absolute; bottom: 4px; transform: translateX(-50%); white-space: nowrap; }
+  .axis > div span:last-child { transform: translateX(-100%); }
+  .axis em { font-style: normal; }
+  .marks { position: absolute; inset: 38px 0 0 190px; pointer-events: none; }
+  .marks i { position: absolute; top: 0; bottom: 0; border-left: 1px solid var(--rule); }
+  .bar { font-size: .95rem; cursor: pointer; min-height: 30px; }
+  .bar span:first-child { display: flex; gap: 8px; align-items: center; }
+  .bar input { width: 17px; height: 17px; margin: 0; accent-color: var(--ink); flex: none; }
+  .track { height: 16px; }
+  .fill { position: absolute; inset: 0 auto 0 0; border-radius: 0 4px 4px 0; background: var(--track); transition: width .3s ease-out; }
+  .bar:has(:checked) .fill, .total .fill { background: var(--accent); }
+  .value { position: absolute; top: 50%; transform: translateY(-50%); padding: 0 6px; margin-left: 4px; font-weight: 600; font-size: .9rem; font-variant-numeric: tabular-nums; background: var(--ground); white-space: nowrap; border-radius: 3px; }
+  .total { cursor: default; border-bottom: 1px solid var(--rule); padding-bottom: 9px; margin-bottom: 3px; font-weight: 600; }
+  .total .track { height: 22px; }
+  .verdict { font: 600 1.15rem/1.35 var(--title); margin: 14px 0 6px; min-height: 1.4em; }
+  .fine { font-size: .92rem; color: var(--soft); max-width: 76ch; }
+  footer { margin-top: 84px; background: var(--frame); color: var(--frame-soft); padding: 34px 0 44px; font-size: .92rem; }
+  footer p { max-width: 90ch; }
+
+  @media (max-width: 1180px) {
+    .scheme { grid-template-columns: var(--first) minmax(0, 1fr); gap: 0 26px; }
+    .switch { grid-row: 1 / 3; }
+    .pc { grid-column: 2; padding-top: 14px; }
+    .way { padding-bottom: 6px; }
+    .wires { display: none; }
+    .pipe { min-height: 0; }
+    .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; } .cols h4 { margin-bottom: 4px; }
+    .cols ul { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+    .node { min-height: 0; }
+    .steps ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .films { grid-template-columns: minmax(0, 1fr); }
+    .need { grid-template-columns: 1fr; }
+    .exs { grid-template-columns: minmax(0, 1fr); }
+    .more, .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .go { grid-template-columns: minmax(0, 1fr); }
+    .go li:first-child { grid-row: auto; }
+    .jump { display: none; }
+    .top #code { margin-left: auto; }
+    .tag-hub .note, .tag-cloud .note { display: none; }
+  }
+  @media (max-width: 820px) {
+    .lead, .about, .scheme, .story, .part, .shots, .gallery, .window, .window.other, .cards { grid-template-columns: minmax(0, 1fr); } .window.other img { order: 0; }
+    .lead { padding-top: 28px; }
+    .part, .gallery { padding-top: 58px; } .part-head { padding-top: 58px; }
+    .field { aspect-ratio: auto; overflow: hidden; }
+    .view { position: relative; inset: auto; width: 126%; margin-left: -1%; aspect-ratio: 812 / 400; -webkit-mask-image: linear-gradient(90deg, #000 72%, transparent 79%); mask-image: linear-gradient(90deg, #000 72%, transparent 79%); }
+    .tag, .tag-home, .tag-internet, .tag-cloud, .tag-hub, .tag-card { position: relative; inset: auto; width: auto; transform: none; text-align: left; padding: 11px 0 11px 56px; min-height: 58px; border-top: 1px solid var(--rule); }
+    .tag .note { display: block !important; }
+    .tag .lever { left: 0; right: auto; top: 14px; }
+    .count { position: absolute; right: 0; top: 7px; } .count button { width: 40px; height: 40px; }
+    .tag-hub, .tag-card { padding-left: 0; }
+    .about { padding: 18px 20px 20px; }
+    .scheme, .story { padding-right: 0; gap: 0; }
+    .switch { grid-row: auto; } .pc { grid-column: auto; padding: 8px 18px 22px; } .way { padding: 20px 18px 14px; }
+    .story { padding: 0; } .sent { margin: 0; } .steps { padding: 0 18px 22px; }
+    .cols { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .cols ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 8px; }
+    .node { padding: 5px 0; }
+    .node:not(.on) span { display: none; }
+    .node.on { grid-column: 1 / -1; padding: 8px 12px 9px; }
+    .steps ol { grid-template-columns: minmax(0, 1fr); }
+    .shots > img { max-width: 240px; }
+    .more { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 82%; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; margin-right: calc(-1 * var(--edge)); padding: 0 var(--edge) 22px 0; }
+    .more figure { scroll-snap-align: start; }
+    .go li { padding-left: 32px; }
+    .cmd button { position: static; display: block; margin: 0 0 8px auto; }
+    .list thead { position: absolute; clip-path: inset(50%); height: 1px; overflow: hidden; }
+    .list tr { display: grid; border-top: 1px solid var(--rule); padding: 11px 0; }
+    .list tbody th:first-child { width: auto; border: 0; padding: 0 0 2px; font-size: 1.08rem; }
+    .list td { border: 0; padding: 2px 0; display: grid; grid-template-columns: 7.5em minmax(0, 1fr); gap: 10px; }
+    .blocks .list td:nth-child(2) { display: block; }
+    .blocks .list td:nth-child(2)::before, .list td:empty { display: none; }
+    .list td::before { content: attr(data-c); color: var(--soft); }
+    .groups { position: static; }
+    .starts { grid-template-columns: minmax(0, 1fr); }
+    .starts dt { padding-bottom: 0; }
+    .starts dd { border-top: 0; padding-top: 2px; }
+    .compare thead { position: absolute; clip-path: inset(50%); height: 1px; overflow: hidden; }
+    .compare tr { display: flex; flex-direction: column; border-top: 1px solid var(--rule); padding: 12px 0; }
+    .compare tbody th { width: auto; border: 0; padding: 0 0 6px; font: 600 1.05rem var(--title); color: var(--ink); }
+    .compare td { border: 0; padding: 4px 0; display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: 10px; }
+    .compare td::before { content: attr(data-c); font-weight: 400; color: var(--soft); }
+    .compare .ours, .compare tbody tr:last-child .ours { order: 1; padding: 8px 12px; margin: 4px -12px 0; border-radius: 10px; }
+    .axis, .bar { grid-template-columns: 128px minmax(0, 1fr); gap: 8px; }
+    .marks { left: 136px; }
+    .bar { font-size: .88rem; }
+    .axis em { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .wires.draw path { animation: none; } .fill, .lever::after { transition: none; } }
+  .js #still { visibility: hidden; } .js .about:not(.now) { display: none; } .about + .about { margin-top: 12px; } .js .about { margin-top: 20px; }
+  html:not(.js) :is(.lever, .count) { display: none; }
+  /* ---------- the guides: the same page, made for reading */
+  .guide .top .brand { font-size: 1rem; }
+  .crumbs ol { list-style: none; margin: 0; padding: 26px 0 0; display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: .9rem; color: var(--soft); }
+  .crumbs li + li::before { content: "/"; margin-right: 10px; color: var(--edge-line); } .crumbs a { color: var(--soft); }
+  .guide-head { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 20px 56px; align-items: center; padding: 18px 0 26px; }
+  .guide-head h1 { font-size: clamp(2rem, 3.9vw, 3.3rem); line-height: 1.07; letter-spacing: -.026em; text-wrap: balance; }
+  .guide-head img { width: 100%; height: auto; }
+  .intro { font-size: 1.14rem; color: var(--ink); margin: 18px 0 12px; max-width: 58ch; }
+  .guide-body { display: grid; grid-template-columns: var(--first) minmax(0, 1fr); gap: 18px 44px; border-top: 1px solid var(--rule); padding-top: 34px; }
+  .toc { align-self: start; position: sticky; top: 24px; font-size: .95rem; }
+  .toc h2 { font-size: .95rem; margin-bottom: 8px; letter-spacing: 0; }
+  .toc ol { list-style: none; margin: 0 0 0 -12px; padding: 0; } .toc a { display: block; padding: 6px 12px; border-radius: 8px; color: var(--soft); text-decoration: none; line-height: 1.35; }
+  .toc a:hover { background: var(--stage); color: var(--ink); }
+  article { min-width: 0; }
+  article h2 { font-size: clamp(1.45rem, 2vw, 1.8rem); letter-spacing: -.02em; margin: 56px 0 14px; text-wrap: balance; scroll-margin-top: 16px; } article h2:first-child { margin-top: 0; }
+  article h3 { font-size: 1.12rem; margin: 26px 0 8px; }
+  article > p, article > ul, article > ol { max-width: 74ch; margin: 0 0 16px; }
+  article ul, article ol { padding-left: 1.3em; } article li { margin-bottom: 8px; } article li::marker { color: var(--link); font-weight: 600; }
+  article code { background: var(--stage); border-radius: 6px; padding: 2px 6px; overflow-wrap: anywhere; }
+  article .fine { margin-top: -4px; } article .fine code { font-size: .92em; }
+  article .cmd { margin: 14px 0 22px; max-width: 860px; } article .cmd pre { font-size: .84rem; } article .cmd button { bottom: auto; top: 10px; right: 10px; background: #282b31; color: #eceef1; } article .cmd button:hover { background: #363a42; }
+  article .list { font-size: .95rem; } article .list th:first-child { width: 17%; } article .list tbody th { font-size: .98rem; }
+  article .sets th:first-child { width: 48%; }
+  .shot-wide { width: 100%; max-width: 880px; height: auto; border-radius: 12px; box-shadow: var(--lift); margin: 8px 0 18px; }
+  article .scroll { margin: 14px 0 24px; } article .draw { overflow-x: auto; margin: 10px 0 14px -16px; }
+  article .draw svg { display: block; max-width: none; }
+  .guide .draw svg path { fill: none; stroke: var(--accent); stroke-width: 2.4; } .guide .draw svg .if { stroke-dasharray: 5 4; } .guide .draw svg .rep { fill: none; stroke: var(--edge-line); stroke-width: 1.2; stroke-dasharray: 3 4; }
+  .guide .draw svg rect { fill: var(--card); stroke: var(--rule); } .guide .draw svg text { font: 600 12.5px var(--ui); fill: var(--ink); text-anchor: middle; }
+  .guide .draw svg .k-decide rect { fill: var(--solid); stroke: none; } .guide .draw svg .k-decide text { fill: #fff; } .guide .draw svg text.rep { fill: var(--soft); stroke: none; text-anchor: start; font-weight: 400; }
+  .pick { margin: 0 0 18px; } .pick dt { font: 600 1.05rem/1.4 var(--title); padding-top: 13px; border-top: 1px solid var(--rule); } .pick dd { margin: 3px 0 14px; max-width: 74ch; color: var(--soft); }
+  .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin: 6px 0 20px; } .two > div { background: var(--card); border-radius: var(--round); box-shadow: var(--lift); padding: 20px 24px 14px; } .two h3 { margin: 0 0 10px; }
+  .film-still img { width: 100%; max-width: 880px; height: auto; border-radius: var(--round); margin: 6px 0 12px; }
+  article .gauge { max-width: 860px; margin-top: 8px; }
+  .others { padding-top: 76px; } .others h2 { font-size: 1.5rem; margin-bottom: 18px; }
+  .guide .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  @media (max-width: 1180px) { .guide-body { grid-template-columns: minmax(0, 1fr); } .toc { position: static; } .toc ol { display: flex; flex-wrap: wrap; } }
+  @media (max-width: 820px) {
+    .guide-head, .two { grid-template-columns: minmax(0, 1fr); } .guide-head { padding-top: 14px; } .guide-head img { max-width: 420px; }
+    .guide .cards { grid-template-columns: minmax(0, 1fr); } .crumbs li:last-child { display: none; }
+    .toc ol { display: block; } article .list td { grid-template-columns: 7.5em minmax(0, 1fr); } article .list th:first-child, article .sets th:first-child { width: auto; } article h2 { margin-top: 44px; }
+    article .cmd button { position: static; margin: 0 0 8px auto; }
+  }
+</style>
+</head>
+<body class="guide">
+<header class="bar-top">
+  <div class="wrap top">
+    <svg viewBox="0 0 256 256" aria-hidden="true"><rect x="4" y="4" width="248" height="248" rx="50" fill="#1e4e8c"/><path d="M56 144a72 72 0 0 1 144 0" fill="none" stroke="#f2f4f0" stroke-width="14" stroke-linecap="round"/><path d="m128 144 33.4-39.8" stroke="#f2f4f0" stroke-width="12" stroke-linecap="round"/><circle cx="161.4" cy="104.2" r="13" fill="#e0a63a"/><circle cx="128" cy="144" r="13" fill="#f2f4f0"/></svg>
+    <a class="brand" href="../../../it/"><b>HomeDecideck</b></a>
+    <nav class="jump" aria-label="Pagina principale"><a href="../../../it/#see">Al lavoro</a><a href="../../../it/#examples">Esempi</a><a href="../../../it/#guides">Guide</a><a href="../../../it/#need">Che cosa serve</a><a href="../../../it/#start">Inizia</a></nav>
+    <a id="code" href="https://github.com/giusedobiz/HomeDecideck">GitHub</a>
+    <div class="langs"><a href="../../../guides/gpu-memory-local-ai/" hreflang="en" lang="en" data-lang="en">EN</a><a href="../../../it/guide/memoria-gpu-ai-locale/" hreflang="it" lang="it" data-lang="it" aria-current="page">IT</a></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <nav class="crumbs" aria-label="Sei qui"><ol><li><a href="../../../it/">HomeDecideck</a></li><li><a href="../../../it/#guides">Guide</a></li><li aria-current="page">Quanta memoria GPU serve ai modelli AI locali?</li></ol></nav>
+  <div class="guide-head">
+    <div><h1>Quanta memoria GPU serve ai modelli AI locali?</h1>
+      <p class="intro">Dipende da che cosa fanno: un modello che trova gli oggetti in una foto occupa meno di 1 GB, uno che costruisce un oggetto 3D ne occupa 15. Questi sono numeri misurati su una scheda vera, e come usarli per capire che cosa ci sta sulla tua.</p>
+      <p class="fine"><time datetime="2026-12-28">Verificata il 28 dicembre 2026</time>. Noi facciamo HomeDecideck, uno degli strumenti nominati qui.</p></div>
+    <img src="../../../images/3d/guide-memory.webp" width="1000" height="660" fetchpriority="high" alt="Una scheda grafica con sette modelli sopra: la lunghezza di ognuno è la memoria che occupa, e dei segni color ottone mostrano dove finiscono 8, 12, 16 e 24 GB">
+  </div>
+  <div class="guide-body">
+    <nav class="toc" aria-labelledby="toc"><h2 id="toc">In questa pagina</h2><ol><li><a href="#short">La risposta breve</a></li><li><a href="#measured">Quello che abbiamo misurato</a></li><li><a href="#together">Che cosa ci sta insieme</a></li><li><a href="#llm">E un modello linguistico?</a></li><li><a href="#smaller">Leggere questi numeri per una scheda più piccola</a></li><li><a href="#full">Quando non ci sta</a></li><li><a href="#measure">Misura il tuo</a></li><li><a href="#questions">Domande</a></li></ol></nav>
+    <article>
+<h2 id="short">La risposta breve</h2>
+<ul>
+<li><b>I modelli che guardano le foto</b> occupano poco: da 0,6 a 2 GB ciascuno.</li>
+<li><b>Un decision model piccolo</b> occupa circa 5 GB.</li>
+<li><b>Voce dal vivo, musica e 3D</b> occupano da 9 a 15 GB ciascuno.</li>
+<li><b>Un modello linguistico</b> occupa più o meno il peso del suo file, più lo spazio per il testo che sta leggendo. Lo scegli in base a quello che resta.</li>
+</ul>
+<p>E non devono stare caricati insieme: su una scheda più piccola li usi uno dopo l'altro, e aspetti che si diano il cambio.</p>
+
+<h2 id="measured">Quello che abbiamo misurato</h2>
+<p>Una scheda sola: una NVIDIA RTX 5090 da 32 GB, su Windows 11. <b>Nessun'altra scheda è stata provata.</b> Per musica, 3D e attività cerebrale è il picco mentre lavorano. Il decision model è d1-3B di Liquid AI, nella versione Q4, con le impostazioni automatiche del nostro programma.</p>
+<div class="scroll" tabindex="0"><table class="list"><thead><tr><th scope="col">Blocco</th><th scope="col">Modello e lavoro</th><th scope="col">Memoria grafica</th></tr></thead><tbody>
+<tr><th scope="row">Rileva</th><td data-c="Modello e lavoro"><span>OmDet-Turbo: trova gli oggetti che scrivi</span></td><td data-c="Memoria grafica"><span>0,6 GB</span></td></tr>
+<tr><th scope="row">Classifica</th><td data-c="Modello e lavoro"><span>SigLIP 2 base: dice quale etichetta va bene per una foto</span></td><td data-c="Memoria grafica"><span>0,8 GB</span></td></tr>
+<tr><th scope="row">Previsione</th><td data-c="Modello e lavoro"><span>Timestral 209M: i prossimi valori di una serie</span></td><td data-c="Memoria grafica"><span>0,9 GB</span></td></tr>
+<tr><th scope="row">Maschera</th><td data-c="Modello e lavoro"><span>BiRefNet: toglie lo sfondo</span></td><td data-c="Memoria grafica"><span>1,7 GB</span></td></tr>
+<tr><th scope="row">Profondità</th><td data-c="Modello e lavoro"><span>Depth Anything V2 Metric Large: distanza in metri</span></td><td data-c="Memoria grafica"><span>2,0 GB</span></td></tr>
+<tr><th scope="row">Decisioni</th><td data-c="Modello e lavoro"><span>Liquid AI d1-3B, Q4: risponde con probabilità</span></td><td data-c="Memoria grafica"><span>5,1 GB</span></td></tr>
+<tr><th scope="row">Voce</th><td data-c="Modello e lavoro"><span>Voxtral Mini 4B Realtime: scrive mentre parli</span></td><td data-c="Memoria grafica"><span>8,7 GB</span></td></tr>
+<tr><th scope="row">Musica</th><td data-c="Modello e lavoro"><span>YuE2-3B: canzoni cantate, al picco</span></td><td data-c="Memoria grafica"><span>11,7 GB</span></td></tr>
+<tr><th scope="row">Attività cerebrale</th><td data-c="Modello e lavoro"><span>TRIBE v2: attività cerebrale prevista, al picco</span></td><td data-c="Memoria grafica"><span>14,3 GB</span></td></tr>
+<tr><th scope="row">Testo→3D</th><td data-c="Modello e lavoro"><span>TRELLIS-text xlarge: un oggetto 3D da una frase, al picco</span></td><td data-c="Memoria grafica"><span>15,1 GB</span></td></tr>
+</tbody></table></div>
+<p>I nomi sono quelli dei blocchi di <a href="../../../it/#blocks">HomeDecideck</a>, il programma che facciamo noi, ma i modelli sono pubblici e altrove occupano più o meno lo stesso: contano anche il programma che li fa girare e le sue impostazioni.</p>
+
+<h2 id="together">Che cosa ci sta insieme</h2>
+<p>Spunta quelli che vuoi pronti nello stesso momento. Un gigabyte resta a Windows e allo schermo.</p>
+<div class="gauge" id="gauge" role="group" aria-labelledby="together"></div>
+<p class="verdict" id="verdict" aria-live="polite"></p>
+<div class="scroll" tabindex="0"><table class="list sets"><thead><tr><th scope="col">Pronti nello stesso momento</th><th scope="col">Insieme</th><th scope="col">Scheda, sulla carta</th></tr></thead><tbody>
+<tr><th scope="row">Decisioni</th><td data-c="Insieme"><span>5,1 GB</span></td><td data-c="Scheda, sulla carta"><span>8 GB</span></td></tr>
+<tr><th scope="row">Rileva, Maschera, Classifica, Profondità</th><td data-c="Insieme"><span>5,1 GB</span></td><td data-c="Scheda, sulla carta"><span>8 GB</span></td></tr>
+<tr><th scope="row">Decisioni, Rileva, Classifica</th><td data-c="Insieme"><span>6,5 GB</span></td><td data-c="Scheda, sulla carta"><span>8 GB</span></td></tr>
+<tr><th scope="row">Decisioni, Rileva, Maschera, Classifica, Profondità</th><td data-c="Insieme"><span>10,2 GB</span></td><td data-c="Scheda, sulla carta"><span>12 GB</span></td></tr>
+<tr><th scope="row">Decisioni, Voce</th><td data-c="Insieme"><span>13,8 GB</span></td><td data-c="Scheda, sulla carta"><span>16 GB</span></td></tr>
+<tr><th scope="row">Musica</th><td data-c="Insieme"><span>11,7 GB</span></td><td data-c="Scheda, sulla carta"><span>16 GB</span></td></tr>
+<tr><th scope="row">Testo→3D</th><td data-c="Insieme"><span>15,1 GB</span></td><td data-c="Scheda, sulla carta"><span>24 GB</span></td></tr>
+<tr><th scope="row">Decisioni, Voce, Rileva, Maschera, Classifica, Profondità, Previsione</th><td data-c="Insieme"><span>19,8 GB</span></td><td data-c="Scheda, sulla carta"><span>24 GB</span></td></tr>
+</tbody></table></div>
+<p class="fine">Sono somme dei numeri qui sopra, non prove su quelle schede. Il modello linguistico che scrive non è contato, perché lo scegli tu.</p>
+
+<h2 id="llm">E un modello linguistico?</h2>
+<p>Il peso del file è una buona prima stima. Moltiplica i miliardi di parametri per i bit della versione che scarichi, e dividi per 8:</p>
+<ul>
+<li>8 miliardi a 8 bit: circa 8 GB. A 4 bit e mezzo, cioè quello a cui arrivano le versioni Q4: circa 4,5 GB.</li>
+<li>40 miliardi in Q4: circa 22 GB sulla carta. Quello che usiamo noi, Flint 40B in Q4_K_M, occupa circa 24 GB.</li>
+</ul>
+<p>La differenza è il contesto: il testo che il modello tiene a mente. Più è lungo, o più richieste arrivano insieme, più ne serve. Lo stesso per leggere le immagini.</p>
+<p>LM Studio te lo può dire prima di caricare, con le impostazioni che scegli:</p>
+<div class="cmd"><button type="button" data-copy="code1" hidden>Copia</button><pre id="code1">lms load --estimate-only il-tuo-modello --context-length 8192</pre></div>
+
+<h2 id="smaller">Leggere questi numeri per una scheda più piccola</h2>
+<ul>
+<li><b>8 GB:</b> sulla carta ci sta un decision model piccolo, oppure tutti i modelli per le foto insieme, non le due cose con un po' di margine.</li>
+<li><b>12 GB:</b> foto e decisioni insieme. La voce da sola. Il testo in 3D no.</li>
+<li><b>16 GB:</b> voce e decisioni insieme, oppure la musica. Il testo in 3D è al limite: 15,1 GB di picco non lasciano quasi niente.</li>
+<li><b>24 GB:</b> ognuno di questi blocchi, uno alla volta, e quasi tutte le coppie.</li>
+</ul>
+<p>Questa è aritmetica, non esperienza. Una scheda più piccola di solito è anche più lenta, e un driver, un secondo schermo o un gioco aperto si prendono la loro parte. Le schede AMD e Intel non sono state provate per niente.</p>
+
+<h2 id="full">Quando non ci sta</h2>
+<ul>
+<li><b>Uno alla volta.</b> LM Studio e il nostro programma liberano un modello per fare posto a un altro. Funziona, ma ogni cambio costa secondi.</li>
+<li><b>Una versione più leggera.</b> Q4 al posto di Q8 occupa circa la metà. Per le decisioni confronta le risposte sui tuoi casi prima di tenerla.</li>
+<li><b>Meno contesto.</b> Se i tuoi testi sono corti, 8.192 token o meno bastano, e la memoria scende.</li>
+<li><b>Una parte nella memoria normale.</b> LM Studio può tenere alcuni strati fuori dalla scheda grafica. Diventa molto più lento, ma gira.</li>
+</ul>
+
+<h2 id="measure">Misura il tuo</h2>
+<p>Guarda la memoria prima e dopo aver caricato un modello, e di nuovo mentre lavora. La differenza è quello che occupa sul tuo PC, che è l'unico numero che conta per te.</p>
+<div class="cmd"><button type="button" data-copy="code2" hidden>Copia</button><pre id="code2">nvidia-smi --query-gpu=name,memory.used,memory.total --format=csv</pre></div>
+<p>In Gestione attività è sotto Prestazioni, GPU, Memoria GPU dedicata.</p>
+<p><b>Hai provato su un'altra scheda?</b> <a href="https://github.com/giusedobiz/HomeDecideck/issues/new?template=card.yml">Scrivici quale e com'è andata</a>, anche se non ha funzionato. È la cosa più utile che puoi fare: questi numeri vengono da una scheda sola, e con la tua questa pagina migliora per tutti.</p>
+
+<h2 id="questions">Domande</h2>
+<dl class="faq">
+<dt>8 GB di memoria grafica bastano per l'AI locale?</dt><dd>Per cominciare, sulla carta sì: un decision model piccolo occupa circa 5 GB, e i modelli per le foto da 0,6 a 2 GB. Per voce dal vivo, musica o 3D no.</dd>
+<dt>Se lo uso meno, un modello occupa meno memoria?</dt><dd>No. Una volta caricato occupa lo stesso, che lavori o no. Liberalo per riavere la memoria.</dd>
+<dt>La memoria del PC è la stessa cosa?</dt><dd>No. I modelli sono veloci perché stanno nella memoria della scheda grafica. Quella normale ne può tenere una parte, a una velocità molto più bassa.</dd>
+</dl>
+
+<h2 id="sources">Fonti</h2>
+<p>Le misure sono nostre, dal <a href="https://github.com/giusedobiz/HomeDecideck/blob/main/README.it.md#modelli-usati-e-provati">README del progetto</a>, lette con PyTorch o <code>nvidia-smi</code> a ottobre e novembre 2026; quella del decision model dal programma stesso, quando lo carica. La stima prima del caricamento è nella <a href="https://lmstudio.ai/docs/cli/local-models/load">documentazione di LM Studio</a>, letta il 28 dicembre 2026.</p>
+
+    </article>
+  </div>
+  <section class="others" aria-labelledby="others"><h2 id="others">Le altre guide</h2><div class="cards"><a class="card" href="../../../it/guide/decision-model-lm-studio/"><img src="../../../images/3d/guide-decide.webp" width="1000" height="700" loading="lazy" alt=""><h3>Che cos'è un decision model e come usarlo in LM Studio</h3><p>Probabilità al posto di un testo: sì o no, una scelta, un punteggio. Quando batte un modello linguistico, quando no, e la richiesta per provarlo subito.</p></a><a class="card" href="../../../it/guide/lm-studio-dal-telefono/"><img src="../../../images/3d/guide-reach.webp" width="1000" height="700" loading="lazy" alt=""><h3>Usare LM Studio dal telefono, in casa e fuori</h3><p>L'app di LM Studio, la rete di casa, una rete privata, un tunnel, una pagina nel browser. Chi può leggere quello che mandi, e i passaggi di ognuna.</p></a><a class="card" href="../../../it/guide/automazioni-ai-locale-senza-codice/"><img src="../../../images/3d/guide-chain.webp" width="1000" height="720" loading="lazy" alt=""><h3>Automazioni con modelli AI locali, senza codice</h3><p>Email, foto e voce: tre esempi completi, che cosa resta sul tuo PC, e quando conviene scegliere n8n, Node-RED o Langflow.</p></a></div></section>
+</main>
+
+<footer><div class="wrap"><p>Software libero con licenza MIT. Progetto indipendente, non affiliato a LM Studio né agli altri prodotti nominati qui. Nomi e marchi sono dei rispettivi proprietari.</p></div></footer>
+
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const MEMORY = [["detect", .6], ["classify", .8], ["forecast", .9], ["mask", 1.7], ["depth", 2], ["dec", 5.1], ["speech", 8.7], ["music", 11.7], ["brain", 14.3], ["obj", 15.1]];
+const CARDS = [8, 12, 16, 24, 32];
+const NAMES = {"detect": {"en": "Detect", "it": "Rileva"}, "classify": {"en": "Classify", "it": "Classifica"}, "forecast": {"en": "Forecast", "it": "Previsione"}, "mask": {"en": "Mask", "it": "Maschera"}, "depth": {"en": "Depth", "it": "Profondità"}, "dec": {"en": "Decide", "it": "Decisioni"}, "speech": {"en": "Speech", "it": "Voce"}, "music": {"en": "Music", "it": "Musica"}, "brain": {"en": "Brain activity", "it": "Attività cerebrale"}, "obj": {"en": "Text to 3D", "it": "Testo→3D"}};
+const make = (tag, props = {}, ...kids) => { const x = Object.assign(document.createElement(tag), props); x.append(...kids); return x; };
+
+const lang = document.documentElement.lang;  // the two languages are two pages, made by sito.py
+const say = (pair) => pair[lang === "it" ? 1 : 0];
+const gb = (n) => `${n.toLocaleString(lang === "it" ? "it-IT" : "en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1, useGrouping: false })} GB`;
+
+// ---------- the gauge of the memory
+const shown = $("gauge"), marks = make("div", { className: "marks", ariaHidden: "true" });
+const track = () => make("div", { className: "track" }, make("span", { className: "fill" }), make("span", { className: "value" }));
+const axis = make("div", { className: "axis" }, make("span"), make("div", { ariaHidden: "true" }));
+const sum = make("div", { className: "bar total" }, make("span"), track());
+for (const c of CARDS) { const i = make("i"); i.style.left = `${c / 32 * 100}%`; marks.append(i); const s = make("span"); s.style.left = `${c / 32 * 100}%`; axis.lastChild.append(s); }
+shown.append(marks, axis, sum);
+for (const [id] of MEMORY) {
+  const input = make("input", { type: "checkbox", value: id });
+  input.addEventListener("change", gauge);
+  shown.append(make("label", { className: "bar" }, make("span", {}, input, make("span")), track()));
+}
+function bar(row, n, most = 32) {
+  const [fill, value] = row.querySelector(".track").children, w = Math.min(n, most) / most * 100;
+  fill.style.width = `${w}%`; value.textContent = gb(n);
+  value.style.left = w > 82 ? "auto" : `${w}%`; value.style.right = w > 82 ? "0" : "auto";
+}
+function gauge() {
+  [...axis.lastChild.children].forEach((s, i) => { s.innerHTML = i ? CARDS[i] : say(["8<em> GB card</em>", "<em>scheda da </em>8"]); });
+  axis.lastChild.lastChild.textContent = "32 GB";
+  let n = 0;
+  for (const row of shown.querySelectorAll("label")) {
+    const input = row.querySelector("input"), size = MEMORY.find(([m]) => m === input.value)[1];
+    row.querySelector("input + span").textContent = NAMES[input.value][lang] + (input.value === "dec" ? " (d1-3B)" : "");
+    if (input.checked) n += size;
+    bar(row, size);
+  }
+  sum.firstChild.textContent = say(["Together", "Insieme"]); bar(sum, n);
+  const card = CARDS.find((c) => c >= n + 1);  // about 1 GB left for Windows
+  $("verdict").textContent = !n ? say(["Nothing ticked: flows, CSV, HTTP, Browser and Python work without a block on the card.", "Niente spuntato: flussi, CSV, HTTP, Browser e Python funzionano senza blocchi sulla scheda."])
+    : card ? say([`A ${card} GB card should be enough.`, `Dovrebbe bastare una scheda da ${card} GB.`])
+      : say(["More than 32 GB: use them one after the other.", "Più di 32 GB: usali uno dopo l'altro."]);
+}
+for (const x of shown.querySelectorAll("input")) x.checked = x.value === "dec";
+gauge();
+}
+// the buttons that copy, and the language chosen by hand
+for (const b of document.querySelectorAll("[data-copy]")) {
+  const said = b.textContent;
+  b.hidden = !navigator.clipboard;
+  b.addEventListener("click", async () => { await navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent); b.textContent = document.documentElement.lang === "it" ? "Copiato" : "Copied"; setTimeout(() => { b.textContent = said; }, 1600); });
+}
+for (const x of document.querySelectorAll("[data-lang]")) x.addEventListener("click", () => { try { localStorage.setItem("lang", x.dataset.lang); } catch { /* private window */ } });
+</script>
+</body>
+</html>

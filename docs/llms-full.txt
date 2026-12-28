@@ -4,7 +4,7 @@
 
 A free, self-hosted, no-code canvas for local LLMs and decision models in LM Studio, with vision, speech, music, 3D and forecasts.<br>Draw a flow, run it on your graphics card, start it from your phone: end-to-end encrypted.
 
-**[See on one page what it does](https://giusedobiz.github.io/HomeDecideck/)** · [Quick start](#quick-start) · [See it work](#see-it-work) · [What you can build](#what-you-can-build) · [Models and numbers](#models-used-and-tested) · [Security](#security) · [Discussions](https://github.com/giusedobiz/HomeDecideck/discussions) · [Italiano](README.it.md)
+**[See on one page what it does](https://giusedobiz.github.io/HomeDecideck/)** · [Quick start](#quick-start) · [See it work](#see-it-work) · [What you can build](#what-you-can-build) · [Guides](#guides) · [Models and numbers](#models-used-and-tested) · [Security](#security) · [Discussions](https://github.com/giusedobiz/HomeDecideck/discussions) · [Italiano](README.it.md)
 
 > [!NOTE]
 > Unofficial project. It is not affiliated with, endorsed by or sponsored by LM Studio. It drives LM Studio from the outside, through its command line tool and its local server.
@@ -104,6 +104,15 @@ You talk, pause, and hear the answer; it goes on until you hang up. *(`call_swit
 
 **What is in front of the camera.** `video, one frame per second → Depth → decision on the depth map: obstacle? free space where? → an LLM tells the story of the whole video`<br>
 Two frames are processed at a time; frames with an obstacle are saved in a CSV. *(`depth_video`)*
+
+## Guides
+
+Four questions, answered also for those who will never install this program.
+
+- **[What is a decision model, and how to use it in LM Studio](https://giusedobiz.github.io/HomeDecideck/guides/decision-models-lm-studio/)**. Probabilities instead of text: yes or no, a choice, a score. When it beats a language model, when it does not, and the request to try it now.
+- **[Use LM Studio from your phone, at home and away](https://giusedobiz.github.io/HomeDecideck/guides/lm-studio-from-phone/)**. LM Studio's own app, the home network, a private network, a tunnel, a page in the browser. Who can read what you send, and the steps for each.
+- **[Automate with local AI models, without writing code](https://giusedobiz.github.io/HomeDecideck/guides/local-ai-automations-no-code/)**. Email, photos and voice: three complete examples, what stays on your PC, and when n8n, Node-RED or Langflow are the better choice.
+- **[How much GPU memory do local AI models need?](https://giusedobiz.github.io/HomeDecideck/guides/gpu-memory-local-ai/)**. Numbers measured on one card, what fits together, how to read them for a smaller one, and how to measure yours.
 
 ## Why it exists
 
@@ -563,3 +572,544 @@ In `/v1/systemone` the yes/no is called `noul` (in the Python client it is `pred
 | `error` event of a flow | the message says which block has a problem |
 
 If the server does not answer at all, Internet access is off or the address has changed: ask the owner for the new one.
+
+---
+
+# What is a decision model, and how to use it in LM Studio
+
+It reads a text, some JSON or a picture and gives a probability to the answers you allow. It does not write: it decides. Here is what it is good for, what it is not, and the request to send to LM Studio to try one in five minutes.
+
+Page: https://giusedobiz.github.io/HomeDecideck/guides/decision-models-lm-studio/. Checked on 28 December 2026.
+
+## What it is
+
+A decision model reads something and scores the answers you allow. You give it a text, some JSON or a picture, a question and the possible answers. It does not write a sentence: it gives a probability to each answer, and your program reads the numbers.
+
+“Is this customer asking for a refund?” becomes **0.97**. A rule can act on that: above 0.9 open the case, between 0.5 and 0.9 show it to a person, below do nothing. This is the difference that matters. A language model asked the same thing writes a text, and a text has to be interpreted.
+
+You will also find them under the name System One models, from Jev, the model by TypeSafe AI that introduced it. [Hugging Face](https://huggingface.co/blog/decision) uses the name decision models and tags them on its hub.
+
+## The three questions it answers
+
+| Question | You give | You get | Example |
+
+| Yes or no | A statement or a question | The probability of yes, from 0 to 1 | Does the customer ask for a refund? 0.97 |
+
+| Choice | A list of options, with a short description of each | The most likely option, and a probability for every one | Which team? billing, 0.94 |
+
+| Score | Levels in order, from the lowest | A number along the scale, decimals included | How urgent, from 0 low to 2 high? 1.7 |
+
+You can ask several questions about the same text in one request. It is worth it: with Liquid AI's d1 we measured about 49 ms for one question and about 75 ms for three.
+
+A drawing with example data: a decision model gives three answers, and a rule decides what comes next.
+
+## Use one in LM Studio, step by step
+
+LM Studio serves decision models at two addresses. [`/v1/systemone`](https://lmstudio.ai/docs/developer/jev-compat/systemone) follows the format of Jev, which llama.cpp, Ollama and Transformers use too. [`/v1/decisions`](https://lmstudio.ai/docs/developer/openai-compat/decisions) follows OpenAI's. You need nothing else to try.
+
+- **Download one.** Not every model can do it: it has to be a decision model. On Hugging Face they carry the [decision-model tag](https://huggingface.co/models?other=decision-model&sort=trending); for LM Studio on Windows look for a GGUF file. A 2B or 3B one is enough to start.
+
+- **Load it** as you load any model, and start the server from the Developer page.
+
+- **Ask.** This is the whole request. A yes or no question is called `noul` here.
+
+```
+curl http://localhost:1234/v1/systemone -H "Content-Type: application/json" -d '{
+  "model": "your-decision-model",
+  "state": "You charged me twice, and it is the third time it happens!",
+  "questions": {
+    "angry": {"type": "noul", "instructions": "Is the customer angry?"},
+    "department": {"type": "choice", "instructions": "Who takes care of it?",
+                   "criteria": {"billing": "payments and refunds", "technical": "faults"}},
+    "urgency": {"type": "score", "instructions": "How urgent is it?",
+                "criteria": ["low", "medium", "high"]}
+  }
+}'
+```
+
+And this is the answer, shortened. The numbers are an example.
+
+```
+{
+  "answers": {
+    "angry": {"type": "noul", "noul": 0.86},
+    "department": {"type": "choice", "choice": "billing", "confidence": 0.94,
+                   "probabilities": {"billing": 0.97, "technical": 0.03}},
+    "urgency": {"type": "score", "score": 1.7,
+                "probabilities": {"0": 0.02, "1": 0.26, "2": 0.72}}
+  }
+}
+```
+
+The quotes of that command are for Git Bash, macOS and Linux. On Windows this Python does the same, with nothing to install:
+
+```
+import json, urllib.request
+
+ask = {
+    "model": "your-decision-model",
+    "state": "You charged me twice, and it is the third time it happens!",
+    "questions": {"angry": {"type": "noul", "instructions": "Is the customer angry?"}},
+}
+request = urllib.request.Request("http://localhost:1234/v1/systemone",
+                                 json.dumps(ask).encode(), {"Content-Type": "application/json"})
+print(json.load(urllib.request.urlopen(request))["answers"]["angry"]["noul"])
+```
+
+If you get an error about the model, check that the one you loaded is a decision model: `/api/v1/models` lists it with `"type": "decision"`. A chat model does not answer here.
+
+## When it beats a language model, and when it does not
+
+### Use a decision model
+
+- You know the possible answers before you ask: sort, filter, route, moderate, grade.
+
+- Something has to happen by itself after the answer, and you need a threshold.
+
+- There are many items: rows of a file, messages, frames of a video.
+
+- You want every answer in a form that cannot be wrong: it is always one of yours.
+
+### Use a language model
+
+- The answer has to be written: a reply, a summary, a translation.
+
+- You have to pull out a value you do not know, such as a name or an amount.
+
+- You need to know why. A decision model gives no reasons.
+
+- It takes several steps, or a calculation.
+
+They work well together. The decision model reads everything and is fast; the language model writes only when it is worth it. In the [examples of automations](https://giusedobiz.github.io/HomeDecideck/guides/local-ai-automations-no-code/) this is the most common shape.
+
+And sometimes neither: if a keyword or a formula is enough, use that. It costs nothing and never changes its mind.
+
+## Write questions that work
+
+- **One thing at a time.** “Is it urgent and about billing?” is two questions. Ask two: they go in the same request.
+
+- **Describe the options.** “technical” alone is vague; “technical: the service does not work” is not.
+
+- **Leave a way out.** A choice always picks something. Add “none of these”, or ask first if the message belongs to the topic at all.
+
+- **Put the facts in the text.** The model does not know your customer or your rules. If the plan matters, write it in the input.
+
+- **Few levels, well named.** Low, medium, high works better than a scale from 1 to 10 that nobody described.
+
+## How much to trust the number
+
+0.97 is how the model shares its belief among the answers you allowed. It is not a promise that it is right 97 times out of 100, and two models give different numbers for the same text. So the threshold is yours to find:
+
+- Take 50 or 100 real cases and write the right answer beside each.
+
+- Run them, and see from which number up the mistakes become few enough for you.
+
+- Send the ones in the middle to a person. When you change model, do it again.
+
+For a choice there is also a `confidence`: it compares the winner with pure chance, so 0 means that every option is equally likely.
+
+## The ones we tried, with their times
+
+All on one PC, with an NVIDIA RTX 5090. These are times of real use between 23 and 26 December 2026, many requests at once: **not a benchmark**, and on another card they will be different.
+
+The errors in brackets are requests that failed, not wrong answers: we did not measure which one is right more often. In LM Studio we also used Cloudflare's Clef 27B and span-02 during development. d1-3B reads images too. For how much memory they take, see [how much GPU memory local models need](https://giusedobiz.github.io/HomeDecideck/guides/gpu-memory-local-ai/).
+
+## The same idea outside LM Studio
+
+- [Ollama](https://docs.ollama.com/capabilities/decision), from version 0.35, with the same `/v1/systemone` path and a handy `--ask` in the terminal.
+
+- [llama.cpp](https://huggingface.co/blog/ggml-org/decision-models-in-llamacpp), with the same `/v1/systemone` path and a collection of ready GGUF files.
+
+- [Transformers](https://huggingface.co/blog/decision), in Python, also to train one on your own cases.
+
+- [OpenAI's Decisions API](https://developers.openai.com/api/docs/guides/decisions), in the cloud: no graphics card, but the texts go to OpenAI.
+
+If you only need the answers inside your own code, one of these is enough. [HomeDecideck](https://giusedobiz.github.io/HomeDecideck/), which we make, adds what is around: a page where you write the questions and see the probabilities, the same questions on every row of a CSV file, flows that act on the answer, and the use from a phone. The [code is open](https://github.com/giusedobiz/HomeDecideck).
+
+## Questions
+
+**Is a decision model a classifier?** It does the same job, but the labels are not fixed: you write them in the request, and you can change them every time without training.
+
+**Can I use my chat model instead?** Not at these two addresses of LM Studio, which ask for a decision model. You can ask a chat model to answer in JSON, but you get a word and not a probability, and it takes longer because it writes.
+
+**Can it read images?** Some can. In LM Studio the model must support images, and the image goes in the request as base64.
+
+**Does it work without a graphics card?** We have not tried it. The small ones, 2B or 3B, are where to start.
+
+## Sources
+
+All read on 28 December 2026: LM Studio on [System One](https://lmstudio.ai/docs/developer/jev-compat/systemone) and [Decisions](https://lmstudio.ai/docs/developer/openai-compat/decisions), [Hugging Face](https://huggingface.co/blog/decision), [llama.cpp](https://huggingface.co/blog/ggml-org/decision-models-in-llamacpp), [Ollama](https://docs.ollama.com/capabilities/decision), [OpenAI](https://developers.openai.com/api/docs/guides/decisions). The times are ours, from the [README of the project](https://github.com/giusedobiz/HomeDecideck#models-used-and-tested).
+
+---
+
+# Use LM Studio from your phone, at home and away
+
+LM Studio runs on your PC, and the phone only has to reach it. On an iPhone the shortest way is LM Studio's own app. For Android, or for more than a chat, there are others. Here is what each one asks of you, and who can read what you send.
+
+Page: https://giusedobiz.github.io/HomeDecideck/guides/lm-studio-from-phone/. Checked on 28 December 2026.
+
+## The short answer
+
+**You have an iPhone or an iPad and want to chat** LM Link with Locally AI, LM Studio's own app. Nothing to open on your router, encrypted from device to device. Start here.
+
+**You only need it at home** Serve on Local Network in LM Studio, with the API token turned on, and any app that speaks the OpenAI API.
+
+**You have Android, or devices of every kind** A private network of your own, such as Tailscale. Your phone behaves as if it were at home.
+
+**You want more than a chat, from any browser** HomeDecideck: send a photo, talk, run a whole CSV file. It is the one we make, so read this page knowing it.
+
+**You were about to put a tunnel in front of LM Studio** Fine for a test, less so for every day: the tunnel service can read what goes through.
+
+In every case the PC must be on, with LM Studio running. The phone does not run the model: it asks, the PC answers.
+
+## The five ways, side by side
+
+| Way | Who can read what you send | Account | From the phone | Limits |
+
+| LM Link and Locally AI | Your devices only: it is end-to-end encrypted | LM Studio, the same one on both | Chat with the models of your PC. With Bionic for iOS, agent sessions too | iPhone and iPad only. In preview, free for now. With the app in the background the link lasts a limited time |
+
+| Home network | Your network: the address is http, not https | None | Whatever your app can do with the OpenAI API | At home only. No password until you turn on the API token |
+
+| Private network (Tailscale) | Your devices only: relays see encrypted packets | Tailscale. Free for personal use, up to 6 users | The same as at home, from anywhere | An app to install on the PC and on every device |
+
+| Tunnel in front of LM Studio | You and the tunnel service, where the https connection ends | None with Cloudflare's quick tunnels; free with ngrok and zrok | The same, at a public address | Quick tunnels: for testing, no guarantee, no streamed answers. ngrok free: 1 GB a month. zrok free: 5 GB a day |
+
+| HomeDecideck | You only: encrypted in the browser with your password, opened on your PC | None with cloudflared; free with ngrok and zrok | Decisions, photos, voice, CSV files, texts from your LLM, in a browser | A Windows 11 PC. One password for everything. It is not a chat app |
+
+## LM Link: the simplest, on iPhone and iPad
+
+LM Link joins your devices in a private encrypted network, built with Tailscale. LM Studio says that chats stay on your devices and that its servers receive only the list of the devices. The mobile app is Locally AI, free on the App Store.
+
+- In LM Studio on the PC, sign in and turn on **LM Link** from the sidebar.
+
+- Install [Locally AI](https://apps.apple.com/us/app/locally-ai-by-lm-studio/id6741426692) on the iPhone or iPad.
+
+- Sign in with the same account and turn on LM Link there too. The two find each other.
+
+- Choose a model of the PC and write.
+
+Access was being given in batches when we checked, and there will be free and paid plans after the preview. LM Studio also has [Bionic for iOS](https://lmstudio.ai/blog/bionic-ios), for agents that work on your computer while you are out.
+
+## At home: serve on the local network
+
+- In LM Studio open the **Developer** page, then **Server Settings**, and turn on **Serve on Local Network**. From a terminal: `lms server start --bind 0.0.0.0`.
+
+- In the same settings turn on **Require Authentication** and create a token. By default there is none: anyone on your network could use the server.
+
+- Find the address of the PC, for example `192.168.1.10`. In the app on the phone write `http://192.168.1.10:1234/v1` and the token.
+
+If the phone does not connect, look at the Windows firewall first, then check that the phone is on the same Wi-Fi and not on the guest network.
+
+## Away from home, on any phone: a private network
+
+With [Tailscale](https://tailscale.com/pricing) the PC and the phone are on the same private network wherever they are. Traffic is encrypted with WireGuard from one device to the other, and when a direct connection is not possible the relay servers handle only encrypted packets.
+
+- Install Tailscale on the PC and on the phone, with the same account.
+
+- Serve LM Studio on the network, with the token, as above.
+
+- In the app on the phone use the Tailscale address of the PC instead of the one at home.
+
+It is the best choice if you already use a VPN, or if the devices are many and of different kinds. What is left to find is an app you like.
+
+## A tunnel in front of LM Studio: when it is enough
+
+A tunnel gives your server a public address without touching the router. It takes one line, and that is why it is often suggested. Two things to know:
+
+- **The service can read the traffic.** The https connection from your phone ends at the tunnel service, which opens it and passes it on. This is how the ordinary http tunnels of Cloudflare and ngrok work.
+
+- **The address is public.** Without an API token, whoever has it can use your graphics card. Turn the token on before you open the tunnel.
+
+Cloudflare says that its quick tunnels are for testing and development, have no uptime guarantee and do not support Server-Sent Events, which is what chat apps use to show an answer word by word. ngrok's free plan also allows 20,000 requests a month.
+
+## HomeDecideck: more than a chat, from any browser
+
+We made it because we wanted to use the models of the PC for things other than chatting: sort a message, look at a photo, transcribe a voice note, run a file of 500 rows. The page is encrypted in the browser with your password, so the tunnel carries data it cannot open.
+
+- On a Windows 11 PC with LM Studio, [install it](https://giusedobiz.github.io/HomeDecideck/#start): four commands.
+
+- In the **Models** tab load a model.
+
+- In the **Internet** tab start a tunnel, or in **Home network** turn on the page at home.
+
+- Scan the code with the phone. The page opens in the browser, with nothing to install.
+
+**What it does not protect from.** The tunnel service still knows your address, when you use it and roughly how much. When the page itself comes through the tunnel, a dishonest operator could alter it: for the highest privacy save the page on the device and open it from there. And there is one password for everything, so give it only to people you trust.
+
+If all you want is to talk to a model, LM Link and Locally AI are simpler.
+
+## Questions
+
+**Is there an LM Studio app for Android?** On the day we checked, LM Studio's documentation listed its mobile app for iPhone and iPad only. On Android the ways are the home network, a private network such as Tailscale, or a page in the browser.
+
+**Do I have to open a port on the router?** No, with none of the ways that work away from home. LM Link, Tailscale and the tunnels connect outwards from the PC.
+
+**Does the model run on the phone?** No, on the PC. Locally AI can also run small models on the iPhone itself, without the PC, but that is another thing.
+
+**Does it work with the PC asleep?** No. Set Windows not to sleep while it is plugged in, or accept that it answers only when it is on.
+
+## Sources
+
+All read on 28 December 2026. Products change: if something is no longer true, [tell us](https://github.com/giusedobiz/HomeDecideck/issues).
+
+- LM Studio: [LM Link](https://lmstudio.ai/link), [LM Link on iPhone](https://lmstudio.ai/docs/lmlink/lmlink-in-locally), [Serve on Local Network](https://lmstudio.ai/docs/developer/core/server/serve-on-network), [API tokens](https://lmstudio.ai/docs/developer/core/authentication), [Bionic for iOS](https://lmstudio.ai/blog/bionic-ios)
+
+- Tailscale: [how LM Link works](https://tailscale.com/blog/lm-link-remote-llm-access), [encryption](https://tailscale.com/docs/concepts/tailscale-encryption), [plans](https://tailscale.com/pricing)
+
+- Cloudflare: [Quick Tunnels](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/), [where the certificates are](https://developers.cloudflare.com/ssl/concepts/)
+
+- ngrok: [free plan limits](https://ngrok.com/docs/pricing-limits/free-plan-limits), [TLS termination](https://ngrok.com/docs/gateway/domains/tls-termination); zrok: [plans](https://zrok.io/pricing/)
+
+---
+
+# Automate with local AI models, without writing code
+
+You draw the steps, join them with wires, and the models on your graphics card do the work: sort the email, catalogue the photos, answer aloud. Three examples from start to finish, and when another tool is the better choice.
+
+Page: https://giusedobiz.github.io/HomeDecideck/guides/local-ai-automations-no-code/. Checked on 28 December 2026.
+
+## What a flow is
+
+An automation here is a drawing. Every block does one thing, and a wire carries its result to the next. You put in a message, a photo, your voice or a file; at the other end you find a sorted row, a written reply, a cut-out picture.
+
+What makes it different from a chat is that nobody has to be there. You decide once what happens when the answer is yes and what happens when it is no.
+
+| Blocks that | For example | Need a model |
+
+| Take in | text, photos, audio, video frames, rows of a CSV file, web data | No |
+
+| Understand | transcribe speech, find objects, cut out a subject, measure depth, forecast a series | Yes, one each |
+
+| Decide | yes or no, a choice, a score; then a condition or a switch | A [decision model](https://giusedobiz.github.io/HomeDecideck/guides/decision-models-lm-studio/) |
+
+| Create | write a text, sing a jingle, build a 3D object | A language model, or their own |
+
+| Act | save a row, call a web service, open a page in Chrome, run a Python function | No |
+
+## Example 1: reply only to the emails that need it
+
+- Sender, subject and text go in, from the page or from a CSV file with one email per row.
+
+- A decision model answers in one request: what kind of email it is, how urgent, in which tone, and whether it needs a reply.
+
+- If the probability of “needs a reply” is at least 0.5, a language model drafts it. Otherwise that block does not run, and costs nothing.
+
+- Sender, type, urgency and draft become a row of a file. Nothing is sent: the last look is yours.
+
+In the program it is `example_email_llm`. About 5.1 GB of graphics memory, plus your language model.
+
+## Example 2: from a photo to a product sheet
+
+- You send a photo, from the phone if you like.
+
+- Mask takes the background away and puts the product on white, in about 0.1 seconds.
+
+- Classify looks at the cut-out subject and picks the category among the words you wrote: shoe, bag, t-shirt, watch. Change the words and you change the job, without training.
+
+- Category, certainty and picture are joined in a JSON, and the sheet is saved.
+
+In the program it is `vision_product_card`. About 2.5 GB of graphics memory. No language model.
+
+## Example 3: a switchboard that never invents
+
+- You talk; the text appears while you are still speaking.
+
+- After a pause of 1.2 seconds a decision model says what it was: a reminder, a question, a note, something else. And whether it is urgent.
+
+- For each answer there is a sentence that you wrote. The browser reads it aloud: no model makes it up.
+
+- Every turn becomes a row. You close it by saying “hang up”.
+
+In the program it is `call_switchboard`. About 13.8 GB of graphics memory, most of it for the speech model.
+
+The other thirty-seven are [drawn on the main page](https://giusedobiz.github.io/HomeDecideck/#examples).
+
+## What runs on your PC, and what leaves it
+
+- **Runs on the PC:** the models, the blocks, the saved results, the history.
+
+- **Leaves it only if you add it:** an HTTP request or a page opened in Chrome goes to the address you write; a cloud model receives the text you give it, and needs your key.
+
+- **Through a tunnel,** when you use it away from home, only encrypted data goes. The [guide on using LM Studio from the phone](https://giusedobiz.github.io/HomeDecideck/guides/lm-studio-from-phone/) compares the ways.
+
+## How it compares with n8n, Node-RED and Langflow
+
+We make HomeDecideck, so take the last row with that in mind. The other three are older, larger and better known, and for many jobs they are the right choice.
+
+| Tool | Made for | Does better | Local models | Licence and price |
+
+| n8n | Joining online services | More than 2,000 ready integrations, timers and webhooks, roles, single sign-on, a server that is always on | Yes, through Ollama or a server with an OpenAI-style address, such as LM Studio; there is a ready [starter kit](https://docs.n8n.io/deploy/host-n8n/deploy-with-the-ai-starter-kit) | Fair-code licence. Free if you host it, in their cloud from 20 euros a month, paid yearly |
+
+| Node-RED | Devices, sensors, events | Thousands of community nodes, home automation and industry, runs on a Raspberry Pi | Through HTTP or community nodes | Open source, Apache 2.0 |
+
+| Langflow | Applications and agents with language models | Agents, document search, MCP, deployment for developers | Yes, you choose the provider | Open source, MIT |
+
+| HomeDecideck | The models on your own graphics card | Decisions with probabilities, vision, live speech, music, 3D and forecasts as blocks; use from the phone, encrypted | It is what it does | Open source, MIT |
+
+### Choose one of the others if
+
+- it has to start by itself, at a time or when something happens on another service: HomeDecideck has no timer and no webhook. For a run every morning you use the Windows Task Scheduler;
+
+- you need ready connections to Gmail, Slack, a CRM: here there are HTTP requests, a browser, CSV files and Python;
+
+- more than one person works on it: here there is one password and there are no roles;
+
+- it has to run on Linux, on a server or in the cloud: here only on Windows 11, on a PC with a graphics card.
+
+### Choose HomeDecideck if
+
+- the hard part is understanding text, photos or voice, and you want it done on your own card;
+
+- the data must not go to an AI provider;
+
+- you have a list to go through, or something to do from the phone, more than a process between services.
+
+They can also live together: a flow of ours can call the webhook of an n8n workflow with an HTTP block, and n8n does the rest. If n8n is on your own network, allow it first in the window.
+
+## How to begin
+
+- Start from something you do by hand every week, with a clear answer at the end. Sorting is the best first job.
+
+- Write the question and try it on ten real cases before drawing anything.
+
+- Add the action last, and for the first days keep it to “save a row”. When you trust it, let it do more.
+
+You can also describe the automation in words: a language model on your PC drafts the flow, the program checks it, and you try it before saving. See [how to install it](https://giusedobiz.github.io/HomeDecideck/#start).
+
+## Sources
+
+All read on 28 December 2026: n8n on [integrations](https://n8n.io/integrations/), [timers](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.scheduletrigger), [roles](https://docs.n8n.io/administer/manage-users-and-access/set-permissions-and-roles-rbac), [licence](https://docs.n8n.io/n8n-community-license) and [prices](https://n8n.io/pricing/); [Node-RED](https://nodered.org/) and its [licence](https://nodered.org/about/license/); [Langflow](https://docs.langflow.org/) and its [licence](https://github.com/langflow-ai/langflow/blob/main/LICENSE). Something wrong? [Tell us](https://github.com/giusedobiz/HomeDecideck/issues).
+
+---
+
+# How much GPU memory do local AI models need?
+
+It depends on what they do: a model that finds objects in a photo takes less than 1 GB, one that builds a 3D object takes 15. These are numbers measured on a real card, and how to use them to understand what fits on yours.
+
+Page: https://giusedobiz.github.io/HomeDecideck/guides/gpu-memory-local-ai/. Checked on 28 December 2026.
+
+## The short answer
+
+- **Models that look at photos** take little: from 0.6 to 2 GB each.
+
+- **A small decision model** takes about 5 GB.
+
+- **Live speech, music and 3D** take from 9 to 15 GB each.
+
+- **A language model** takes roughly the size of its file, plus the room for the text it is reading. You choose it to fit what is left.
+
+And they do not have to be loaded together: on a smaller card you use them one after the other, and wait for them to change places.
+
+## What we measured
+
+One card only: an NVIDIA RTX 5090 with 32 GB, on Windows 11. **No other card has been tried.** For music, 3D and brain activity it is the peak while working. The decision model is Liquid AI's d1-3B, in the Q4 version, with the automatic settings of our program.
+
+| Block | Model and job | Graphics memory |
+
+| Detect | OmDet-Turbo: finds the objects you name | 0.6 GB |
+
+| Classify | SigLIP 2 base: says which label fits a photo | 0.8 GB |
+
+| Forecast | Timestral 209M: the next values of a series | 0.9 GB |
+
+| Mask | BiRefNet: takes the background away | 1.7 GB |
+
+| Depth | Depth Anything V2 Metric Large: distance in metres | 2.0 GB |
+
+| Decide | Liquid AI d1-3B, Q4: answers with probabilities | 5.1 GB |
+
+| Speech | Voxtral Mini 4B Realtime: writes while you talk | 8.7 GB |
+
+| Music | YuE2-3B: songs with vocals, at the peak | 11.7 GB |
+
+| Brain activity | TRIBE v2: predicted brain activity, at the peak | 14.3 GB |
+
+| Text to 3D | TRELLIS-text xlarge: a 3D object from a sentence, at the peak | 15.1 GB |
+
+The names are those of the blocks of [HomeDecideck](https://giusedobiz.github.io/HomeDecideck/#blocks), the program we make, but the models are public and take the same memory elsewhere, more or less: the program that runs them and its settings count too.
+
+## What fits together
+
+Tick the ones you want ready at the same moment. One gigabyte is left for Windows and the screen.
+
+| Ready at the same time | Together | Card, on paper |
+
+| Decide | 5.1 GB | 8 GB |
+
+| Detect, Mask, Classify, Depth | 5.1 GB | 8 GB |
+
+| Decide, Detect, Classify | 6.5 GB | 8 GB |
+
+| Decide, Detect, Mask, Classify, Depth | 10.2 GB | 12 GB |
+
+| Decide, Speech | 13.8 GB | 16 GB |
+
+| Music | 11.7 GB | 16 GB |
+
+| Text to 3D | 15.1 GB | 24 GB |
+
+| Decide, Speech, Detect, Mask, Classify, Depth, Forecast | 19.8 GB | 24 GB |
+
+Sums of the numbers above, not tests on those cards. The language model that writes is not counted, because you choose it.
+
+## And a language model?
+
+The weight of the file is a good first guess. Multiply the billions of parameters by the bits of the version you download, and divide by 8:
+
+- 8 billion at 8 bits: about 8 GB. At 4 bits and a half, which is what Q4 versions come to: about 4.5 GB.
+
+- 40 billion in Q4: about 22 GB on paper. The one we use, Flint 40B in Q4_K_M, takes about 24 GB.
+
+The difference is the context: the text the model keeps in mind. A longer one, or more requests at once, takes more. So does reading images.
+
+LM Studio can tell you before loading, with the settings you choose:
+
+```
+lms load --estimate-only your-model --context-length 8192
+```
+
+## Reading this for a smaller card
+
+- **8 GB:** on paper one small decision model fits, or all the photo models together, not both with room to spare.
+
+- **12 GB:** photos and decisions together. Speech alone. Not text to 3D.
+
+- **16 GB:** speech and decisions together, or music. Text to 3D is at the limit: 15.1 GB at the peak leaves almost nothing.
+
+- **24 GB:** each of these blocks, one at a time, and most pairs.
+
+This is arithmetic, not experience. A smaller card is usually slower too, and a driver, a second screen or an open game take their share. AMD and Intel cards have not been tried at all.
+
+## When it does not fit
+
+- **One at a time.** LM Studio and our program unload a model to make room for another. It works, but every change costs seconds.
+
+- **A lighter version.** Q4 instead of Q8 takes about half the memory. For decisions compare the answers on your own cases before you keep it.
+
+- **Less context.** If your texts are short, 8,192 tokens or fewer are enough, and the memory goes down.
+
+- **Part of it in normal memory.** LM Studio can keep some layers out of the graphics card. It becomes much slower, but it runs.
+
+## Measure your own
+
+Look at the memory before and after you load a model, and again while it works. The difference is what it takes on your PC, which is the only number that counts for you.
+
+```
+nvidia-smi --query-gpu=name,memory.used,memory.total --format=csv
+```
+
+In the Task Manager it is under Performance, GPU, Dedicated GPU memory.
+
+**Have you tried on another card?** [Write us which one and what happened](https://github.com/giusedobiz/HomeDecideck/issues/new?template=card.yml), even if it did not work. It is the most useful thing you can do: these numbers come from a single card, and with yours this page gets better for everybody.
+
+## Questions
+
+**Is 8 GB of graphics memory enough for local AI?** To start, on paper yes: a small decision model takes about 5 GB, and photo models from 0.6 to 2 GB. For live speech, music or 3D it is not.
+
+**Does a model need less memory if I use it less?** No. Once loaded it takes the same, busy or not. Unload it to get the memory back.
+
+**Is the memory of the PC the same thing?** No. The models are fast because they are in the memory of the graphics card. The normal memory can hold part of them, at a much lower speed.
+
+## Sources
+
+The measurements are ours, from the [README of the project](https://github.com/giusedobiz/HomeDecideck#models-used-and-tested), read with PyTorch or `nvidia-smi` in October and November 2026; the one of the decision model by the program itself, when it loads it. The estimate before loading is in the [documentation of LM Studio](https://lmstudio.ai/docs/cli/local-models/load), read on 28 December 2026.

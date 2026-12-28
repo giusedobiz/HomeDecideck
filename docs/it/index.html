@@ -35,7 +35,7 @@
    "description": "Connects the AI models on your own Windows PC into automations and lets you use them from a browser, a phone or another program, with end-to-end encryption.",
    "applicationCategory": "DeveloperApplication",
    "operatingSystem": "Windows 11",
-   "softwareVersion": "1.0.0",
+   "softwareVersion": "1.1.0",
    "license": "https://opensource.org/license/mit",
    "isAccessibleForFree": true,
    "offers": {
@@ -435,6 +435,9 @@ document.documentElement.classList.add("js", ...(location.hash === "#film" ? ["f
   .cmd pre { margin: 0; background: #0e1014; color: #eceef1; border-radius: 14px; padding: 18px 20px; font: .86rem/1.65 var(--code); overflow-x: auto; }
   .cmd button { position: absolute; right: 0; bottom: calc(100% + 8px); font-weight: 600; font-size: .85rem; background: var(--stage); border: 0; border-radius: 99px; padding: 5px 14px; cursor: pointer; }
   .cmd button:hover { background: var(--track); }
+  .cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+  .card { background: var(--card); border-radius: var(--round); box-shadow: var(--lift); padding: 6px 22px 22px; color: var(--ink); text-decoration: none; display: block; }
+  .card img { width: 100%; height: auto; aspect-ratio: 10 / 7; object-fit: contain; } .card h3 { font-size: 1.1rem; } .card p { color: var(--soft); font-size: .94rem; margin-top: 7px; } .card:hover h3 { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 4px; }
   .faq dt { font: 600 1.08rem/1.4 var(--title); }
   .faq dd { margin: 4px 0 20px; max-width: 78ch; color: var(--soft); }
 
@@ -480,7 +483,7 @@ document.documentElement.classList.add("js", ...(location.hash === "#film" ? ["f
     .films { grid-template-columns: minmax(0, 1fr); }
     .need { grid-template-columns: 1fr; }
     .exs { grid-template-columns: minmax(0, 1fr); }
-    .more { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .more, .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .go { grid-template-columns: minmax(0, 1fr); }
     .go li:first-child { grid-row: auto; }
     .jump { display: none; }
@@ -488,7 +491,7 @@ document.documentElement.classList.add("js", ...(location.hash === "#film" ? ["f
     .tag-hub .note, .tag-cloud .note { display: none; }
   }
   @media (max-width: 820px) {
-    .lead, .about, .scheme, .story, .part, .shots, .gallery, .window, .window.other { grid-template-columns: minmax(0, 1fr); } .window.other img { order: 0; }
+    .lead, .about, .scheme, .story, .part, .shots, .gallery, .window, .window.other, .cards { grid-template-columns: minmax(0, 1fr); } .window.other img { order: 0; }
     .lead { padding-top: 28px; }
     .part, .gallery { padding-top: 58px; } .part-head { padding-top: 58px; }
     .field { aspect-ratio: auto; overflow: hidden; }
@@ -545,7 +548,7 @@ document.documentElement.classList.add("js", ...(location.hash === "#film" ? ["f
   <div class="wrap top">
     <svg viewBox="0 0 256 256" aria-hidden="true"><rect x="4" y="4" width="248" height="248" rx="50" fill="#1e4e8c"/><path d="M56 144a72 72 0 0 1 144 0" fill="none" stroke="#f2f4f0" stroke-width="14" stroke-linecap="round"/><path d="m128 144 33.4-39.8" stroke="#f2f4f0" stroke-width="12" stroke-linecap="round"/><circle cx="161.4" cy="104.2" r="13" fill="#e0a63a"/><circle cx="128" cy="144" r="13" fill="#f2f4f0"/></svg>
     <b>HomeDecideck</b>
-    <nav class="jump" aria-label="In questa pagina" ><a href="#see">Al lavoro</a><a href="#examples">Esempi</a><a href="#blocks">Blocchi</a><a href="#need">Che cosa serve</a><a href="#start">Inizia</a></nav>
+    <nav class="jump" aria-label="In questa pagina" ><a href="#see">Al lavoro</a><a href="#examples">Esempi</a><a href="#blocks">Blocchi</a><a href="#guides">Guide</a><a href="#need">Che cosa serve</a><a href="#start">Inizia</a></nav>
     <a id="code" href="https://github.com/giusedobiz/HomeDecideck">GitHub</a>
     <div class="langs"><a href="../" hreflang="en" lang="en" data-lang="en">EN</a><a href="./" hreflang="it" lang="it" data-lang="it" aria-current="page">IT</a></div>
   </div>
@@ -827,6 +830,7 @@ document.documentElement.classList.add("js", ...(location.hash === "#film" ? ["f
 <tr><th scope="row">Liquid AI d1-3B, Q4_K_M</th><td class=n>50 ms</td><td class=n>271 ms</td><td class=n>235 token</td><td class=n></td></tr>
 </tbody></table>
       </div>
+      <p class="fine"><a href="../it/guide/decision-model-lm-studio/">Che cos'è un decision model, e come usarlo</a></p>
     </div>
   </section>
 
@@ -871,6 +875,7 @@ document.documentElement.classList.add("js", ...(location.hash === "#film" ? ["f
         <div class="gauge" id="gauge" role="group" aria-labelledby="memh"></div>
         <p class="verdict" id="verdict" aria-live="polite"></p>
         <p class="fine">Misurata sulla RTX 5090; per Musica, Attività cerebrale e Testo→3D è il picco. Le somme sono stime: nessun'altra scheda è stata provata, e una più lenta ci mette di più. Il modello linguistico che scrive lo scegli tu e qui non è contato.</p>
+        <p class="fine"><a href="../it/guide/memoria-gpu-ai-locale/">Come leggere questi numeri per la tua scheda</a></p>
       </div>
     </div>
   </section>
@@ -905,6 +910,16 @@ risultato = dc.run_flow("mio_flusso", messaggio="...")</pre></div></li>
       <li>Da fuori, le app già pronte che chiedono un indirizzo OpenAI non si collegano da sole: serve il client Python o qualche riga di codice.</li>
       <li>Testo→3D, Musica e Attività cerebrale si installano a mano; Attività cerebrale richiede anche un codice di analisi che non è incluso.</li>
     </ul>
+  </section>
+
+  <section id="guides" aria-labelledby="guh">
+    <div class="part-head"><h2 id="guh">Guide</h2><p>Quattro domande, con una risposta anche per chi non installerà mai questo programma.</p></div>
+    <div class="cards">
+<a class="card" href="../it/guide/decision-model-lm-studio/"><img src="../images/3d/guide-decide.webp" width="1000" height="700" loading="lazy" alt=""><h3>Che cos'è un decision model e come usarlo in LM Studio</h3><p>Probabilità al posto di un testo: sì o no, una scelta, un punteggio. Quando batte un modello linguistico, quando no, e la richiesta per provarlo subito.</p></a>
+<a class="card" href="../it/guide/lm-studio-dal-telefono/"><img src="../images/3d/guide-reach.webp" width="1000" height="700" loading="lazy" alt=""><h3>Usare LM Studio dal telefono, in casa e fuori</h3><p>L'app di LM Studio, la rete di casa, una rete privata, un tunnel, una pagina nel browser. Chi può leggere quello che mandi, e i passaggi di ognuna.</p></a>
+<a class="card" href="../it/guide/automazioni-ai-locale-senza-codice/"><img src="../images/3d/guide-chain.webp" width="1000" height="720" loading="lazy" alt=""><h3>Automazioni con modelli AI locali, senza codice</h3><p>Email, foto e voce: tre esempi completi, che cosa resta sul tuo PC, e quando conviene scegliere n8n, Node-RED o Langflow.</p></a>
+<a class="card" href="../it/guide/memoria-gpu-ai-locale/"><img src="../images/3d/guide-memory.webp" width="1000" height="660" loading="lazy" alt=""><h3>Quanta memoria GPU serve ai modelli AI locali?</h3><p>Numeri misurati su una scheda, che cosa ci sta insieme, come leggerli per una più piccola, e come misurare la tua.</p></a>
+    </div>
   </section>
 
   <section class="part">

@@ -20,6 +20,13 @@ What it is, in plain facts:
 - [API guide for programs and agents](https://raw.githubusercontent.com/giusedobiz/HomeDecideck/main/llms-guide.md): how to call the models and the flows of a running installation. Every installation serves its own copy at /llms-guide.md, with the models allowed at that moment
 - [Full text for language models](https://giusedobiz.github.io/HomeDecideck/llms-full.txt): README and API guide in one file
 
+## Guides
+
+- [What is a decision model, and how to use it in LM Studio](https://giusedobiz.github.io/HomeDecideck/guides/decision-models-lm-studio/): probabilities instead of text, when they beat a language model and when not, the request to `/v1/systemone`, measured times
+- [Use LM Studio from your phone, at home and away](https://giusedobiz.github.io/HomeDecideck/guides/lm-studio-from-phone/): LM Link, home network, Tailscale, tunnels and this program compared, with who can read what
+- [Automate with local AI models, without writing code](https://giusedobiz.github.io/HomeDecideck/guides/local-ai-automations-no-code/): three complete examples, and when n8n, Node-RED or Langflow are the better choice
+- [How much GPU memory do local AI models need?](https://giusedobiz.github.io/HomeDecideck/guides/gpu-memory-local-ai/): numbers measured on one RTX 5090, what fits together on paper
+
 ## Code
 
 - [Repository](https://github.com/giusedobiz/HomeDecideck)

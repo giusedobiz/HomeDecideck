@@ -16,7 +16,7 @@ Una tela libera e senza codice per LLM locali e decision model in LM Studio, con
 ![Piattaforma: Windows 11](https://img.shields.io/badge/piattaforma-Windows%2011-1e4e8c)
 ![Python 3.14](https://img.shields.io/badge/python-3.14-1e4e8c)
 
-**[In una pagina, che cosa fa](https://giusedobiz.github.io/HomeDecideck/it/)** · [Per cominciare](#per-cominciare) · [Guardalo al lavoro](#guardalo-al-lavoro) · [Che cosa ci puoi fare](#che-cosa-ci-puoi-fare) · [Modelli e numeri](#modelli-usati-e-provati) · [Sicurezza](#sicurezza) · [Discussioni](https://github.com/giusedobiz/HomeDecideck/discussions) · [English](README.md)
+**[In una pagina, che cosa fa](https://giusedobiz.github.io/HomeDecideck/it/)** · [Per cominciare](#per-cominciare) · [Guardalo al lavoro](#guardalo-al-lavoro) · [Che cosa ci puoi fare](#che-cosa-ci-puoi-fare) · [Guide](#guide) · [Modelli e numeri](#modelli-usati-e-provati) · [Sicurezza](#sicurezza) · [Discussioni](https://github.com/giusedobiz/HomeDecideck/discussions) · [English](README.md)
 
 </div>
 
@@ -164,6 +164,15 @@ Parli, fai una pausa e senti la risposta; va avanti finché riattacchi. *(`chiam
 
 **Che cosa c'è davanti alla telecamera.** `video, un fotogramma al secondo → Profondità → decisione sulla mappa: ostacolo? dove c'è spazio? → un LLM racconta tutto il video`<br>
 Due fotogrammi alla volta; quelli con un ostacolo finiscono in un CSV. *(`depth_video`)*
+
+## Guide
+
+Quattro domande, con una risposta anche per chi non installerà mai questo programma.
+
+- **[Che cos'è un decision model e come usarlo in LM Studio](https://giusedobiz.github.io/HomeDecideck/it/guide/decision-model-lm-studio/)**. Probabilità al posto di un testo: sì o no, una scelta, un punteggio. Quando batte un modello linguistico, quando no, e la richiesta per provarlo subito.
+- **[Usare LM Studio dal telefono, in casa e fuori](https://giusedobiz.github.io/HomeDecideck/it/guide/lm-studio-dal-telefono/)**. L'app di LM Studio, la rete di casa, una rete privata, un tunnel, una pagina nel browser. Chi può leggere quello che mandi, e i passaggi di ognuna.
+- **[Automazioni con modelli AI locali, senza codice](https://giusedobiz.github.io/HomeDecideck/it/guide/automazioni-ai-locale-senza-codice/)**. Email, foto e voce: tre esempi completi, che cosa resta sul tuo PC, e quando conviene scegliere n8n, Node-RED o Langflow.
+- **[Quanta memoria GPU serve ai modelli AI locali?](https://giusedobiz.github.io/HomeDecideck/it/guide/memoria-gpu-ai-locale/)**. Numeri misurati su una scheda, che cosa ci sta insieme, come leggerli per una più piccola, e come misurare la tua.
 
 ## Perché esiste
 
