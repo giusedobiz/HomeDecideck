@@ -36,6 +36,11 @@
    "applicationCategory": "DeveloperApplication",
    "operatingSystem": "Windows 11",
    "softwareVersion": "1.1.0",
+   "author": {
+    "@type": "Person",
+    "name": "Giuseppe Bisceglia",
+    "url": "https://github.com/giusedobiz"
+   },
    "license": "https://opensource.org/license/mit",
    "isAccessibleForFree": true,
    "offers": {
@@ -468,6 +473,7 @@ document.documentElement.classList.add("js", ...(location.hash === "#film" ? ["f
   .fine { font-size: .92rem; color: var(--soft); max-width: 76ch; }
   footer { margin-top: 84px; background: var(--frame); color: var(--frame-soft); padding: 34px 0 44px; font-size: .92rem; }
   footer p { max-width: 90ch; }
+  footer a { color: inherit; }
 
   @media (max-width: 1180px) {
     .scheme { grid-template-columns: var(--first) minmax(0, 1fr); gap: 0 26px; }
@@ -936,7 +942,7 @@ risultato = dc.run_flow("mio_flusso", messaggio="...")</pre></div></li>
 
 </div>
 </main>
-<footer><div class="wrap"><p>Software libero con licenza MIT. Progetto indipendente, non affiliato a LM Studio o NVIDIA. I modelli hanno licenze loro e non sono inclusi.</p></div></footer>
+<footer><div class="wrap"><p>Fatto da &lt;a href="https://github.com/giusedobiz" rel="author"&gt;Giuseppe Bisceglia&lt;/a&gt;. Software libero con licenza MIT. Progetto indipendente, non affiliato a LM Studio o NVIDIA. I modelli hanno licenze loro e non sono inclusi.</p></div></footer>
 
 <script>
 const $ = (id) => document.getElementById(id);
