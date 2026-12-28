@@ -474,6 +474,8 @@ document.documentElement.classList.add("js", ...(location.hash === "#film" ? ["f
   footer { margin-top: 84px; background: var(--frame); color: var(--frame-soft); padding: 34px 0 44px; font-size: .92rem; }
   footer p { max-width: 90ch; }
   footer a { color: inherit; }
+  .seen { margin-top: 18px; }
+  .seen img { display: block; }
 
   @media (max-width: 1180px) {
     .scheme { grid-template-columns: var(--first) minmax(0, 1fr); gap: 0 26px; }
@@ -942,7 +944,8 @@ risultato = dc.run_flow("mio_flusso", messaggio="...")</pre></div></li>
 
 </div>
 </main>
-<footer><div class="wrap"><p>Fatto da <a href="https://github.com/giusedobiz" rel="author">Giuseppe Bisceglia</a>. Software libero con licenza MIT. Progetto indipendente, non affiliato a LM Studio o NVIDIA. I modelli hanno licenze loro e non sono inclusi.</p></div></footer>
+<footer><div class="wrap"><p>Fatto da <a href="https://github.com/giusedobiz" rel="author">Giuseppe Bisceglia</a>. Software libero con licenza MIT. Progetto indipendente, non affiliato a LM Studio o NVIDIA. I modelli hanno licenze loro e non sono inclusi.</p>
+<p class="seen"><a href="https://www.opensourcealternatives.to"><img src="../images/badge-osa.svg" width="270" height="20" loading="lazy" alt="As seen on Open Source Alternatives"></a></p></div></footer>
 
 <script>
 const $ = (id) => document.getElementById(id);

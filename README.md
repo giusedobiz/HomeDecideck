@@ -423,3 +423,5 @@ For AI agents and language models: [llms.txt](llms.txt). News: [CHANGELOG.md](CH
 Code released under the [MIT licence](LICENSE), copyright 2026 Giuseppe Bisceglia. The models and programs it can use have their own licences and are not included: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 LM Studio, NVIDIA, Windows and the other names belong to their owners. This is an independent, unofficial project.
+
+[![As seen on Open Source Alternatives](https://www.opensourcealternatives.to/badge-osa.svg)](https://www.opensourcealternatives.to)

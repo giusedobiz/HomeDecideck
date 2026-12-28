@@ -423,3 +423,5 @@ Per agenti AI e modelli linguistici: [llms.txt](llms.txt). Novità: [CHANGELOG.m
 Codice distribuito con [licenza MIT](LICENSE), copyright 2026 Giuseppe Bisceglia. I modelli e i programmi che può usare hanno le loro licenze e non sono inclusi: vedi [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 LM Studio, NVIDIA, Windows e gli altri nomi appartengono ai rispettivi proprietari. Questo è un progetto indipendente e non ufficiale.
+
+[![As seen on Open Source Alternatives](https://www.opensourcealternatives.to/badge-osa.svg)](https://www.opensourcealternatives.to)
