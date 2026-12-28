@@ -1,5 +1,8 @@
 blank_issues_enabled: true
 contact_links:
+  - name: Questions
+    url: https://github.com/giusedobiz/HomeDecideck/discussions/categories/q-a
+    about: How do I...? Ask here, beginner's questions too
   - name: What it does, on one page
     url: https://giusedobiz.github.io/HomeDecideck/
     about: The interactive map, with what you need

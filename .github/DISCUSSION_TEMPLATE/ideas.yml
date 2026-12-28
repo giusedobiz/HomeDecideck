@@ -1,0 +1,11 @@
+body:
+  - type: textarea
+    id: problem
+    attributes: { label: What would you like to get done?, description: "The job, not only the feature: it often has more than one answer", placeholder: "Every morning I check three web pages for new prices" }
+    validations: { required: true }
+  - type: textarea
+    id: idea
+    attributes: { label: How could it work? }
+  - type: dropdown
+    id: help
+    attributes: { label: Would you help?, options: ["I can try it", "I can write code", "I can translate or write", "Only the idea, thanks"] }

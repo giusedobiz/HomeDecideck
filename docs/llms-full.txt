@@ -4,7 +4,7 @@
 
 A free, self-hosted, no-code canvas for local LLMs and decision models in LM Studio, with vision, speech, music, 3D and forecasts.<br>Draw a flow, run it on your graphics card, start it from your phone: end-to-end encrypted.
 
-**[See on one page what it does](https://giusedobiz.github.io/HomeDecideck/)** · [Quick start](#quick-start) · [See it work](#see-it-work) · [What you can build](#what-you-can-build) · [Models and numbers](#models-used-and-tested) · [Security](#security) · [Italiano](README.it.md)
+**[See on one page what it does](https://giusedobiz.github.io/HomeDecideck/)** · [Quick start](#quick-start) · [See it work](#see-it-work) · [What you can build](#what-you-can-build) · [Models and numbers](#models-used-and-tested) · [Security](#security) · [Discussions](https://github.com/giusedobiz/HomeDecideck/discussions) · [Italiano](README.it.md)
 
 > [!NOTE]
 > Unofficial project. It is not affiliated with, endorsed by or sponsored by LM Studio. It drives LM Studio from the outside, through its command line tool and its local server.
@@ -309,11 +309,20 @@ hf download google/siglip2-base-patch16-224 --local-dir models/zero_shot_image_c
 
 The interface is in English and Italian: the program starts in English and you change it in the window; the page has its own EN / IT menu. Texts are written in English in the code, their Italian versions are in `lingue/`. Comments are in English; many file names and identifiers are still in Italian, and so are a few stored names, such as the `sì` of a yes/no answer in prompts, CSV files and the API.
 
-## Tried it?
+## Join in
 
-Everything was tested on a single RTX 5090. **[Tell us how it runs on your card](https://github.com/giusedobiz/HomeDecideck/issues/new?template=card.yml)**: it is the most useful thing you can do. A star helps other people find the project.
+It was tested on one PC only, so what you see on yours is worth a lot here.
 
-Changes are welcome: [CONTRIBUTING.md](CONTRIBUTING.md). For AI agents and language models: [llms.txt](llms.txt). News: [CHANGELOG.md](CHANGELOG.md).
+| You have | What helps |
+|---|---|
+| 10 seconds | **Star it** to find it again: it works as a bookmark, and it helps others find it. Or **Watch > Custom > Releases** to hear only of new versions |
+| 1 minute | [Vote what comes next](https://github.com/giusedobiz/HomeDecideck/discussions/categories/ideas) |
+| 2 minutes | [Tell us how it runs on your card](https://github.com/giusedobiz/HomeDecideck/issues/new?template=card.yml): no card but an RTX 5090 has been tried |
+| a question | [Ask in Q&A](https://github.com/giusedobiz/HomeDecideck/discussions/categories/q-a), beginner's questions too |
+| a flow that works | [Show it](https://github.com/giusedobiz/HomeDecideck/discussions/categories/show-and-tell): it can become an example for everybody |
+| an afternoon | the [good first issues](https://github.com/giusedobiz/HomeDecideck/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) and [CONTRIBUTING.md](CONTRIBUTING.md) |
+
+For AI agents and language models: [llms.txt](llms.txt). News: [CHANGELOG.md](CHANGELOG.md).
 
 ## Known limits
 

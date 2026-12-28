@@ -1,6 +1,6 @@
 # Contributing
 
-Thank you for having a look. The most useful things, in order:
+Thank you for having a look. Questions go to [Discussions](https://github.com/giusedobiz/HomeDecideck/discussions); how we treat each other is in [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). The most useful things, in order:
 
 1. **Tell us how it runs on your graphics card.** Everything was tried on one RTX 5090. A line with your card, the blocks you used and the times is already a great help: use the "Tried on another card" form.
 2. **Report what does not work**, with the bug form. Never paste your password, your keys or `config.json`.

@@ -1,0 +1,15 @@
+body:
+  - type: input
+    id: what
+    attributes: { label: What does it do, in one sentence?, placeholder: "Reads the invoices in a folder and says which ones are due this week" }
+    validations: { required: true }
+  - type: textarea
+    id: flow
+    attributes: { label: The flow, description: "A picture of the canvas, or the file from Export. Check that there is no private data in it", placeholder: "Drop a picture or the .json here" }
+    validations: { required: true }
+  - type: input
+    id: models
+    attributes: { label: Models and graphics card, placeholder: "d1-3B and Gemma 4 12B on an RTX 4070, 12 GB" }
+  - type: textarea
+    id: numbers
+    attributes: { label: Times or numbers, if you have them, description: "The History tab has them" }

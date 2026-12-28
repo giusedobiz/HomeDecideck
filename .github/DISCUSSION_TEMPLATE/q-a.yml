@@ -1,0 +1,15 @@
+labels: [question]
+body:
+  - type: markdown
+    attributes:
+      value: "Never paste your password, your keys or `config.json`. In the window, **Activity > Copy everything** gives the lines that help most."
+  - type: textarea
+    id: question
+    attributes: { label: What are you trying to do, and what happens instead?, placeholder: "I want to load d1-3B from the first view. The row says loading, then goes back." }
+    validations: { required: true }
+  - type: input
+    id: pc
+    attributes: { label: Graphics card and memory, placeholder: "RTX 4060 Ti, 16 GB" }
+  - type: textarea
+    id: activity
+    attributes: { label: Lines from Activity, render: text }

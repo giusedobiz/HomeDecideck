@@ -16,7 +16,7 @@ Una tela libera e senza codice per LLM locali e decision model in LM Studio, con
 ![Piattaforma: Windows 11](https://img.shields.io/badge/piattaforma-Windows%2011-1e4e8c)
 ![Python 3.14](https://img.shields.io/badge/python-3.14-1e4e8c)
 
-**[In una pagina, che cosa fa](https://giusedobiz.github.io/HomeDecideck/it/)** · [Per cominciare](#per-cominciare) · [Guardalo al lavoro](#guardalo-al-lavoro) · [Che cosa ci puoi fare](#che-cosa-ci-puoi-fare) · [Modelli e numeri](#modelli-usati-e-provati) · [Sicurezza](#sicurezza) · [English](README.md)
+**[In una pagina, che cosa fa](https://giusedobiz.github.io/HomeDecideck/it/)** · [Per cominciare](#per-cominciare) · [Guardalo al lavoro](#guardalo-al-lavoro) · [Che cosa ci puoi fare](#che-cosa-ci-puoi-fare) · [Modelli e numeri](#modelli-usati-e-provati) · [Sicurezza](#sicurezza) · [Discussioni](https://github.com/giusedobiz/HomeDecideck/discussions) · [English](README.md)
 
 </div>
 
@@ -387,11 +387,20 @@ hf download google/siglip2-base-patch16-224 --local-dir models/zero_shot_image_c
 
 L'interfaccia è in inglese e in italiano: il programma parte in inglese e la lingua si cambia nella finestra; la pagina ha il suo menù EN / IT. Nel codice i testi e i commenti sono in inglese; molti nomi di file e identificatori sono ancora in italiano, come alcuni nomi salvati: per esempio il `sì` di una risposta sì/no nei prompt, nei CSV e nell'API.
 
-## L'hai provato?
+## Partecipa
 
-Tutto è stato provato su una sola RTX 5090. **[Raccontaci come va sulla tua scheda](https://github.com/giusedobiz/HomeDecideck/issues/new?template=card.yml)**: è la cosa più utile che puoi fare. Una stella aiuta altre persone a trovare il progetto.
+È stato provato su un solo PC: quello che vedi sul tuo qui vale molto.
 
-Le modifiche sono benvenute: [CONTRIBUTING.md](CONTRIBUTING.md). Per agenti AI e modelli linguistici: [llms.txt](llms.txt). Novità: [CHANGELOG.md](CHANGELOG.md).
+| Hai | Cosa aiuta |
+|---|---|
+| 10 secondi | **Metti la stella** per ritrovarlo: funziona da segnalibro e aiuta gli altri a trovarlo. Oppure **Watch > Custom > Releases** per sapere solo delle versioni nuove |
+| 1 minuto | [Vota cosa viene dopo](https://github.com/giusedobiz/HomeDecideck/discussions/categories/ideas) |
+| 2 minuti | [Dicci come va sulla tua scheda](https://github.com/giusedobiz/HomeDecideck/issues/new?template=card.yml): finora è stata provata solo una RTX 5090 |
+| una domanda | [Chiedi in Q&A](https://github.com/giusedobiz/HomeDecideck/discussions/categories/q-a), anche se è da principiante e in italiano |
+| un flusso che funziona | [Mostralo](https://github.com/giusedobiz/HomeDecideck/discussions/categories/show-and-tell): può diventare un esempio per tutti |
+| un pomeriggio | i [compiti adatti per cominciare](https://github.com/giusedobiz/HomeDecideck/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) e [CONTRIBUTING.md](CONTRIBUTING.md) |
+
+Per agenti AI e modelli linguistici: [llms.txt](llms.txt). Novità: [CHANGELOG.md](CHANGELOG.md).
 
 ## Limiti noti
 
