@@ -2,7 +2,7 @@
 
 **Automations with the AI models on your own PC, that you can use from anywhere.**
 
-A free, self-hosted, no-code canvas for local LLMs and decision models in LM Studio, with vision, speech, music, 3D and forecasts.<br>Draw a flow, run it on your graphics card, start it from your phone: end-to-end encrypted.
+An open source, self-hosted workflow builder for local AI on Windows: a no-code n8n alternative for the LLMs and decision models of LM Studio, with vision, speech, music, 3D and forecasts.<br>Draw a flow, run it on your graphics card, start it from your phone: end-to-end encrypted.
 
 **[See on one page what it does](https://giusedobiz.github.io/HomeDecideck/)** · [Quick start](#quick-start) · [See it work](#see-it-work) · [What you can build](#what-you-can-build) · [Guides](#guides) · [Models and numbers](#models-used-and-tested) · [Security](#security) · [Discussions](https://github.com/giusedobiz/HomeDecideck/discussions) · [Italiano](README.it.md)
 

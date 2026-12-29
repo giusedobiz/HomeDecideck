@@ -10,7 +10,7 @@
 
 **Automazioni con i modelli AI del tuo PC, da usare ovunque.**
 
-Una tela libera e senza codice per LLM locali e decision model in LM Studio, con visione, voce, musica, 3D e previsioni.<br>Disegni un flusso, gira sulla tua scheda grafica, lo avvii dal telefono: tutto cifrato.
+Automazioni con l'AI locale su Windows, open source e senza codice: un'alternativa a n8n per gli LLM e i decision model di LM Studio, con visione, voce, musica, 3D e previsioni.<br>Disegni un flusso, gira sulla tua scheda grafica, lo avvii dal telefono: tutto cifrato.
 
 [![Licenza: MIT](https://img.shields.io/badge/licenza-MIT-1e4e8c)](LICENSE)
 ![Piattaforma: Windows 11](https://img.shields.io/badge/piattaforma-Windows%2011-1e4e8c)

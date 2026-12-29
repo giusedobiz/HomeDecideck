@@ -10,7 +10,7 @@
 
 **Automations with the AI models on your own PC, that you can use from anywhere.**
 
-A free, self-hosted, no-code canvas for local LLMs and decision models in LM Studio, with vision, speech, music, 3D and forecasts.<br>Draw a flow, run it on your graphics card, start it from your phone: end-to-end encrypted.
+An open source, self-hosted workflow builder for local AI on Windows: a no-code n8n alternative for the LLMs and decision models of LM Studio, with vision, speech, music, 3D and forecasts.<br>Draw a flow, run it on your graphics card, start it from your phone: end-to-end encrypted.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-1e4e8c)](LICENSE)
 ![Platform: Windows 11](https://img.shields.io/badge/platform-Windows%2011-1e4e8c)
